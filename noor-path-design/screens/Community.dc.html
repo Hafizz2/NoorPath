@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Community</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;background:#0D0A1F;color:#ffffff}
+a{color:#ffffff;text-decoration:none}a:hover{color:#FDE68A}
+button{font-family:inherit}
+
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0D0A1F; font-family: 'Figtree', system-ui, sans-serif; color: #ffffff">
+<div style="position: absolute; left: 170px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #7C3AED, transparent 68%); opacity: 0.75; filter: blur(50px); pointer-events: none"></div><div style="position: absolute; left: -170px; top: 300px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #10B981, transparent 68%); opacity: 0.55; filter: blur(50px); pointer-events: none"></div><div style="position: absolute; left: 170px; top: 600px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #06B6D4, transparent 68%); opacity: 0.5; filter: blur(50px); pointer-events: none"></div>
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; box-sizing: border-box; padding: 20px 20px 180px; display: flex; flex-direction: column; gap: 18px">
+<header style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+<div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: rgba(255,255,255,0.74); font-weight: 600">Stories from new Muslims</span><h1 style="margin: 0; font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-weight: 800; font-size: 30px">Community</h1></div>
+<button type="button" aria-label="Search posts" style="width: 44px; height: 44px; border-radius: 16px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #ffffff; padding: 0; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
+</header>
+<div style="display: flex; gap: 8px; margin-right: -20px; overflow-x: auto; flex-shrink: 0"><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; background: #FFC857; color: #1A1033">For you</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); color: #ffffff">My story</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); color: #ffffff">Milestones</span><span style="height: 36px; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; font-size: 14px; font-weight: 700; flex-shrink: 0; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); color: #ffffff">Questions</span></div>
+<sc-for list="{{posts}}" as="p" hint-placeholder-count="3">
+<article style="border-radius: 26px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); padding: 16px; display: flex; flex-direction: column; gap: 12px; flex-shrink: 0">
+<div style="display: flex; align-items: center; gap: 12px">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: {{p.grad}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; box-shadow: 0 0 0 2px rgba(255,255,255,0.3); flex-shrink: 0">{{p.init}}</div>
+<div style="display: flex; flex-direction: column; flex-grow: 1"><span style="font-weight: 800; font-size: 15px">{{p.name}}</span><span style="font-size: 12px; color: rgba(255,255,255,0.74)">{{p.meta}}</span></div>
+<span style="height: 26px; padding: 0 10px; border-radius: 999px; background: rgba(255,200,87,0.16); border: 1px solid rgba(255,200,87,0.45); color: #FDE68A; font-size: 12px; font-weight: 700; display: flex; align-items: center">{{p.tag}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5">{{p.text}}</p>
+<sc-if value="{{p.hasImg}}" hint-placeholder-val="{{false}}"><img src="{{p.img}}" alt="" style="width: 100%; height: 150px; object-fit: cover; border-radius: 18px; display: block"></sc-if>
+<div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 10px">
+<button type="button" onClick="{{p.like}}" aria-pressed="{{p.liked}}" aria-label="Like" style="height: 40px; padding: 0 14px; border-radius: 14px; border: none; background: rgba(255,255,255,0.08); color: #ffffff; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer">
+<sc-if value="{{p.liked}}" hint-placeholder-val="{{false}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FF6B8B" stroke="#FF6B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg></sc-if>
+<sc-if value="{{p.notLiked}}" hint-placeholder-val="{{true}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg></sc-if>
+<span>{{p.likeCount}}</span></button>
+<button type="button" aria-label="Comments" style="height: 40px; padding: 0 14px; border-radius: 14px; border: none; background: rgba(255,255,255,0.08); color: #ffffff; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg><span>{{p.comments}}</span></button>
+<div style="flex-grow: 1"></div>
+<button type="button" aria-label="Share" style="width: 40px; height: 40px; border-radius: 14px; border: none; background: rgba(255,255,255,0.08); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"></path><path d="M12 3v12"></path><path d="m7 8 5-5 5 5"></path></svg></button>
+</div>
+</article>
+</sc-for>
+</div>
+<button type="button" onClick="{{open}}" aria-label="New post" style="position: absolute; right: 22px; bottom: 104px; width: 62px; height: 62px; border-radius: 22px; border: none; background: #FFC857; color: #1A1033; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 0 #D9962B, 0 16px 30px rgba(0,0,0,0.45); cursor: pointer; padding: 0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button>
+<nav style="position: absolute; left: 16px; right: 16px; bottom: 18px; height: 68px; box-sizing: border-box; padding: 8px; border-radius: 28px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); display: flex; gap: 4px"><a href="Main.dc.html" aria-label="Home" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.74)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span></a><a href="Map.dc.html" aria-label="Journey" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.74)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"></path><path d="M9 4v14"></path><path d="M15 6v14"></path></svg><span>Journey</span></a><a href="Daily.dc.html" aria-label="Daily" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.74)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"></rect><path d="M8.5 12l2.5 2.5 4.5-5"></path></svg><span>Daily</span></a><a href="Community.dc.html" aria-label="Community" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; background: rgba(255,255,255,0.16); color: #ffffff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14a6 6 0 0 1 3.5 6"></path></svg><span>Community</span></a><a href="Profile.dc.html" aria-label="Profile" style="flex: 1 1 0; min-width: 0; height: 52px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.74)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg><span>Profile</span></a></nav>
+<sc-if value="{{composing}}" hint-placeholder-val="{{false}}">
+<div style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(8,5,20,0.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px)"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 20px 20px 28px; border-radius: 32px 32px 0 0; background: rgba(34,28,66,0.88); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-top: 1px solid rgba(255,255,255,0.25); display: flex; flex-direction: column; gap: 14px">
+<div style="width: 44px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.3); align-self: center"></div>
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-weight: 800; font-size: 20px">Share your story</h2><button type="button" onClick="{{close}}" aria-label="Close" style="width: 40px; height: 40px; border-radius: 14px; border: none; background: rgba(255,255,255,0.1); color: #ffffff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></button></div>
+<label for="draft" style="font-size: 13px; color: rgba(255,255,255,0.74); font-weight: 600">What happened on your journey today?</label>
+<textarea id="draft" value="{{draft}}" onChange="{{onDraft}}" placeholder="My first Jumu’ah, a question about salah, a small win…" style="height: 130px; box-sizing: border-box; padding: 14px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); color: #ffffff; font-family: inherit; font-size: 15px; line-height: 1.5; resize: none"></textarea>
+<div style="display: flex; gap: 8px"><span style="height: 34px; padding: 0 14px; border-radius: 999px; background: #FFC857; color: #1A1033; font-size: 13px; font-weight: 800; display: flex; align-items: center">My story</span><span style="height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); font-size: 13px; font-weight: 700; display: flex; align-items: center">Milestone</span><span style="height: 34px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); font-size: 13px; font-weight: 700; display: flex; align-items: center">Question</span></div>
+<button type="button" onClick="{{submit}}" style="height: 56px; border-radius: 18px; border: none; background: #FFC857; color: #1A1033; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #D9962B">Post to community</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { liked: { p1: true }, composing: false, draft: '', mine: [] };
+}
+renderVals() {
+const S = this.state;
+const BASE = [
+{ id: 'p1', name: 'Amina K.', meta: 'Muslim since 2025 · 2h', init: 'A', grad: 'radial-gradient(circle at 35% 30%, #D1FAE5, #10B981 60%, #065F46)', tag: 'Milestone', text: 'Prayed my first full Fajr today without looking at my notes. Alhamdulillah — the wudu lesson finally clicked.', img: '', likes: 127, comments: 14 },
+{ id: 'p2', name: 'Daniel Y.', meta: 'Muslim since 2026 · 5h', init: 'D', grad: 'radial-gradient(circle at 35% 30%, #CFFAFE, #06B6D4 60%, #155E75)', tag: 'Question', text: 'My first Ramadan is coming and I am a little nervous about fasting at work. Any tips from those who have done it?', img: '../images/ramadan.svg', likes: 64, comments: 23 },
+{ id: 'p3', name: 'Sara M.', meta: 'Muslim since 2024 · 1d', init: 'S', grad: 'radial-gradient(circle at 35% 30%, #FEF3C7, #F59E0B 60%, #92400E)', tag: 'My story', text: 'Went to Jumu’ah for the first time. The sisters welcomed me like family and showed me where to stand.', img: '../images/salah.svg', likes: 211, comments: 31 }
+];
+const all = S.mine.concat(BASE);
+const posts = all.map((p) => {
+const liked = !!S.liked[p.id];
+return Object.assign({}, p, {
+liked, notLiked: !liked, hasImg: !!p.img,
+likeCount: p.likes + (liked ? 1 : 0),
+like: () => this.setState({ liked: Object.assign({}, S.liked, { [p.id]: !liked }) })
+});
+});
+return {
+posts,
+composing: S.composing,
+draft: S.draft,
+open: () => this.setState({ composing: true }),
+close: () => this.setState({ composing: false }),
+onDraft: (e) => this.setState({ draft: e.target.value }),
+submit: () => {
+const t = S.draft.trim();
+if (!t) return;
+const post = { id: 'm' + Date.now(), name: 'Hafiz', meta: 'Muslim since 2026 · now', init: 'H', grad: 'radial-gradient(circle at 35% 30%, #D1FAE5, #10B981 60%, #065F46)', tag: 'My story', text: t, img: '', likes: 0, comments: 0 };
+this.setState({ mine: [post].concat(S.mine), draft: '', composing: false });
+}
+};
+}
+}
+</script>
+</body>
+</html>

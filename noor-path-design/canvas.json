@@ -1,0 +1,128 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Complete.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Level complete",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "Lesson.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Lesson",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 844,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Home",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "Map.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "radius": 44,
+      "title": "Course road (scrolls)",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "Learn.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Wudu guide",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Daily.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Daily tasks",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Community.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Community",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Profile.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Login.dc.html": {
+      "x": -940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Log in",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Signup.dc.html": {
+      "x": -470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sign up",
+      "is_interactive": true,
+      "radius": 44
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-09-23T20:14:02Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "title": {
+      "kind": "title1",
+      "maxW": 4620,
+      "text": "Noor Path — learning journey for new Muslims",
+      "w": 240,
+      "x": -940,
+      "y": -300
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Map.dc.html",
+    "Lesson.dc.html",
+    "Complete.dc.html",
+    "Learn.dc.html",
+    "Daily.dc.html",
+    "Community.dc.html",
+    "Profile.dc.html",
+    "Login.dc.html",
+    "Signup.dc.html"
+  ],
+  "pages": [],
+  "title": "Noor Path — New Muslim Journey"
+}

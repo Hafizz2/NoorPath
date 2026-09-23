@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#4C1D95"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B45309"/><stop offset="1" stop-color="#78350F"/></linearGradient>
+</defs>
+<rect width="400" height="260" fill="url(#bg)"/>
+<circle cx="200" cy="110" r="100" fill="#FDE68A" opacity=".16"/>
+<path d="M120 230 L280 150 M280 230 L120 150" stroke="url(#wood)" stroke-width="16" stroke-linecap="round"/>
+<path d="M200 150 C170 128 130 124 104 132 V72 C130 64 170 68 200 90 z" fill="#FFFBEB"/>
+<path d="M200 150 C230 128 270 124 296 132 V72 C270 64 230 68 200 90 z" fill="#FEF3C7"/>
+<path d="M200 90 V150" stroke="#D99A1E" stroke-width="3"/>
+<path d="M120 90 c20 -4 45 -2 66 8 M120 106 c20 -4 45 -2 66 8 M214 98 c21 -10 46 -12 66 -8 M214 114 c21 -10 46 -12 66 -8" stroke="#0F766E" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" fill="none"/>
+<path d="M104 132 C130 124 170 128 200 150 C230 128 270 124 296 132 v8 C270 132 230 136 200 158 C170 136 130 132 104 140 z" fill="#047857"/>
+</svg>

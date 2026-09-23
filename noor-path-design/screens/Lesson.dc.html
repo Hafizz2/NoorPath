@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson question</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&amp;family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Figtree',system-ui,sans-serif;background:#0D0A1F;color:#ffffff}
+a{color:#ffffff;text-decoration:none}a:hover{color:#FDE68A}
+button{font-family:inherit}
+
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #0D0A1F; font-family: 'Figtree', system-ui, sans-serif; color: #ffffff">
+<div style="position: absolute; left: 170px; top: -120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #06B6D4, transparent 68%); opacity: 0.55; filter: blur(50px); pointer-events: none"></div><div style="position: absolute; left: -170px; top: 280px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #7C3AED, transparent 68%); opacity: 0.8; filter: blur(50px); pointer-events: none"></div><div style="position: absolute; left: 180px; top: 560px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #10B981, transparent 68%); opacity: 0.55; filter: blur(50px); pointer-events: none"></div>
+<div style="position: relative; box-sizing: border-box; height: 844px; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 12px">
+<a href="Map.dc.html" aria-label="Close lesson" style="width: 44px; height: 44px; border-radius: 16px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg></a>
+<div style="flex-grow: 1"><div style="height: 12px; border-radius: 999px; background: rgba(255,255,255,0.14); overflow: hidden"><div style="width: 60%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #10B981, #FFC857)"></div></div></div>
+<div style="display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#FF6B8B" stroke="#FF6B8B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"></path></svg><span>5</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #FDE68A">Level 7 · What breaks wudu · 3 of 5</span>
+<h1 style="margin: 0; font-family: 'Bricolage Grotesque', 'Figtree', sans-serif; font-weight: 800; font-size: 28px; line-height: 1.1">Which of these breaks your wudu?</h1>
+</div>
+<div style="border-radius: 24px; overflow: hidden; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); height: 150px"><img src="../images/wudu.svg" alt="A brass water jug pouring water into a basin" style="width: 100%; height: 150px; object-fit: cover; display: block"></div>
+<div style="border-radius: 20px; padding: 14px 16px; background: rgba(6,40,32,0.55); border: 1px solid rgba(110,231,183,0.3); display: flex; gap: 12px; align-items: flex-start"><span style="display: flex; padding-top: 2px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"></path><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"></path></svg></span><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; line-height: 1.4; font-style: italic">“No prayer is accepted without purification.”</span><span style="font-size: 12px; font-weight: 700; color: #6EE7B7">Sahih Muslim 224</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{opts}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="height: 54px; border-radius: 18px; background: rgba(255,255,255,0.09); backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%); border: 1px solid rgba(255,255,255,0.2); box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4); color: #ffffff; font-size: 17px; font-weight: 700; text-align: left; padding: 0 20px; cursor: pointer; position: relative">
+<sc-if value="{{o.on}}" hint-placeholder-val="{{false}}"><span style="position: absolute; inset: -2px; border-radius: 18px; border: 3px solid #FFC857; box-shadow: 0 0 22px rgba(255,200,87,0.45)"></span></sc-if>
+{{o.label}}</button>
+</sc-for></div>
+<div style="flex-grow: 1"></div>
+<a href="Complete.dc.html" style="height: 58px; border-radius: 20px; background: #FFC857; color: #1A1033; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 17px; box-shadow: 0 5px 0 #D9962B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1033" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg><span>Check answer</span></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { picked: 'a' }; }
+renderVals() {
+const base = [['a','Using the toilet'],['b','Drinking water'],['c','Walking outside'],['d','Reading a book']];
+const opts = base.map(([id, label]) => {
+const on = this.state.picked === id;
+return { id, label, on, off: !on, pick: () => this.setState({ picked: id }) };
+});
+return { opts };
+}
+}
+</script>
+</body>
+</html>

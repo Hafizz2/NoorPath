@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#312E81"/><stop offset="1" stop-color="#0F766E"/></linearGradient>
+<linearGradient id="mat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E11D48"/><stop offset="1" stop-color="#9F1239"/></linearGradient>
+</defs>
+<rect width="400" height="260" fill="url(#bg)"/>
+<circle cx="320" cy="50" r="22" fill="#FDE68A"/><circle cx="330" cy="44" r="20" fill="#312E81"/>
+<circle cx="70" cy="40" r="2.5" fill="#fff"/><circle cx="120" cy="70" r="2" fill="#fff"/><circle cx="270" cy="90" r="2" fill="#fff"/><circle cx="360" cy="110" r="2.5" fill="#fff"/>
+<path d="M40 260 V170 h40 v-20 a30 30 0 0 1 60 0 v20 h120 v-20 a30 30 0 0 1 60 0 v20 h40 v90 z" fill="#0B1B3A" opacity=".55"/>
+<path d="M150 250 V120 a50 60 0 0 1 100 0 V250 z" fill="#ffffff" fill-opacity=".12" stroke="#FDE68A" stroke-width="3"/>
+<path d="M156 250 L170 150 h60 l14 100 z" fill="url(#mat)"/>
+<path d="M176 160 a24 24 0 0 1 48 0 v10 h-48 z" fill="#FDE68A" opacity=".9"/>
+<path d="M170 200 h60 M166 230 h68" stroke="#FDE68A" stroke-width="3" stroke-dasharray="6 5"/>
+</svg>

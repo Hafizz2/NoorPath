@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Resources\ChecklistItemResource;
+use App\Models\ChecklistItem;
+use App\Models\UserChecklistLog;
+use App\Services\GamificationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+
+class ChecklistController extends Controller
+{
+    public function __construct(private GamificationService $gamification) {}
+
+    public function today(Request $request)
+    {
+        $userId = $request->user()->id;
+
+        $date = Carbon::today();
+        if ($request->filled('date')) {
+            $requested = Carbon::parse($request->query('date'))->startOfDay();
+            if (! $requested->isFuture()) {
+                $date = $requested;
+            }
+        }
+
+        $items = ChecklistItem::query()
+            ->where('is_active', true)
+            ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $userId))
+            ->orderBy('order')
+            ->with('lesson')
+            ->withCount(['logs as today_log_count' => fn ($q) => $q->where('user_id', $userId)->where('log_date', $date)])
+            ->get();
+
+        return ChecklistItemResource::collection($items);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+        ]);
+
+        $user = $request->user();
+
+        $item = ChecklistItem::create([
+            'slug' => 'custom-'.$user->id.'-'.\Illuminate\Support\Str::random(8),
+            'type' => 'habit',
+            'icon' => 'star',
+            'title' => ['en' => $data['title']],
+            'points' => 5,
+            'order' => 999,
+            'is_active' => true,
+            'is_custom' => true,
+            'user_id' => $user->id,
+        ]);
+
+        return response()->json(new ChecklistItemResource($item), 201);
+    }
+
+    public function toggle(Request $request, ChecklistItem $item)
+    {
+        $user = $request->user();
+        $today = Carbon::today();
+
+        $log = UserChecklistLog::where([
+            'user_id' => $user->id,
+            'checklist_item_id' => $item->id,
+            'log_date' => $today,
+        ])->first();
+
+        if ($log) {
+            $log->delete();
+            $user->decrement('points_total', $item->points);
+            $user->pointsLedger()->create([
+                'points' => -$item->points,
+                'source_type' => 'checklist',
+                'source_id' => $item->id,
+                'description' => "Un-checked: {$item->slug}",
+            ]);
+
+            return response()->json(['completed' => false]);
+        }
+
+        UserChecklistLog::create([
+            'user_id' => $user->id,
+            'checklist_item_id' => $item->id,
+            'log_date' => $today,
+            'completed_at' => now(),
+        ]);
+
+        $this->gamification->awardPoints($user, $item->points, 'checklist', $item->id, "Checked: {$item->slug}");
+
+        return response()->json(['completed' => true, 'points_awarded' => $item->points]);
+    }
+}
