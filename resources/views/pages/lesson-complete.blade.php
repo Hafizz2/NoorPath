@@ -1,6 +1,6 @@
 @extends('layouts.noor-immersive')
 
-@section('title', 'Level complete · Noor Path')
+@section('title', __('Level complete').' · Noor Path')
 
 @section('blobs')
     <div class="noor-blob" style="left: -120px; top: -80px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-emerald), transparent 68%); opacity: 0.7;"></div>
@@ -29,8 +29,8 @@
 
             <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
                 <span style="font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--np-gold-soft);" x-text="eyebrow"></span>
-                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? 'MashaAllah!' : 'Almost there!'"></h1>
-                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? 'Level complete' : 'Try again'"></h1>
+                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? t('MashaAllah!') : t('Almost there!')"></h1>
+                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? (journeyDone ? t('Journey complete') : t('Level complete')) : t('Try again')"></h1>
                 <p style="margin: 0; font-size: 16px; color: var(--np-text-muted); max-width: 280px; line-height: 1.45;" x-text="summary"></p>
             </div>
 
@@ -38,17 +38,17 @@
                 <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>
                     <span class="noor-display" style="font-size: 20px;" x-text="'+' + xpEarned"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">XP</span>
+                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('XP') }}</span>
                 </div>
                 <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
                     <span class="noor-display" style="font-size: 20px;" x-text="scorePercent + '%'"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Accuracy</span>
+                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Accuracy') }}</span>
                 </div>
                 <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
                     <span class="noor-display" style="font-size: 20px;" x-text="elapsedLabel"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Time</span>
+                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Time') }}</span>
                 </div>
             </div>
 
@@ -57,8 +57,8 @@
                     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"></path></svg>
                 </div>
                 <div style="display: flex; flex-direction: column; flex-grow: 1;">
-                    <span style="font-weight: 800; font-size: 16px;" x-text="streakDays + '-day streak'"></span>
-                    <span style="font-size: 13px; color: var(--np-text-muted);" x-text="'+' + gemsAwarded + ' gems added to your bag'"></span>
+                    <span style="font-weight: 800; font-size: 16px;" x-text="t(':count-day streak', { count: streakDays })"></span>
+                    <span style="font-size: 13px; color: var(--np-text-muted);" x-text="t('+:count gems added to your bag', { count: gemsAwarded })"></span>
                 </div>
                 <div style="display: flex; align-items: center; gap: 4px; font-weight: 800;">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l4-6 4 6-4 12"></path></svg>
@@ -70,16 +70,19 @@
 
             <div style="width: 100%; display: flex; flex-direction: column; gap: 12px;">
                 <template x-if="passed">
-                    <a :href="noorUrl('/paths/' + pathId)" class="noor-gold-btn" style="height: 58px; border-radius: 20px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span>Next level</span>
+                    <a :href="nextHref" class="noor-gold-btn" style="height: 58px; border-radius: 20px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span x-text="nextLabel"></span>
                     </a>
+                </template>
+                <template x-if="passed && journeyDone">
+                    <a :href="noorUrl('/paths/' + pathId)" class="noor-glass" style="height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">{{ __('See the finished journey') }}</a>
                 </template>
                 <template x-if="!passed">
                     <a :href="noorUrl('/lessons/' + lessonId + '/quiz')" class="noor-gold-btn" style="height: 58px; border-radius: 20px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span>Try again</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span>{{ __('Try again') }}</span>
                     </a>
                 </template>
-                <a :href="noorUrl('/lessons/' + lessonId)" class="noor-glass" style="height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">Review lesson</a>
+                <a :href="noorUrl('/lessons/' + lessonId)" class="noor-glass" style="height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">{{ __('Review lesson') }}</a>
             </div>
         </div>
     </template>
@@ -102,6 +105,9 @@
             eyebrow: '',
             summary: '',
             pathId: null,
+            journeyDone: false,
+            nextHref: '#',
+            nextLabel: '',
 
             async load() {
                 const raw = sessionStorage.getItem('noor_quiz_result_' + lessonId);
@@ -122,19 +128,33 @@
                     const lessonRes = await apiFetch('/api/v1/lessons/' + lessonId);
                     const lesson = lessonRes.data;
                     this.pathId = lesson.level.path.id;
-                    this.eyebrow = lesson.level.path.title + ' · Level ' + (lesson.position_in_path ?? '');
+                    this.eyebrow = lesson.level.path.title + ' · ' + t('Level :number', { number: lesson.position_in_path ?? '' });
+                    this.nextHref = noorUrl('/paths/' + this.pathId);
+                    this.nextLabel = t('Next level');
 
                     if (this.passed) {
                         try {
-                            const nextRes = await apiFetch('/api/v1/me/continue');
-                            this.summary = nextRes.data
-                                ? `You now know ${lesson.title.toLowerCase()}. ${nextRes.data.title} is unlocked.`
-                                : `You now know ${lesson.title.toLowerCase()}. That's the whole journey so far!`;
+                            const next = (await apiFetch('/api/v1/me/continue')).data;
+                            // The next lesson lives in another journey (or there is none): this journey is finished.
+                            this.journeyDone = !next || next.path_id !== this.pathId;
+                            if (!this.journeyDone) {
+                                this.summary = t('You now know :lesson. :next is unlocked.', { lesson: lesson.title, next: next.title });
+                            } else if (next) {
+                                this.eyebrow = lesson.level.path.title;
+                                this.summary = t('You finished :journey. Your next journey: :next.', { journey: lesson.level.path.title, next: next.path_title });
+                                this.nextHref = noorUrl('/paths/' + next.path_id);
+                                this.nextLabel = t('Start next journey');
+                            } else {
+                                this.eyebrow = lesson.level.path.title;
+                                this.summary = t('You\'ve finished every journey so far. New journeys are coming soon, in shaa Allah.');
+                                this.nextHref = noorUrl('/');
+                                this.nextLabel = t('Back to home');
+                            }
                         } catch (e) {
-                            this.summary = `You now know ${lesson.title.toLowerCase()}.`;
+                            this.summary = t('You now know :lesson.', { lesson: lesson.title });
                         }
                     } else {
-                        this.summary = `You scored ${this.scorePercent}%. Review the lesson and try again.`;
+                        this.summary = t('You scored :percent%. Review the lesson and try again.', { percent: this.scorePercent });
                     }
                 } finally {
                     this.loading = false;

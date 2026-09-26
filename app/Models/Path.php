@@ -51,4 +51,16 @@ class Path extends Model
 
         return Storage::disk('public')->url($this->cover_image);
     }
+
+    /** The published journey that follows this one. */
+    public function nextPublished(): ?self
+    {
+        return static::query()
+            ->where('is_published', true)
+            ->where(fn ($q) => $q->where('order', '>', $this->order)
+                ->orWhere(fn ($q) => $q->where('order', $this->order)->where('id', '>', $this->id)))
+            ->orderBy('order')
+            ->orderBy('id')
+            ->first();
+    }
 }

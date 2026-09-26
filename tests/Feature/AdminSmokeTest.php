@@ -45,7 +45,7 @@ class AdminSmokeTest extends TestCase
         $this->lesson = $this->level->lessons()->create([
             'slug' => 'faith-01-two-testimonies',
             'title' => ['am' => 'ሁለቱ ምስክርነቶች'],
-            'content' => ['am' => [['type' => 'text', 'section_title' => 'ለምን «ከአላህ በስተቀር» እንላለን?', 'body' => 'ወደ እስልምና ለመግባት...']]],
+            'content' => ['am' => [['type' => 'heading', 'text' => 'ለምን «ከአላህ በስተቀር» እንላለን?'], ['type' => 'paragraph', 'text' => 'ወደ እስልምና ለመግባት...']]],
             'status' => 'complete',
             'points' => 20,
             'order' => 1,
@@ -98,7 +98,7 @@ class AdminSmokeTest extends TestCase
             ->assertSee('Lessons');
     }
 
-    public function test_admin_can_view_the_lesson_edit_page_with_content_repeater(): void
+    public function test_admin_can_view_the_lesson_edit_page_with_block_builder(): void
     {
         $this->actingAs($this->admin)
             ->get("/admin/lessons/{$this->lesson->id}/edit")
@@ -106,12 +106,12 @@ class AdminSmokeTest extends TestCase
             ->assertSee('ለምን «ከአላህ በስተቀር» እንላለን?');
     }
 
-    public function test_admin_can_view_the_quiz_edit_page_with_questions_relation_manager(): void
+    public function test_admin_can_open_a_lessons_quiz_questions_tab(): void
     {
         $this->actingAs($this->admin)
-            ->get("/admin/quizzes/{$this->lesson->quiz->id}/edit")
+            ->get("/admin/lessons/{$this->lesson->id}/edit?activeRelationManager=0")
             ->assertOk()
-            ->assertSee('Questions');
+            ->assertSee('Quiz questions');
     }
 
     public function test_admin_can_view_badges_list(): void

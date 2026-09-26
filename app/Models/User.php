@@ -7,6 +7,8 @@ use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -25,15 +27,16 @@ class User extends Authenticatable implements FilamentUser
     protected $fillable = [
         'name',
         'email',
+        'phone',
+        'city_id',
         'password',
+        'google_id',
+        'avatar_url',
         'role',
         'locale',
         'journey_stage',
         'muslim_since',
         'gems_total',
-        'hearts_current',
-        'hearts_max',
-        'prayer_reminders_enabled',
     ];
 
     /**
@@ -44,6 +47,7 @@ class User extends Authenticatable implements FilamentUser
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
     /**
@@ -58,13 +62,26 @@ class User extends Authenticatable implements FilamentUser
             'password' => 'hashed',
             'last_activity_date' => 'date',
             'muslim_since' => 'date',
-            'prayer_reminders_enabled' => 'boolean',
         ];
     }
 
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Google sign-ups arrive with only a name and email; the web app asks
+     * them for these before letting them continue.
+     */
+    public function hasCompletedProfile(): bool
+    {
+        return filled($this->phone) && $this->city_id !== null && $this->muslim_since !== null;
+    }
+
+    public function city(): BelongsTo
+    {
+        return $this->belongsTo(City::class);
     }
 
     public function isAdmin(): bool
@@ -82,7 +99,7 @@ class User extends Authenticatable implements FilamentUser
         return $this->hasMany(PointsLedgerEntry::class);
     }
 
-    public function badges(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function badges(): BelongsToMany
     {
         return $this->belongsToMany(Badge::class, 'user_badges')->withPivot('earned_at');
     }

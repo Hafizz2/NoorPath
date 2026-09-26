@@ -22,39 +22,14 @@ class ProgressController extends Controller
         return response()->json([
             'points_total' => $user->points_total,
             'gems_total' => $user->gems_total,
-            'hearts_current' => $user->hearts_current,
-            'hearts_max' => $user->hearts_max,
             'current_streak_days' => $user->current_streak_days,
             'longest_streak_days' => $user->longest_streak_days,
             'muslim_since' => $user->muslim_since,
-            'prayer_reminders_enabled' => $user->prayer_reminders_enabled,
             'lessons_completed' => $user->progress()->whereNotNull('completed_at')->count(),
             'stars_earned' => $starsEarned,
             'badges_earned' => $user->badges()->count(),
-            'badges_total' => \App\Models\Badge::count(),
+            'badges_total' => Badge::count(),
         ]);
-    }
-
-    /** A wrong quiz answer costs one heart (floor 0); used by the sequential quiz screen. */
-    public function loseHeart(Request $request)
-    {
-        $user = $request->user();
-        $user->hearts_current = max(0, $user->hearts_current - 1);
-        $user->save();
-
-        return response()->json(['hearts_current' => $user->hearts_current]);
-    }
-
-    public function updateSettings(Request $request)
-    {
-        $data = $request->validate([
-            'prayer_reminders_enabled' => ['required', 'boolean'],
-        ]);
-
-        $user = $request->user();
-        $user->update($data);
-
-        return response()->json(['prayer_reminders_enabled' => $user->prayer_reminders_enabled]);
     }
 
     /**
@@ -101,10 +76,13 @@ class ProgressController extends Controller
             'summary' => $lesson->getTranslation('summary', app()->getLocale()),
             'cover_image_url' => $lesson->cover_image_url,
             'points' => $lesson->points,
+            'path_id' => $lesson->level->path_id,
             'path_title' => $lesson->level->path->getTranslation('title', app()->getLocale()),
             'level_title' => $lesson->level->getTranslation('title', app()->getLocale()),
             'progress_label' => $total > 0 ? ($position + 1).' / '.$total : null,
             'progress_percent' => $total > 0 ? (int) round((($position + 1) / $total) * 100) : 0,
+            // false → a brand-new learner: the card reads "Start here".
+            'started' => $request->user()->progress()->whereNotNull('completed_at')->exists(),
         ]]);
     }
 

@@ -18,12 +18,15 @@ return [
     |
     */
 
+    // The current request host is always appended so the web pages' own
+    // same-origin API calls (e.g. the Daily checklist) stay session-authed
+    // on any deployed domain, even when SANCTUM_STATEFUL_DOMAINS or APP_URL
+    // were left at their local values.
     'stateful' => explode(',', env('SANCTUM_STATEFUL_DOMAINS', sprintf(
         '%s%s',
         'localhost,localhost:3000,127.0.0.1,127.0.0.1:8000,::1',
         Sanctum::currentApplicationUrlWithPort(),
-        // Sanctum::currentRequestHost(),
-    ))),
+    )).Sanctum::currentRequestHost()),
 
     /*
     |--------------------------------------------------------------------------

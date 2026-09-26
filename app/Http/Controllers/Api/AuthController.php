@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\ProfileFields;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -16,6 +17,7 @@ class AuthController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            ...ProfileFields::rules(),
             'password' => ['required', 'string', 'min:8'],
             'locale' => ['nullable', Rule::in(config('cms.locales'))],
         ]);
@@ -23,8 +25,11 @@ class AuthController extends Controller
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
+            'phone' => $data['phone'],
+            'city_id' => $data['city_id'],
+            'muslim_since' => ProfileFields::muslimSince($data),
             'password' => Hash::make($data['password']),
-            'locale' => $data['locale'] ?? config('cms.default_locale'),
+            'locale' => $data['locale'] ?? app()->getLocale(),
         ]);
 
         $token = $user->createToken('mobile')->plainTextToken;

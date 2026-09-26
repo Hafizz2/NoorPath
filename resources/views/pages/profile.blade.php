@@ -1,6 +1,6 @@
 @extends('layouts.noor-app')
 
-@section('title', 'Profile · Noor Path')
+@section('title', __('Profile').' · Noor Path')
 
 @php
     $navActive = 'profile';
@@ -19,7 +19,7 @@
     $completedIds = $user->progress()->whereNotNull('completed_at')->pluck('lesson_id')->all();
     $completedInPath = $primaryPathLessons->filter(fn ($l) => in_array($l->id, $completedIds, true))->count();
     $currentLesson = $primaryPathLessons->first(fn ($l) => ! in_array($l->id, $completedIds, true));
-    $currentLevelTitle = $currentLesson ? (json_decode($currentLesson->level_title, true)['en'] ?? null) : null;
+    $currentLevelTitle = $currentLesson ? (\App\Models\Level::find($currentLesson->level_id)?->getTranslation('title', app()->getLocale())) : null;
     $pathProgressPercent = $primaryPathLessons->count() > 0 ? round(($completedInPath / $primaryPathLessons->count()) * 100) : 0;
 @endphp
 
@@ -33,10 +33,11 @@
 <div x-data="profilePage()" x-init="load()" style="display: flex; flex-direction: column; gap: 18px;">
 
     <header style="display: flex; align-items: center; justify-content: space-between;">
-        <h1 class="noor-display" style="margin: 0; font-size: 30px;">Profile</h1>
-        <button type="button" aria-label="Settings" class="noor-glass" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center; color: #fff; padding: 0; cursor: pointer;">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
-        </button>
+        <h1 class="noor-display" style="margin: 0; font-size: 30px;">{{ __('Profile') }}</h1>
+        <a href="{{ route('about') }}" class="noor-glass" style="height: 44px; padding: 0 14px; border-radius: 16px; display: flex; align-items: center; gap: 8px; color: #fff; font-size: 14px; font-weight: 700;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5"></path><path d="M12 7.5v.01"></path></svg>
+            <span>{{ __('About us') }}</span>
+        </a>
     </header>
 
     <section class="noor-glass" style="border-radius: 30px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;">
@@ -51,34 +52,39 @@
         </div>
         <span style="height: 30px; padding: 0 12px; border-radius: 999px; background: rgba(16,185,129,0.2); border: 1px solid rgba(52,211,153,0.5); color: #A7F3D0; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A7F3D0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>
-            <span>Muslim since {{ $user->muslim_since?->format('Y') ?? now()->format('Y') }}</span>
+            <span>{{ __('Muslim since :year', ['year' => $user->muslim_since?->format('Y') ?? now()->format('Y')]) }}</span>
         </span>
     </section>
 
     <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
         <div class="noor-glass" style="border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"></path></svg></span>
-            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;">{{ $user->current_streak_days }} days</span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Current streak</span></span>
+            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;">{{ __(':count days', ['count' => $user->current_streak_days]) }}</span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Current streak') }}</span></span>
         </div>
         <div class="noor-glass" style="border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg></span>
-            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;" x-text="lessonsCompleted + ' lessons'"></span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Completed</span></span>
+            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;" x-text="loading ? '…' : t(':count lessons', { count: lessonsCompleted })"></span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Completed') }}</span></span>
         </div>
         <div class="noor-glass" style="border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14 7 22l5-3 5 3-1.5-8"></path></svg></span>
-            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;" x-text="starsEarned + ' stars'"></span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Earned</span></span>
+            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;" x-text="loading ? '…' : t(':count stars', { count: starsEarned })"></span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Earned') }}</span></span>
         </div>
         <div class="noor-glass" style="border-radius: 22px; padding: 14px; display: flex; align-items: center; gap: 12px;">
             <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l4-6 4 6-4 12"></path></svg></span>
-            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;">{{ $user->gems_total }}</span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">Gems</span></span>
+            <span style="display: flex; flex-direction: column;"><span class="noor-display" style="font-size: 20px; line-height: 1.1;">{{ $user->gems_total }}</span><span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Gems') }}</span></span>
         </div>
     </div>
 
     <div style="display: flex; align-items: baseline; justify-content: space-between;">
-        <h2 class="noor-display" style="margin: 0; font-size: 20px;">Badges</h2>
-        <span style="font-size: 13px; font-weight: 700; color: var(--np-gold-soft);" x-text="badgesEarned.length + ' of ' + badgesTotal"></span>
+        <h2 class="noor-display" style="margin: 0; font-size: 20px;">{{ __('Badges') }}</h2>
+        <span style="font-size: 13px; font-weight: 700; color: var(--np-gold-soft);" x-text="t(':current of :total', { current: badgesEarned.length, total: badgesTotal })"></span>
     </div>
     <div class="noor-scrollbar-none" style="display: flex; gap: 12px; overflow-x: auto; padding: 8px 4px 0;">
+        <template x-if="loading">
+            <div style="display: flex; gap: 12px;">
+                <template x-for="i in 4" :key="i"><div class="noor-skeleton" style="width: 64px; height: 64px; border-radius: 22px; flex-shrink: 0; margin: 0 6px;"></div></template>
+            </div>
+        </template>
         <template x-for="badge in badgesEarned" :key="'earned-' + badge.id">
             <div style="width: 76px; display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0;">
                 <div style="width: 64px; height: 64px; border-radius: 22px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.35), rgba(255,255,255,0.06) 70%); border: 1px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: center; transform: rotate(45deg);">
@@ -100,44 +106,46 @@
     @if ($primaryPath)
         <a href="{{ route('paths.show', $primaryPath) }}" class="noor-glass" style="border-radius: 24px; padding: 14px; display: flex; align-items: center; gap: 14px;">
             @if ($primaryPath->cover_image_url)
-                <img src="{{ $primaryPath->cover_image_url }}" alt="" style="width: 64px; height: 64px; border-radius: 16px; object-fit: cover; flex-shrink: 0;">
+                <img loading="lazy" decoding="async" src="{{ $primaryPath->cover_image_url }}" alt="" style="width: 64px; height: 64px; border-radius: 16px; object-fit: cover; flex-shrink: 0;">
             @else
                 <div style="width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg, #10B981, #7C3AED); flex-shrink: 0;"></div>
             @endif
             <span style="display: flex; flex-direction: column; gap: 8px; flex-grow: 1; min-width: 0;">
                 <span style="font-weight: 800; font-size: 15px;">{{ $primaryPath->title }}</span>
                 <div class="noor-progress-track" style="height: 6px;"><div class="noor-progress-fill" style="width: {{ $pathProgressPercent }}%;"></div></div>
-                <span style="font-size: 12px; color: var(--np-text-muted);">Level {{ $completedInPath + 1 }} of {{ $primaryPathLessons->count() }}{{ $currentLevelTitle ? ' · '.$currentLevelTitle : '' }}</span>
+                <span style="font-size: 12px; color: var(--np-text-muted);">{{ __('Level :number of :total', ['number' => $completedInPath + 1, 'total' => $primaryPathLessons->count()]) }}{{ $currentLevelTitle ? ' · '.$currentLevelTitle : '' }}</span>
             </span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.74)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
         </a>
     @endif
 
     <section class="noor-glass" style="border-radius: 24px; padding: 6px; display: flex; flex-direction: column;">
-        <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px;">
-            <span style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></span>
-            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">Prayer reminders</span>
-            <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">Coming soon</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 18px;">
+        <a href="{{ route('mentors') }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 18px;">
             <span style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0"></path><path d="M16 4.5a3.5 3.5 0 0 1 0 7"></path><path d="M18 14a6 6 0 0 1 3.5 6"></path></svg></span>
-            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">My mentor</span>
-            <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">Coming soon</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 18px;">
-            <span style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path></svg></span>
-            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">Language</span>
-            <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">English</span>
+            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Find a mentor') }}</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.74)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
-        </div>
+        </a>
+        <form method="POST" action="{{ route('locale.update') }}" style="margin: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 18px;">
+            @csrf
+            <span style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"></path></svg></span>
+            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Language') }}</span>
+            @include('partials.noor-picker', [
+                'title' => __('Language'),
+                'name' => 'locale',
+                'options' => \App\Support\Languages::all(),
+                'value' => app()->getLocale(),
+                'submit' => true,
+                'compact' => true,
+            ])
+        </form>
         <button type="button" @click="supportOpen = true" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 18px; background: transparent; border: none; color: #fff; text-align: left; cursor: pointer; width: 100%;">
             <span style="width: 36px; height: 36px; border-radius: 12px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8 1c0 1.7-2.3 2-2.3 3.5"></path><path d="M12 17.5v.01"></path></svg></span>
-            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">Help &amp; support</span>
+            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Help & support') }}</span>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.74)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
         </button>
         <form method="POST" action="{{ route('logout') }}" style="padding: 6px 12px 0;">
             @csrf
-            <button type="submit" style="width: 100%; height: 48px; border-radius: 16px; border: none; background: rgba(255,107,139,0.12); color: #FF6B8B; font-weight: 700; font-size: 14px; cursor: pointer;">Log out</button>
+            <button type="submit" style="width: 100%; height: 48px; border-radius: 16px; border: none; background: rgba(255,107,139,0.12); color: #FF6B8B; font-weight: 700; font-size: 14px; cursor: pointer;">{{ __('Log out') }}</button>
         </form>
     </section>
 
@@ -147,23 +155,23 @@
             <div style="position: absolute; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; min-height: 50vh; max-height: 88vh; overflow-y: auto; box-sizing: border-box; padding: 22px 20px calc(40px + env(safe-area-inset-bottom, 0px)); border-radius: 32px 32px 0 0; background: rgba(34,28,66,0.96); backdrop-filter: blur(24px); border-top: 1px solid rgba(255,255,255,0.25); display: flex; flex-direction: column; gap: 16px;">
                 <div style="width: 44px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.3); align-self: center; flex-shrink: 0;"></div>
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
-                    <h2 class="noor-display" style="margin: 0; font-size: 20px;">Help &amp; support</h2>
-                    <button type="button" @click="supportOpen = false" aria-label="Close" style="width: 40px; height: 40px; border-radius: 14px; border: none; background: rgba(255,255,255,0.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
+                    <h2 class="noor-display" style="margin: 0; font-size: 20px;">{{ __('Help & support') }}</h2>
+                    <button type="button" @click="supportOpen = false" aria-label="{{ __('Close') }}" style="width: 40px; height: 40px; border-radius: 14px; border: none; background: rgba(255,255,255,0.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6 6 18"></path></svg>
                     </button>
                 </div>
-                <p style="margin: 0; font-size: 14px; color: var(--np-text-muted); line-height: 1.5; flex-shrink: 0;">Reach out any time — we're happy to help.</p>
-                <a href="https://t.me/hafiz_j3" target="_blank" rel="noopener" class="noor-glass" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; flex-shrink: 0;">
+                <p style="margin: 0; font-size: 14px; color: var(--np-text-muted); line-height: 1.5; flex-shrink: 0;">{{ __('Reach out any time — we\'re happy to help.') }}</p>
+                <a href="https://t.me/{{ config('cms.support_telegram') }}" target="_blank" rel="noopener" class="noor-glass" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; flex-shrink: 0;">
                     <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(103,232,249,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4 20-7z"></path></svg></span>
                     <span style="display: flex; flex-direction: column;">
-                        <span style="font-weight: 700; font-size: 15px;">Telegram</span>
+                        <span style="font-weight: 700; font-size: 15px;">{{ __('Telegram') }}</span>
                         <span style="font-size: 13px; color: var(--np-text-muted);">@hafiz_j3</span>
                     </span>
                 </a>
                 <a href="tel:0932018486" class="noor-glass" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; flex-shrink: 0;">
                     <span style="width: 40px; height: 40px; border-radius: 14px; background: rgba(52,211,153,0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
                     <span style="display: flex; flex-direction: column;">
-                        <span style="font-weight: 700; font-size: 15px;">Call us</span>
+                        <span style="font-weight: 700; font-size: 15px;">{{ __('Call us') }}</span>
                         <span style="font-size: 13px; color: var(--np-text-muted);">0932018486</span>
                     </span>
                 </a>
@@ -183,16 +191,23 @@
             badgesLocked: [],
             badgesTotal: 0,
             supportOpen: false,
+            loading: true,
             async load() {
-                const [summary, badges] = await Promise.all([
-                    apiFetch('/api/v1/me/progress'),
-                    apiFetch('/api/v1/me/badges'),
-                ]);
-                this.lessonsCompleted = summary.lessons_completed;
-                this.starsEarned = summary.stars_earned;
-                this.badgesTotal = summary.badges_total;
-                this.badgesEarned = badges.earned;
-                this.badgesLocked = badges.locked;
+                try {
+                    const [summary, badges] = await Promise.all([
+                        apiFetch('/api/v1/me/progress'),
+                        apiFetch('/api/v1/me/badges'),
+                    ]);
+                    this.lessonsCompleted = summary.lessons_completed;
+                    this.starsEarned = summary.stars_earned;
+                    this.badgesTotal = summary.badges_total;
+                    this.badgesEarned = badges.earned;
+                    this.badgesLocked = badges.locked;
+                } catch (e) {
+                    /* numbers stay at 0; the top bar already showed activity */
+                } finally {
+                    this.loading = false;
+                }
             },
         };
     }

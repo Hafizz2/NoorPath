@@ -3,21 +3,32 @@
 use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChecklistController;
-use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\CommunityPostController;
+use App\Http\Controllers\Api\GuideController;
 use App\Http\Controllers\Api\LessonController;
+use App\Http\Controllers\Api\MentorController;
 use App\Http\Controllers\Api\PathController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Models\City;
+use App\Models\Page;
+use App\Support\ArticleContent;
 use Illuminate\Support\Facades\Route;
 
-Route::post('/auth/register', [AuthController::class, 'register']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 Route::get('/paths', [PathController::class, 'index']);
 Route::get('/paths/{path}', [PathController::class, 'show']);
 Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
 
 Route::get('/announcements', [AnnouncementController::class, 'index']);
+
+Route::get('/cities', fn () => ['data' => collect(City::options())->map(fn ($name, $id) => ['id' => $id, 'name' => $name])->values()]);
+Route::get('/pages/{page}', fn (Page $page) => $page->is_published
+    ? ['data' => ['slug' => $page->slug, 'title' => $page->getTranslation('title', app()->getLocale()), 'content' => ArticleContent::forApi($page->getTranslation('content', app()->getLocale()))]]
+    : abort(404));
+Route::get('/guides', [GuideController::class, 'index']);
+Route::get('/guides/{guide}', [GuideController::class, 'show']);
 
 Route::get('/community/posts', [CommunityPostController::class, 'index']);
 Route::get('/community/posts/{post}', [CommunityPostController::class, 'show']);
@@ -33,8 +44,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me/progress', [ProgressController::class, 'summary']);
     Route::get('/me/badges', [ProgressController::class, 'badges']);
     Route::get('/me/continue', [ProgressController::class, 'continueLesson']);
-    Route::post('/me/hearts/lose', [ProgressController::class, 'loseHeart']);
-    Route::patch('/me/settings', [ProgressController::class, 'updateSettings']);
+    Route::get('/mentors', [MentorController::class, 'index']);
+
     Route::post('/checklist', [ChecklistController::class, 'store']);
 
     Route::get('/checklist/today', [ChecklistController::class, 'today']);
@@ -42,5 +53,4 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/community/posts', [CommunityPostController::class, 'store']);
     Route::post('/community/posts/{post}/like', [CommunityPostController::class, 'toggleLike']);
-    Route::post('/community/posts/{post}/comments', [CommentController::class, 'store']);
 });

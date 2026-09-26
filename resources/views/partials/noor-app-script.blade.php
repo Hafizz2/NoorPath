@@ -1,5 +1,22 @@
 <script>
     /**
+     * UI text for the current language (lang/{locale}.json), for strings
+     * built in JavaScript. t('Log in') → "ግባ"; :name placeholders work
+     * like Laravel's: t(':count steps', { count: 9 }).
+     */
+    const NOOR_LOCALE = {!! Js::from(app()->getLocale()) !!};
+    const NOOR_INTL_LOCALE = NOOR_LOCALE + '-ET';
+    const NOOR_LINES = {!! Js::from((object) \App\Support\Languages::lines(app()->getLocale())) !!};
+
+    function t(key, replace = {}) {
+        let line = NOOR_LINES[key] ?? key;
+        for (const [name, value] of Object.entries(replace)) {
+            line = line.split(':' + name).join(value);
+        }
+        return line;
+    }
+
+    /**
      * The app may be served from a subdirectory (e.g. XAMPP's default
      * htdocs/<project>/public mapping rather than a vhost rooted at
      * /public), so absolute paths like '/api/v1/...' must be resolved
@@ -22,6 +39,101 @@
         }
     }
 
+    /** State for partials/noor-picker (bottom-sheet select). */
+    function noorPicker({ options, value = '', submit = false }) {
+        return {
+            open: false,
+            query: '',
+            value: value == null ? '' : String(value),
+            get items() {
+                return ((typeof options === 'function' ? options() : options) || []).map(o => ({ value: String(o.value), label: o.label }));
+            },
+            get filtered() {
+                const q = this.query.trim().toLowerCase();
+                return q ? this.items.filter(o => o.label.toLowerCase().includes(q)) : this.items;
+            },
+            get selectedLabel() {
+                const option = this.items.find(o => o.value === this.value);
+                return option ? option.label : '';
+            },
+            show() {
+                this.query = '';
+                this.open = true;
+                document.documentElement.style.overflow = 'hidden';
+            },
+            close() {
+                this.open = false;
+                document.documentElement.style.overflow = '';
+            },
+            choose(option) {
+                const changed = option.value !== this.value;
+                this.value = option.value;
+                this.close();
+                if (submit && changed) {
+                    this.$nextTick(() => this.$root.closest('form')?.requestSubmit());
+                }
+            },
+        };
+    }
+
+    /** Thin progress bar at the top: runs while any apiFetch() or page load is in flight. */
+    const noorLoading = (() => {
+        let active = 0, timer = null, width = 0;
+        const bar = document.createElement('div');
+        bar.className = 'noor-topbar';
+        bar.setAttribute('role', 'progressbar');
+        bar.setAttribute('aria-hidden', 'true');
+        document.addEventListener('DOMContentLoaded', () => document.body.appendChild(bar));
+        const tick = () => { width = Math.min(90, width + (90 - width) * 0.12); bar.style.width = width + '%'; };
+        return {
+            start() {
+                if (active++ === 0) {
+                    width = 8; bar.style.width = width + '%'; bar.classList.add('active');
+                    clearInterval(timer); timer = setInterval(tick, 250);
+                }
+            },
+            reset() { active = 0; clearInterval(timer); bar.classList.remove('active'); bar.style.width = '0'; },
+            done() {
+                if (active === 0 || --active > 0) return;
+                clearInterval(timer);
+                bar.style.width = '100%';
+                setTimeout(() => { if (active === 0) { bar.classList.remove('active'); bar.style.width = '0'; } }, 300);
+            },
+        };
+    })();
+
+    // Leaving the page (links, form posts): keep the bar moving until the next page paints.
+    document.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || link.target === '_blank') return;
+        const href = link.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:') || link.origin !== location.origin) return;
+        noorLoading.start();
+    });
+    document.addEventListener('submit', (e) => {
+        if (e.defaultPrevented) return;
+        noorLoading.start();
+        // Disable the submit button and show a spinner so it can't be sent twice.
+        const button = e.submitter || e.target.querySelector('[type="submit"]');
+        if (button && !button.hasAttribute('data-no-busy')) {
+            setTimeout(() => {
+                button.disabled = true;
+                button.setAttribute('aria-busy', 'true');
+                button.insertAdjacentHTML('afterbegin', '<span class="noor-spinner" aria-hidden="true"></span>');
+            }, 0);
+        }
+    });
+    // Back/forward cache restores the old page: clear the bar.
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        noorLoading.reset();
+        document.querySelectorAll('button[aria-busy="true"]').forEach((button) => {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            button.querySelector('.noor-spinner')?.remove();
+        });
+    });
+
     async function apiFetch(url, options = {}) {
         url = noorUrl(url);
         await ensureCsrfCookie();
@@ -33,11 +145,15 @@
             ...(options.headers || {}),
         };
 
+        noorLoading.start();
         const response = await fetch(url, {
             credentials: 'same-origin',
+            // Sanctum decides whether to use the login session from the
+            // Referer header, so keep it even if the host strips referrers.
+            referrerPolicy: 'same-origin',
             ...options,
             headers,
-        });
+        }).finally(() => noorLoading.done());
 
         const data = await response.json().catch(() => null);
 
@@ -49,6 +165,14 @@
         }
 
         return data;
+    }
+
+    /** A short, friendly message for a failed apiFetch(). */
+    function noorErrorMessage(error) {
+        if (error && (error.status === 401 || error.status === 419)) {
+            return t('Your session has expired. Please log in again.');
+        }
+        return (error && error.message && error.message !== 'Request failed') ? error.message : t('Something went wrong. Please try again.');
     }
 
     /** Noor Path 24x24 stroke icon set (2px, round caps), matching the design spec. */

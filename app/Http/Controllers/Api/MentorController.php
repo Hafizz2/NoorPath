@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Mentor;
+use Illuminate\Http\Request;
+
+class MentorController extends Controller
+{
+    /** Active mentors, optionally for one ?city_id=, plus the cities to filter by. */
+    public function index(Request $request)
+    {
+        $mentors = Mentor::active()
+            ->with('city')
+            ->when($request->filled('city_id'), fn ($q) => $q->where('city_id', $request->integer('city_id')))
+            ->orderBy('order')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Mentor $m) => [
+                'id' => $m->id,
+                'name' => $m->name,
+                'phone' => $m->phone,
+                'address' => $m->address,
+                'city_id' => $m->city_id,
+                'city' => $m->city?->name,
+            ]);
+
+        return response()->json([
+            'data' => $mentors,
+            'cities' => Mentor::cities(),
+        ]);
+    }
+}

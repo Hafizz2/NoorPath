@@ -2,11 +2,16 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Lesson;
+use App\Support\ArticleContent;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
 
 class LessonDetailResource extends JsonResource
 {
+    private ?Collection $pathLessonIds = null;
+
     public function toArray(Request $request): array
     {
         $progress = $this->progress->first();
@@ -17,7 +22,7 @@ class LessonDetailResource extends JsonResource
             'title' => $this->getTranslation('title', app()->getLocale()),
             'summary' => $this->getTranslation('summary', app()->getLocale()),
             'cover_image_url' => $this->cover_image_url,
-            'content' => $this->resolveContentBlocks($this->getTranslation('content', app()->getLocale())),
+            'content' => ArticleContent::forApi($this->getTranslation('content', app()->getLocale())),
             'status' => $this->status,
             'points' => $this->points,
             'level' => [
@@ -31,6 +36,7 @@ class LessonDetailResource extends JsonResource
                 ],
             ],
             'position_in_path' => $this->positionInPath(),
+            'next_lesson' => $this->nextLesson(),
             'quiz' => $this->quiz ? [
                 'id' => $this->quiz->id,
                 'pass_percent' => $this->quiz->pass_percent,
@@ -52,7 +58,24 @@ class LessonDetailResource extends JsonResource
      */
     private function positionInPath(): ?int
     {
-        $ids = \App\Models\Lesson::query()
+        $position = $this->pathLessonIds()->search($this->id);
+
+        return $position === false ? null : $position + 1;
+    }
+
+    /** The lesson after this one in the path, shown as "Up next" under the article. */
+    private function nextLesson(): ?array
+    {
+        $ids = $this->pathLessonIds();
+        $position = $ids->search($this->id);
+        $next = $position === false ? null : Lesson::find($ids->get($position + 1));
+
+        return $next ? ['id' => $next->id, 'title' => $next->getTranslation('title', app()->getLocale())] : null;
+    }
+
+    private function pathLessonIds(): Collection
+    {
+        return $this->pathLessonIds ??= Lesson::query()
             ->join('levels', 'levels.id', '=', 'lessons.level_id')
             ->where('levels.path_id', $this->level->path_id)
             ->where('lessons.is_published', true)
@@ -60,32 +83,5 @@ class LessonDetailResource extends JsonResource
             ->orderBy('levels.order')
             ->orderBy('lessons.order')
             ->pluck('lessons.id');
-
-        $position = $ids->search($this->id);
-
-        return $position === false ? null : $position + 1;
-    }
-
-    /**
-     * Content blocks store media (hero/image/video/step images, ...) as a
-     * disk-relative path from Filament's FileUpload; resolve any `url` or
-     * `image`/`poster` field into an absolute URL, while leaving
-     * already-absolute URLs (bundled assets, YouTube/Vimeo) untouched.
-     */
-    private function resolveContentBlocks($content): array
-    {
-        if (! is_array($content)) {
-            return [];
-        }
-
-        return array_map(function ($block) {
-            foreach (['url', 'image', 'poster'] as $key) {
-                if (isset($block[$key]) && is_string($block[$key])) {
-                    $block[$key] = $this->resource->resolveMediaUrl($block[$key]);
-                }
-            }
-
-            return $block;
-        }, $content);
     }
 }

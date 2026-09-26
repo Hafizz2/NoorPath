@@ -1,6 +1,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
     :root {
@@ -28,7 +28,7 @@
         margin: 0;
         background: var(--np-bg);
         color: var(--np-text);
-        font-family: 'Figtree', system-ui, sans-serif;
+        font-family: 'Figtree', 'Noto Sans Ethiopic', system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
     }
 
@@ -50,7 +50,8 @@
     .noor [x-cloak] { display: none !important; }
 
     .noor-display {
-        font-family: 'Bricolage Grotesque', 'Figtree', sans-serif;
+        /* Ge'ez script (Amharic, Tigrinya) falls through to Noto Sans Ethiopic. */
+        font-family: 'Bricolage Grotesque', 'Figtree', 'Noto Sans Ethiopic', sans-serif;
         font-weight: 800;
         letter-spacing: -0.5px;
     }
@@ -240,6 +241,63 @@
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+
+    /* Bottom-sheet picker (partials/noor-picker). */
+    .noor-picker-trigger {
+        width: 100%; min-height: 52px; box-sizing: border-box; padding: 0 16px;
+        display: flex; align-items: center; gap: 10px;
+        border-radius: 18px; border: 1px solid rgba(255,255,255,0.22);
+        background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 16px; font-weight: 600;
+        text-align: left; cursor: pointer;
+    }
+    .noor-picker-trigger:focus-visible { outline: 2px solid #FFC857; outline-offset: 2px; }
+    .noor-picker-trigger.compact { width: auto; min-height: 40px; padding: 0 12px; border-radius: 14px; font-size: 14px; font-weight: 700; }
+    .noor-picker-value { flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .noor-picker-value.placeholder { color: rgba(255,255,255,0.55); font-weight: 500; }
+    .noor-sheet-layer { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+    .noor-sheet-backdrop { position: absolute; inset: 0; background: rgba(6,3,20,0.6); backdrop-filter: blur(4px); }
+    .noor-sheet {
+        position: relative; width: 100%; max-width: 480px; max-height: 78vh; box-sizing: border-box;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0;
+        background: rgba(30,24,64,0.96); border: 1px solid rgba(255,255,255,0.16); border-bottom: none;
+        box-shadow: 0 -20px 50px rgba(0,0,0,0.5);
+        display: flex; flex-direction: column; gap: 14px; color: #fff;
+    }
+    .noor-sheet-enter { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), opacity 0.2s ease; }
+    .noor-sheet-from { transform: translateY(100%); opacity: 0.6; }
+    .noor-sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.3); margin: 0 auto; flex-shrink: 0; }
+    .noor-sheet-close { width: 36px; height: 36px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .noor-sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 0 -6px; padding: 0 6px; overscroll-behavior: contain; }
+    .noor-sheet-option {
+        min-height: 52px; padding: 0 14px; border-radius: 16px; border: 1px solid transparent;
+        background: transparent; color: #fff; font-family: inherit; font-size: 16px; font-weight: 600;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; flex-shrink: 0;
+    }
+    .noor-sheet-option:hover { background: rgba(255,255,255,0.06); }
+    .noor-sheet-option.selected { background: rgba(255,200,87,0.12); border-color: rgba(255,200,87,0.45); }
+
+    /* Loading feedback — a thin bar at the very top while data or a page is loading. */
+    .noor-topbar {
+        position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 100;
+        background: linear-gradient(90deg, #34D399, #FFC857);
+        box-shadow: 0 0 10px rgba(255,200,87,0.6);
+        opacity: 0; transition: width 0.25s ease, opacity 0.3s ease;
+        pointer-events: none;
+    }
+    .noor-topbar.active { opacity: 1; }
+    @keyframes noorSpin { to { transform: rotate(360deg); } }
+    .noor-spinner {
+        display: inline-block; width: 16px; height: 16px; flex-shrink: 0;
+        border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%;
+        animation: noorSpin 0.7s linear infinite;
+    }
+    .noor button[aria-busy="true"], .noor a[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+    @keyframes noorShimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+    .noor .animate-pulse, .noor-skeleton {
+        background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 100%) !important;
+        background-size: 400px 100% !important;
+        animation: noorShimmer 1.3s ease-in-out infinite !important;
     }
 
     @keyframes noorPulseRing {

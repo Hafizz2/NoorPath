@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\ImageUpload;
 use App\Filament\Resources\AnnouncementResource\Pages;
 use App\Models\Announcement;
 use Filament\Forms;
@@ -27,10 +28,7 @@ class AnnouncementResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->columnSpanFull(),
-                Forms\Components\FileUpload::make('image')
-                    ->image()
-                    ->disk('public')
-                    ->directory('announcements')
+                ImageUpload::make('image', 'announcements')
                     ->imageEditor()
                     ->imageEditorAspectRatios(['4:3'])
                     ->columnSpanFull(),

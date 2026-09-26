@@ -23,6 +23,21 @@ class ChecklistItemResource extends JsonResource
                 'id' => $this->lesson->id,
                 'title' => $this->lesson->getTranslation('title', app()->getLocale()),
             ] : null),
+            // Where the "Read" button beside the task goes, if anywhere.
+            'read_url' => $this->readUrl(),
         ];
+    }
+
+    private function readUrl(): ?string
+    {
+        if ($this->relationLoaded('guide') && $this->guide?->is_published) {
+            return route('guides.show', $this->guide, absolute: false);
+        }
+
+        if ($this->relationLoaded('lesson') && $this->lesson?->is_published) {
+            return route('lessons.show', $this->lesson, absolute: false);
+        }
+
+        return null;
     }
 }

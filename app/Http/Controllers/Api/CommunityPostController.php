@@ -14,8 +14,14 @@ class CommunityPostController extends Controller
     {
         $posts = CommunityPost::query()
             ->approved()
+            ->when($request->filled('q'), function ($query) use ($request) {
+                $term = '%'.addcslashes(trim($request->query('q')), '%_\\').'%';
+                $query->where(fn ($q) => $q->where('title', 'like', $term)
+                    ->orWhere('body', 'like', $term)
+                    ->orWhereHas('user', fn ($u) => $u->where('name', 'like', $term)));
+            })
             ->with('user')
-            ->withCount(['likes', 'comments'])
+            ->withCount('likes')
             ->latest()
             ->paginate(15);
 
@@ -36,7 +42,7 @@ class CommunityPostController extends Controller
         ]);
 
         $post->setRelation('user', $request->user());
-        $post->loadCount(['likes', 'comments']);
+        $post->loadCount('likes');
 
         return response()->json([
             'message' => __('Your story has been submitted and is awaiting review.'),
@@ -52,7 +58,7 @@ class CommunityPostController extends Controller
             abort(404);
         }
 
-        $post->load(['user', 'comments.user'])->loadCount(['likes', 'comments']);
+        $post->load('user')->loadCount('likes');
 
         return new CommunityPostResource($post);
     }

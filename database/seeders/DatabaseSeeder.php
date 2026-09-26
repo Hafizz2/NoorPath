@@ -17,6 +17,6 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        $this->call(NoorPathContentSeeder::class);
+        $this->call([NoorPathContentSeeder::class, GuideSeeder::class]);
     }
 }

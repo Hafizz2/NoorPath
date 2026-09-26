@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\ImageUpload;
 use App\Filament\Resources\PathResource\Pages;
 use App\Filament\Resources\PathResource\RelationManagers\LevelsRelationManager;
 use App\Models\Path;
@@ -44,11 +45,8 @@ class PathResource extends Resource
                 Forms\Components\Textarea::make('description')
                     ->rows(3)
                     ->columnSpanFull(),
-                Forms\Components\FileUpload::make('cover_image')
+                ImageUpload::make('cover_image', 'paths/covers')
                     ->label('Cover image')
-                    ->image()
-                    ->disk('public')
-                    ->directory('paths/covers')
                     ->imageEditor()
                     ->imageEditorAspectRatios(['16:9'])
                     ->columnSpanFull(),

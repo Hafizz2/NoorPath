@@ -1,16 +1,31 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\LocaleController;
+use App\Models\CommunityPost;
+use App\Models\Guide;
+use App\Models\Lesson;
+use App\Models\Page;
+use App\Models\Path;
+use App\Models\UserLessonProgress;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('pages.home'))->name('home');
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
+// Admin-written pages (Settings → Pages).
+$showPage = fn (string $slug, string $fallbackTitle) => view('pages.page', [
+    'page' => Page::where('slug', $slug)->where('is_published', true)->first(),
+    'fallbackTitle' => $fallbackTitle,
+]);
+Route::get('/about', fn () => $showPage('about', __('About us')))->name('about');
+Route::get('/terms', fn () => $showPage('terms', __('Terms & Privacy Policy')))->name('terms');
 
 Route::get('/journey', function () {
     $user = auth()->user();
     $pathId = null;
 
     if ($user) {
-        $lastProgress = \App\Models\UserLessonProgress::where('user_id', $user->id)
+        $lastProgress = UserLessonProgress::where('user_id', $user->id)
             ->latest('updated_at')
             ->with('lesson.level')
             ->first();
@@ -19,8 +34,8 @@ Route::get('/journey', function () {
     }
 
     $path = $pathId
-        ? \App\Models\Path::find($pathId)
-        : \App\Models\Path::where('is_published', true)->orderBy('order')->first();
+        ? Path::find($pathId)
+        : Path::where('is_published', true)->orderBy('order')->first();
 
     abort_unless($path, 404);
 
@@ -28,30 +43,43 @@ Route::get('/journey', function () {
 })->name('journey');
 
 Route::get('/courses', fn () => view('pages.courses-index'))->name('courses.index');
-Route::get('/paths/{path}', fn (\App\Models\Path $path) => view('pages.path-show', ['pathId' => $path->id]))->name('paths.show');
-Route::get('/lessons/{lesson}', fn (\App\Models\Lesson $lesson) => view('pages.lesson-show', ['lessonId' => $lesson->id]))->name('lessons.show');
+Route::get('/paths/{path}', fn (Path $path) => view('pages.path-show', ['pathId' => $path->id]))->name('paths.show');
+Route::get('/lessons/{lesson}', fn (Lesson $lesson) => view('pages.lesson-show', ['lessonId' => $lesson->id]))->name('lessons.show');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/lessons/{lesson}/quiz', fn (\App\Models\Lesson $lesson) => view('pages.lesson-quiz', ['lessonId' => $lesson->id]))->name('lessons.quiz');
-    Route::get('/lessons/{lesson}/complete', fn (\App\Models\Lesson $lesson) => view('pages.lesson-complete', ['lessonId' => $lesson->id]))->name('lessons.complete');
+    Route::get('/lessons/{lesson}/quiz', fn (Lesson $lesson) => view('pages.lesson-quiz', ['lessonId' => $lesson->id]))->name('lessons.quiz');
+    Route::get('/lessons/{lesson}/complete', fn (Lesson $lesson) => view('pages.lesson-complete', ['lessonId' => $lesson->id]))->name('lessons.complete');
 });
 
 Route::get('/community', fn () => view('pages.community-index'))->name('community.index');
-Route::get('/community/{post}', fn (\App\Models\CommunityPost $post) => view('pages.community-show', ['postId' => $post->id]))->name('community.show');
+Route::get('/community/{post}', fn (CommunityPost $post) => view('pages.community-show', ['postId' => $post->id]))->name('community.show');
 
 Route::get('/announcements', fn () => view('pages.announcements-index'))->name('announcements.index');
 
+Route::get('/guides', fn () => view('pages.guides-index'))->name('guides.index');
+Route::get('/guides/{guide}', function (Guide $guide) {
+    abort_unless($guide->is_published || auth()->user()?->isAdmin(), 404);
+
+    return view('pages.guide-show', ['guide' => $guide]);
+})->name('guides.show');
+
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
+    Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
 });
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/welcome/details', [AuthController::class, 'showCompleteProfile'])->name('profile.complete');
+    Route::post('/welcome/details', [AuthController::class, 'completeProfile'])->name('profile.complete.store');
 
     Route::get('/dashboard', fn () => redirect()->route('profile'));
     Route::get('/profile', fn () => view('pages.profile'))->name('profile');
     Route::get('/checklist', fn () => view('pages.checklist'))->name('checklist');
+    Route::get('/mentors', fn () => view('pages.mentors'))->name('mentors');
 });

@@ -123,8 +123,6 @@ class LessonController extends Controller
 
         if ($passed && ! $alreadyPassed) {
             $this->gamification->awardPoints($user, $earnedPoints, 'quiz', $lesson->quiz->id, "Passed quiz for lesson: {$lesson->slug}");
-            $user->hearts_current = $user->hearts_max;
-            $user->save();
         }
 
         return response()->json([
@@ -133,7 +131,6 @@ class LessonController extends Controller
             'points_awarded' => ($passed && ! $alreadyPassed) ? $earnedPoints : 0,
             'gems_awarded' => ($passed && ! $alreadyPassed) ? max(1, intdiv($earnedPoints, 2)) : 0,
             'gems_total' => $user->gems_total,
-            'hearts_current' => $user->hearts_current,
             'streak_days' => $user->current_streak_days,
             'results' => $results,
         ]);

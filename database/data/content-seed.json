@@ -1,0 +1,336 @@
+{
+  "_notes": "Seed data for the admin content model: path -> level -> lesson -> quiz. Amharic (am) fields are primary; add other locales alongside am_ fields as translation work begins. Most lessons below are TITLE-ONLY SKELETONS (status: 'skeleton') generated from the source book's table of contents — content_am is empty and needs to be written/adapted per lesson. One lesson (two-testimonies) is fully built out as a working example, including a sample quiz, to show the intended shape once populated.",
+  "paths": [
+    {
+      "id": "path-00-foundations",
+      "order": 0,
+      "title_am": "መግቢያ",
+      "title_en": "Foundations",
+      "levels": [
+        {
+          "id": "level-00-1",
+          "order": 1,
+          "title_am": "መሰረታዊ ግንዛቤ",
+          "lessons": [
+            { "id": "found-01", "order": 1, "title_am": "የዚህ ዓለም ታላቅ ፀጋ", "title_en": "The Greatest Blessing", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "found-02", "order": 2, "title_am": "የሸሪዓ ሕግጋት (አልዋጂብ፣ ሐራም፣ ሱና፣ መክሩህ፣ ሙባሕ)", "title_en": "The Five Categories of Shari'ah Rulings", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "found-03", "order": 3, "title_am": "አምስቱ የእስልምና መሠረቶች", "title_en": "The Five Pillars of Islam (overview)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "found-04", "order": 4, "title_am": "አምስቱ እጅግ አስፈላጊ ነገሮች", "title_en": "The Five Essentials Islam Protects", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-01-faith",
+      "order": 1,
+      "title_am": "እምነትህ",
+      "title_en": "Your Faith",
+      "levels": [
+        {
+          "id": "level-01-1",
+          "order": 1,
+          "title_am": "ሁለቱ ምስክርነቶች",
+          "lessons": [
+            {
+              "id": "faith-01-two-testimonies",
+              "order": 1,
+              "title_am": "ሁለቱ ምስክርነቶች",
+              "title_en": "The Two Testimonies",
+              "status": "complete",
+              "summary_am": "'ከአላህ በስተቀር በእውነት የሚመለክ አምላክ የለም፤ ሙሐመድም የአላህ መልእክተኛ ናቸው' የሚለው ቃል ትርጉምና ወደ እስልምና መግቢያ በር መሆኑ።",
+              "content_am": [
+                {
+                  "section_title": "ለምን «ከአላህ በስተቀር በእውነት የሚመለክ አምላክ የለም» እንላለን?",
+                  "body": "ወደ እስልምና ለመግባት የሚፈለገው የመጀመሪያውና ትልቁ ግዴታ ይህን ቃል በልብ አምኖ በአንደበት መግለጽ ነው። ይህን ቃል ከልብ ያመነ ሰው ከቅጣት ነፃ የመውጣት ተስፋ አለው፤ በዚህ እምነት ላይ የሞተ ሰውም የገነት ተስፋ ይሰጠዋል። ስለዚህ ይህ ቃል ከሁሉም ግዴታዎች የላቀ ነው።"
+                },
+                {
+                  "section_title": "የቃሉ ትርጉም",
+                  "body": "«ከአላህ በስተቀር በእውነት የሚመለክ አምላክ የለም» ማለት ከአላህ በስተቀር ማንም ሊመለክ የሚገባው የለም ማለት ነው። አምልኮ (ፍቅር፣ ውዴታ፣ መፍራት፣ መመካት፣ ልመና) ለአላህ ብቻ ይገባል፤ ከርሱ ውጪ የሚመለክ ማንኛውም ነገር ውሸት ነው።"
+                },
+                {
+                  "section_title": "ሁለቱ መሠረቶች",
+                  "body": "ይህ ቃል ሁለት መሠረቶች አሉት፦ (1) «ላ ኢላሃ» (አምላክ የለም) — ከአላህ ውጪ የሚመለክ ማንኛውንም ነገር መካድ፤ (2) «ኢለ ላህ» (ከአላህ በስተቀር) — አምልኮን ለአላህ ብቻ ማረጋገጥ። ሁለቱም መሠረቶች አብረው ካልተሟሉ ቃሉ ሙሉ አይሆንም።"
+                },
+                {
+                  "section_title": "ሙሐመድ የአላህ መልእክተኛ ናቸው ብሎ መመስከር ማለት ምን ማለት ነው?",
+                  "body": "ይህን መመስከር ማለት፦ ነቢዩ ሙሐመድ (ሰ.ዐ.ወ) የተናገሩትን ሁሉ እውነት ብሎ መቀበል፣ ያዘዙትን መተግበር፣ የከለከሉትን መተው፣ እና አላህን በርሳቸው ትምህርት መሠረት ብቻ ማምለክ ማለት ነው። ነቢዩ ራሳቸው ከራሳቸው አንዳች ነገር ሳይጨምሩ የተቀበሉትን ራዕይ (ወሕይ) ብቻ ያስተላልፉ ነበር።"
+                },
+                {
+                  "section_title": "ስለ ነቢዩ ሙሐመድ (ሰ.ዐ.ወ) አጭር ታሪክ",
+                  "body": "በ570 ዓ.ም መካ ውስጥ ተወለዱ፤ በልጅነታቸው ወላጆቻቸውን አጡ፤ «ታማኙ» እና «እውነተኛው» በሚል ይታወቁ ነበር። በ40 ዓመታቸው በሂራእ ዋሻ ውስጥ የመጀመሪያው ራዕይ ወረደላቸው። ለ13 ዓመታት በመካ፣ ከዚያም ለ10 ዓመታት በመዲና ዳዕዋቸውን አካሂደው በ632 ዓ.ም በ63 ዓመታቸው አረፉ። እርሳቸው የነቢያት ሁሉ መደምደሚያ ናቸው — ከርሳቸው በኋላ ሌላ ነቢይ አይነሳም።"
+                }
+              ],
+              "points": 20,
+              "quiz": [
+                {
+                  "id": "q1",
+                  "question_am": "«ከአላህ በስተቀር በእውነት የሚመለክ አምላክ የለም» የሚለው ቃል ስንት መሠረቶች አሉት?",
+                  "options_am": ["አንድ", "ሁለት", "ሦስት", "አምስት"],
+                  "correct_index": 1,
+                  "explanation_am": "ቃሉ «ላ ኢላሃ» (አምላክ የለም — ክህደት) እና «ኢለ ላህ» (ከአላህ በስተቀር — ማረጋገጫ) የሚባሉ ሁለት መሠረቶች አሉት።",
+                  "points": 5
+                },
+                {
+                  "id": "q2",
+                  "question_am": "«ላ ኢላሃ» የሚለው የቃሉ ክፍል ትርጉሙ ምንድን ነው?",
+                  "options_am": ["አላህን ብቻ ማምለክ ማረጋገጥ", "ከአላህ ውጪ የሚመለክን ሁሉ መካድ", "ነቢዩን መከተል", "ሶላትን መስገድ"],
+                  "correct_index": 1,
+                  "explanation_am": "«ላ ኢላሃ» ማጋራትን (ሺርክን) ውድቅ የሚያደርግ የክህደት ክፍል ነው።",
+                  "points": 5
+                },
+                {
+                  "id": "q3",
+                  "question_am": "ሙሐመድ የአላህ መልእክተኛ መሆናቸውን መመስከር ምን ማድረግን ይጠይቃል?",
+                  "options_am": ["የተናገሩትን እንደፈለግን መምረጥ", "ያዘዙትን መተግበርና የከለከሉትን መተው", "ተአምራታቸውን ብቻ ማመን", "ስማቸውን ብቻ ማወቅ"],
+                  "correct_index": 1,
+                  "explanation_am": "ይህን መመስከር ማለት የነቢዩን (ሰ.ዐ.ወ) ትዕዛዝ መተግበርና ክልከላ መታቀብ፣ እንዲሁም አላህን በርሳቸው ትምህርት መሠረት ማምለክ ማለት ነው።",
+                  "points": 5
+                },
+                {
+                  "id": "q4",
+                  "question_am": "የመጀመሪያው ራዕይ ለነቢዩ ሙሐመድ (ሰ.ዐ.ወ) የወረደው የት ነው?",
+                  "options_am": ["በመዲና", "በሂራእ ዋሻ (ኑር ተራራ)", "በመካ መስጂድ", "በጣይፍ"],
+                  "correct_index": 1,
+                  "explanation_am": "ራዕዩ በመካ አቅራቢያ በሚገኘው ኑር ተራራ ውስጥ ባለው ሂራእ ዋሻ ውስጥ ወረደ።",
+                  "points": 5
+                }
+              ]
+            },
+            { "id": "faith-02-prophet-life", "order": 2, "title_am": "ነቢዩን (ሰ.ዐ.ወ) ማወቅ — ሙሉ ታሪካቸው", "title_en": "Knowing the Prophet ﷺ (full life story)", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "faith-03-belief-allah", "order": 3, "title_am": "በአላህ ማመን", "title_en": "Belief in Allah", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "faith-04-shirk", "order": 4, "title_am": "ሺርክ (ታላቁና ትንሹ)", "title_en": "Major and Minor Shirk", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "faith-05-angels", "order": 5, "title_am": "በመላእክት ማመን", "title_en": "Belief in the Angels", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "faith-06-books", "order": 6, "title_am": "በመጽሕፍት ማመን", "title_en": "Belief in the Revealed Books", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "faith-07-messengers", "order": 7, "title_am": "በመልዕክተኞች ማመን", "title_en": "Belief in the Messengers", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "faith-08-last-day", "order": 8, "title_am": "በመጨረሻው ቀን ማመን", "title_en": "Belief in the Last Day", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "faith-09-qadar", "order": 9, "title_am": "በአላህ ውሳኔ (ቀደር) ማመን", "title_en": "Belief in Al-Qadar", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-02-purity",
+      "order": 2,
+      "title_am": "ንፅህናህ",
+      "title_en": "Your Purity",
+      "levels": [
+        {
+          "id": "level-02-1",
+          "order": 1,
+          "title_am": "ንፅህና እና ውዱእ",
+          "lessons": [
+            { "id": "purity-01", "order": 1, "title_am": "የንጽህና ትርጉምና ከነጃሳ መጥራት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "purity-02", "order": 2, "title_am": "ሐደስ (ትንሹና ትልቁ)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "purity-03", "order": 3, "title_am": "ውዱእ እንዴት ይደረጋል", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "purity-04", "order": 4, "title_am": "ትጥበት (ጀናባ)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "purity-05", "order": 5, "title_am": "በካልሲ ላይ ማበስና ተየሙም", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-03-prayer",
+      "order": 3,
+      "title_am": "ሠላትህ",
+      "title_en": "Your Prayer",
+      "levels": [
+        {
+          "id": "level-03-1",
+          "order": 1,
+          "title_am": "የሠላት መሠረቶች",
+          "lessons": [
+            { "id": "prayer-01", "order": 1, "title_am": "የሠላት ደረጃና ትሩፋት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "prayer-02", "order": 2, "title_am": "ለሠላት ሊሟሉ የሚገቡ መስፈርቶች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "prayer-03", "order": 3, "title_am": "አምስቱ የግዴታ ሠላቶችና ወቅቶቻቸው", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "prayer-04", "order": 4, "title_am": "የሠላት ገጽታ (አሰጋገድ ደረጃ በደረጃ)", "status": "skeleton", "content_am": "", "points": 20, "quiz": [] },
+            { "id": "prayer-05", "order": 5, "title_am": "የሠላት ማዕዘናት፣ ሱናዎችና የሚያበላሹ ነገሮች", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "prayer-06", "order": 6, "title_am": "ሠላተል ጀማዓ፣ አዛንና ኢቃም", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "prayer-07", "order": 7, "title_am": "በሠላት ውስጥ መመሰጥ (ኹሹዕ)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "prayer-08", "order": 8, "title_am": "የጁምዓ ሠላት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "prayer-09", "order": 9, "title_am": "የመንገደኛና የታማሚ ሰው ሰላት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-04-fasting",
+      "order": 4,
+      "title_am": "ጾምህ",
+      "title_en": "Your Fasting",
+      "levels": [
+        {
+          "id": "level-04-1",
+          "order": 1,
+          "title_am": "የረመዳን ጾም",
+          "lessons": [
+            { "id": "fasting-01", "order": 1, "title_am": "የጾም ትርጉምና የረመዳን ወር በላጭነት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "fasting-02", "order": 2, "title_am": "ጾምን የሚያበላሹ ነገሮች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "fasting-03", "order": 3, "title_am": "አላህ እንዳይጾሙ ፍቃድ የሰጣቸው ሰዎች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "fasting-04", "order": 4, "title_am": "በረመዳን ጾሙን ያበላሸ ሰው ፍርድ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "fasting-05", "order": 5, "title_am": "የውዴታ ጾም (ዐሹራ፣ ዐረፋ፣ የሸዋል ስድስት ቀናት)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "fasting-06", "order": 6, "title_am": "የጾም ፍቺ በዓል (ዒድ አልፈጥር)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-05-zakat",
+      "order": 5,
+      "title_am": "ምጽዋትህ (ዘካህ)",
+      "title_en": "Your Charity",
+      "levels": [
+        {
+          "id": "level-05-1",
+          "order": 1,
+          "title_am": "ዘካህ",
+          "lessons": [
+            { "id": "zakat-01", "order": 1, "title_am": "የምጽዋት ዓላማዎች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "zakat-02", "order": 2, "title_am": "ምጽዋት ግዴታ የሚሆንበት ንብረት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "zakat-03", "order": 3, "title_am": "ምጽዋት የሚሰጠው ለነማን ነው", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "zakat-04", "order": 4, "title_am": "የእንሰሳትና የአዝርዕት ዘካ", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-06-hajj",
+      "order": 6,
+      "title_am": "ሐጅህ",
+      "title_en": "Your Hajj",
+      "levels": [
+        {
+          "id": "level-06-1",
+          "order": 1,
+          "title_am": "ሐጅና ዑምራ",
+          "lessons": [
+            { "id": "hajj-01", "order": 1, "title_am": "የመካና የመስጂዱል ሐራም ትሩፋት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "hajj-02", "order": 2, "title_am": "የሐጅ ትርጉም፣ ወቅትና ግዴታ የሚሆነው በማን ላይ ነው", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "hajj-03", "order": 3, "title_am": "ዑምራ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "hajj-04", "order": 4, "title_am": "የተባረከው የእርድ በዓል (ዒድ አልአድሓ)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "hajj-05", "order": 5, "title_am": "የነብዩን ከተማ (መዲና) መጎብኘት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-07-business",
+      "order": 7,
+      "title_am": "የንግድ ግንኙነትህ",
+      "title_en": "Your Business Dealings",
+      "levels": [
+        {
+          "id": "level-07-1",
+          "order": 1,
+          "title_am": "የገንዘብ ስነምግባር",
+          "lessons": [
+            { "id": "business-01", "order": 1, "title_am": "በማህበራዊ ግንኙነትና በመጠቃቀሚያ ነገሮች ዙሪያ ያለው መሰረታዊ መመሪያ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "business-02", "order": 2, "title_am": "ወለድ (አራጣ)", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "business-03", "order": 3, "title_am": "ማታለልና አለማወቅ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "business-04", "order": 4, "title_am": "በደልና የሰዎችን ገንዘብ አላግባብ መውሰድ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "business-05", "order": 5, "title_am": "ቁማር", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "business-06", "order": 6, "title_am": "በገንዘብ ጉዳዮች ዙሪያ ያሉ ስነምግባሮች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-08-food",
+      "order": 8,
+      "title_am": "ምግብህና መጠጥህ",
+      "title_en": "Your Food & Drink",
+      "levels": [
+        {
+          "id": "level-08-1",
+          "order": 1,
+          "title_am": "ምግብና መጠጥ",
+          "lessons": [
+            { "id": "food-01", "order": 1, "title_am": "በምግብና መጠጥ ዙሪያ ያሉ መሰረታዊ መመሪያዎች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "food-02", "order": 2, "title_am": "አስካሪ መጠጥና አደንዛዥ እጽ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "food-03", "order": 3, "title_am": "የሚፈቀዱ እንሰሳት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "food-04", "order": 4, "title_am": "ኢስላማዊ አስተራረድና ሸሪዓዊው አደን", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "food-05", "order": 5, "title_am": "የመብላትና የመጠጣት ስርዓት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-09-clothing",
+      "order": 9,
+      "title_am": "ልብስህ",
+      "title_en": "Your Clothing",
+      "levels": [
+        {
+          "id": "level-09-1",
+          "order": 1,
+          "title_am": "አለባበስ",
+          "lessons": [
+            { "id": "clothing-01", "order": 1, "title_am": "ልብስ በኢስላም", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "clothing-02", "order": 2, "title_am": "የሙስሊም አለባበስና የተፈቀዱ መቆነጃጃዎች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "clothing-03", "order": 3, "title_am": "የተከለከሉ አልባሳት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-10-family",
+      "order": 10,
+      "title_am": "ቤተሰብህ",
+      "title_en": "Your Family",
+      "levels": [
+        {
+          "id": "level-10-1",
+          "order": 1,
+          "title_am": "ቤተሰብ",
+          "lessons": [
+            { "id": "family-01", "order": 1, "title_am": "ቤተሰብ በኢስላም ውስጥ ያለው ስፍራ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "family-02", "order": 2, "title_am": "ሴት በኢስላም ውስጥ ያላት ስፍራ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "family-03", "order": 3, "title_am": "መሕረም እና ባዕድ ግንኙነት፤ ሂጃብ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "family-04", "order": 4, "title_am": "ጋብቻ በኢስላም (የባልና የሚስት መብቶች)", "status": "skeleton", "content_am": "", "points": 15, "quiz": [] },
+            { "id": "family-05", "order": 5, "title_am": "ከአንድ በላይ ሚስት ማግባት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "family-06", "order": 6, "title_am": "ፍቺ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "family-07", "order": 7, "title_am": "የወላጆችና የልጆች መብት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-11-character",
+      "order": 11,
+      "title_am": "ስነ-ምግባርህ በኢስላም",
+      "title_en": "Your Character in Islam",
+      "levels": [
+        {
+          "id": "level-11-1",
+          "order": 1,
+          "title_am": "ስነ-ምግባር",
+          "lessons": [
+            { "id": "character-01", "order": 1, "title_am": "ስነ-ምግባር በኢስላም ውስጥ ያለው ስፍራ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "character-02", "order": 2, "title_am": "ሙስሊም ካልሆኑ ሰዎችና ከእንሰሳት ጋር ያለ ስነምግባር", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "character-03", "order": 3, "title_am": "መልካም ስነ ምግባር በሕይወት ዘርፎች ሁሉ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "path-12-new-life",
+      "order": 12,
+      "title_am": "አዲሱ ሕይወትህ",
+      "title_en": "Your New Life",
+      "levels": [
+        {
+          "id": "level-12-1",
+          "order": 1,
+          "title_am": "አዲስ ጅማሮ",
+          "lessons": [
+            { "id": "newlife-01", "order": 1, "title_am": "አንድ ሰው ወደ ኢስላም እንዴት ሊገባ ይችላል", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "newlife-02", "order": 2, "title_am": "ንሠሐ", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "newlife-03", "order": 3, "title_am": "ወደ ኢስላም መጣራት (ዳዕዋ)", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "newlife-04", "order": 4, "title_am": "ቤተሰብን መጣራት", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "newlife-05", "order": 5, "title_am": "ከሰለሙ በኋላ ስም መቀየር", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] },
+            { "id": "newlife-06", "order": 6, "title_am": "ተፈጥሯዊ ፈለጎች", "status": "skeleton", "content_am": "", "points": 10, "quiz": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

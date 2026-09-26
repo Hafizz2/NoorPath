@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\ChecklistItemResource\Pages;
 use App\Models\ChecklistItem;
+use App\Models\Guide;
 use App\Models\Lesson;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -44,9 +45,17 @@ class ChecklistItemResource extends Resource
                 Forms\Components\Textarea::make('description')
                     ->rows(2)
                     ->columnSpanFull(),
+                Forms\Components\Select::make('guide_id')
+                    ->label('Guide to read (optional)')
+                    ->helperText('Shows a "Read" button next to this task that opens the guide — e.g. link "Morning adhkar" to the Morning adhkar guide.')
+                    ->relationship('guide', 'slug')
+                    ->getOptionLabelFromRecordUsing(fn (Guide $guide) => $guide->getTranslation('title', app()->getLocale()))
+                    ->searchable(['slug'])
+                    ->preload()
+                    ->columnSpanFull(),
                 Forms\Components\Select::make('lesson_id')
                     ->label('Linked lesson (optional)')
-                    ->helperText('If set, tapping this checklist item on the user side opens this lesson.')
+                    ->helperText('Used for the "Read" button when no guide is chosen.')
                     ->options(fn () => Lesson::query()->with('level.path')->orderBy('order')->get()
                         ->mapWithKeys(fn (Lesson $lesson) => [
                             $lesson->id => $lesson->level->path->getTranslation('title', app()->getLocale()).' — '.$lesson->getTranslation('title', app()->getLocale()),
@@ -74,7 +83,8 @@ class ChecklistItemResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('order'),
                 Tables\Columns\TextColumn::make('title')->searchable(),
-                Tables\Columns\TextColumn::make('lesson.title')->label('Linked lesson')->placeholder('—'),
+                Tables\Columns\TextColumn::make('guide.title')->label('Guide')->placeholder('—'),
+                Tables\Columns\TextColumn::make('lesson.title')->label('Linked lesson')->placeholder('—')->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('points'),
                 Tables\Columns\IconColumn::make('is_active')->boolean(),
             ])

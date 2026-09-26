@@ -60,7 +60,8 @@ class LessonsRelationManager extends RelationManager
                 Tables\Columns\TextColumn::make('title'),
                 Tables\Columns\TextColumn::make('status')->badge()
                     ->color(fn (string $state) => $state === 'complete' ? 'success' : 'gray'),
-                Tables\Columns\TextColumn::make('points'),
+                Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Quiz questions')->badge()
+                    ->color(fn (int $state) => $state > 0 ? 'success' : 'warning'),
                 Tables\Columns\IconColumn::make('is_published')->boolean(),
             ])
             ->filters([
@@ -71,7 +72,7 @@ class LessonsRelationManager extends RelationManager
             ])
             ->actions([
                 Tables\Actions\Action::make('editContent')
-                    ->label('Edit Content & Quiz')
+                    ->label('Edit lesson & quiz')
                     ->icon('heroicon-o-pencil-square')
                     ->url(fn ($record) => LessonResource::getUrl('edit', ['record' => $record])),
                 Tables\Actions\DeleteAction::make(),

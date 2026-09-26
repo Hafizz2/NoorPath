@@ -9,6 +9,7 @@ use App\Models\UserChecklistLog;
 use App\Services\GamificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 class ChecklistController extends Controller
 {
@@ -30,7 +31,7 @@ class ChecklistController extends Controller
             ->where('is_active', true)
             ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $userId))
             ->orderBy('order')
-            ->with('lesson')
+            ->with(['lesson', 'guide'])
             ->withCount(['logs as today_log_count' => fn ($q) => $q->where('user_id', $userId)->where('log_date', $date)])
             ->get();
 
@@ -46,10 +47,11 @@ class ChecklistController extends Controller
         $user = $request->user();
 
         $item = ChecklistItem::create([
-            'slug' => 'custom-'.$user->id.'-'.\Illuminate\Support\Str::random(8),
+            'slug' => 'custom-'.$user->id.'-'.Str::random(8),
             'type' => 'habit',
             'icon' => 'star',
-            'title' => ['en' => $data['title']],
+            // The user's own words, shown whatever language they switch to.
+            'title' => collect(config('cms.locales'))->mapWithKeys(fn ($locale) => [$locale => $data['title']])->all(),
             'points' => 5,
             'order' => 999,
             'is_active' => true,

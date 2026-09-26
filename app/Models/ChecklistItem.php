@@ -17,6 +17,7 @@ class ChecklistItem extends Model
     protected $fillable = [
         'slug',
         'lesson_id',
+        'guide_id',
         'type',
         'icon',
         'title',
@@ -46,6 +47,11 @@ class ChecklistItem extends Model
     public function lesson(): BelongsTo
     {
         return $this->belongsTo(Lesson::class);
+    }
+
+    public function guide(): BelongsTo
+    {
+        return $this->belongsTo(Guide::class);
     }
 
     public function user(): BelongsTo

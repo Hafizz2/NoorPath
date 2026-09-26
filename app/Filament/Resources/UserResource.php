@@ -3,12 +3,14 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
+use App\Models\City;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
 {
@@ -28,12 +30,21 @@ class UserResource extends Resource
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
+                Forms\Components\TextInput::make('phone')
+                    ->tel()
+                    ->maxLength(30),
+                Forms\Components\Select::make('city_id')
+                    ->label('City')
+                    ->options(fn () => City::options())
+                    ->searchable(),
+                Forms\Components\DatePicker::make('muslim_since')
+                    ->label('Muslim since'),
                 Forms\Components\Select::make('role')
                     ->options(['user' => 'User', 'admin' => 'Admin'])
                     ->required(),
                 Forms\Components\TextInput::make('password')
                     ->password()
-                    ->dehydrateStateUsing(fn ($state) => \Illuminate\Support\Facades\Hash::make($state))
+                    ->dehydrateStateUsing(fn ($state) => Hash::make($state))
                     ->dehydrated(fn ($state) => filled($state))
                     ->required(fn (string $context) => $context === 'create')
                     ->maxLength(255),
@@ -47,6 +58,9 @@ class UserResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('name')->searchable(),
                 Tables\Columns\TextColumn::make('email')->searchable(),
+                Tables\Columns\TextColumn::make('phone')->searchable()->toggleable(),
+                Tables\Columns\TextColumn::make('city.name')->label('City')->toggleable(),
+                Tables\Columns\TextColumn::make('muslim_since')->label('Muslim since')->since()->toggleable(),
                 Tables\Columns\TextColumn::make('role')->badge()
                     ->color(fn (string $state) => $state === 'admin' ? 'danger' : 'gray'),
                 Tables\Columns\TextColumn::make('points_total')->label('Points'),
