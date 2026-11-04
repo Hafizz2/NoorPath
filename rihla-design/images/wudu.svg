@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172E54"/><stop offset="1" stop-color="#0E1D38"/></linearGradient><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 6 L29 19 L42 24 L29 29 L24 42 L19 29 L6 24 L19 19 Z" fill="none" stroke="#D4A646" stroke-opacity=".10" stroke-width="1"/></pattern></defs><rect width="400" height="260" fill="url(#bg)"/><rect width="400" height="260" fill="url(#p)"/>
+<g stroke="#D4A646" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M150 74 c0 -12 32 -12 32 0 l5 16 c18 8 27 28 23 48 c-4 22 -22 32 -42 32 s-38 -10 -42 -32 c-4 -20 5 -40 23 -48 z" fill="#D4A646" fill-opacity=".14"/>
+<path d="M208 104 c16 -2 30 -10 44 -24"/>
+<path d="M136 110 c-12 6 -14 28 2 32" stroke-width="2.5"/>
+<path d="M252 80 c7 18 11 36 11 58" stroke="#F4EAD2" stroke-width="2.5"/>
+<path d="M206 214 h120 c0 18 -22 26 -60 26 s-60 -8 -60 -26 z"/>
+<path d="M200 214 h132"/>
+</g>
+<path d="M263 156 c-5 9 -5 14 0 16 c5 -2 5 -7 0 -16 z M296 128 c-4 7 -4 11 0 12 c4 -1 4 -5 0 -12 z M236 142 c-4 7 -4 11 0 12 c4 -1 4 -5 0 -12 z" fill="#F4EAD2"/>
+</svg>

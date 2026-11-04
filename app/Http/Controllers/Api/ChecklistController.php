@@ -64,14 +64,32 @@ class ChecklistController extends Controller
 
     public function toggle(Request $request, ChecklistItem $item)
     {
+        // date + completed let the app replay ticks made offline: "set this day to done" is safe to
+        // send twice, and a tick made before midnight still counts for that day (up to a week back).
+        $data = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'completed' => ['nullable', 'boolean'],
+        ]);
+
         $user = $request->user();
         $today = Carbon::today();
+        if (! empty($data['date'])) {
+            $requested = Carbon::parse($data['date'])->startOfDay();
+            if ($requested->isFuture() || $requested->lt($today->copy()->subDays(7))) {
+                return response()->json(['message' => __('That day can no longer be changed.')], 422);
+            }
+            $today = $requested;
+        }
 
         $log = UserChecklistLog::where([
             'user_id' => $user->id,
             'checklist_item_id' => $item->id,
             'log_date' => $today,
         ])->first();
+
+        if (isset($data['completed']) && (bool) $data['completed'] === (bool) $log) {
+            return response()->json(['completed' => (bool) $log]);
+        }
 
         if ($log) {
             $log->delete();

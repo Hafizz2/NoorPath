@@ -28,6 +28,14 @@ Route::get('/pages/{page}', fn (Page $page) => $page->is_published
     ? ['data' => ['slug' => $page->slug, 'title' => $page->getTranslation('title', app()->getLocale()), 'content' => ArticleContent::forApi($page->getTranslation('content', app()->getLocale()))]]
     : abort(404));
 Route::get('/guides', [GuideController::class, 'index']);
+// Smart search: the phone downloads the index and searches it itself (works offline).
+Route::get('/search/index', fn () => response()->json(\App\Support\SearchIndex::for(app()->getLocale()), 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+Route::post('/search/misses', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate(['q' => ['required', 'string', 'min:2', 'max:120']]);
+    \App\Models\SearchMiss::record(mb_strtolower(trim($data['q'])), app()->getLocale());
+
+    return response()->noContent();
+})->middleware('throttle:20,1');
 Route::get('/guides/{guide}', [GuideController::class, 'show']);
 
 Route::get('/community/posts', [CommunityPostController::class, 'index']);

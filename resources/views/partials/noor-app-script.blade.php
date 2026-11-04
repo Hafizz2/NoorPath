@@ -39,6 +39,30 @@
         }
     }
 
+    /**
+     * Light / dark / system theme. The choice lives on this device only
+     * (partials/noor-head applies it before first paint).
+     */
+    const noorTheme = {
+        get() {
+            try { return localStorage.getItem('rihla-theme') || 'system'; } catch (e) { return 'system'; }
+        },
+        set(theme) {
+            try {
+                if (theme === 'system') localStorage.removeItem('rihla-theme');
+                else localStorage.setItem('rihla-theme', theme);
+            } catch (e) {}
+            const root = document.documentElement;
+            if (theme === 'system') root.removeAttribute('data-theme');
+            else root.setAttribute('data-theme', theme);
+            const dark = theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+            document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+                m.setAttribute('content', dark ? '#0A110E' : '#F6F2EA');
+                m.removeAttribute('media');
+            });
+        },
+    };
+
     /** State for partials/noor-picker (bottom-sheet select). */
     function noorPicker({ options, value = '', submit = false }) {
         return {
@@ -108,7 +132,8 @@
         if (!link || e.defaultPrevented || e.metaKey || e.ctrlKey || link.target === '_blank') return;
         const href = link.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('tel:') || href.startsWith('mailto:') || link.origin !== location.origin) return;
-        noorLoading.start();
+        // Most pages open instantly (prerendered or cached); only show the bar if one is slow.
+        setTimeout(() => noorLoading.start(), 350);
     });
     document.addEventListener('submit', (e) => {
         if (e.defaultPrevented) return;
@@ -134,9 +159,11 @@
         });
     });
 
-    async function apiFetch(url, options = {}) {
-        url = noorUrl(url);
-        await ensureCsrfCookie();
+    const NOOR_USER_ID = {!! Js::from(auth()->id()) !!};
+
+    /** One request to the API. Throws a TypeError when the server can't be reached at all. */
+    async function noorRequest(url, { offline, ...options } = {}) {
+        try { await ensureCsrfCookie(); } catch (e) { /* offline: the cookie from last time is still there */ }
 
         const headers = {
             Accept: 'application/json',
@@ -145,15 +172,38 @@
             ...(options.headers || {}),
         };
 
-        noorLoading.start();
-        const response = await fetch(url, {
+        return fetch(noorUrl(url), {
             credentials: 'same-origin',
             // Sanctum decides whether to use the login session from the
             // Referer header, so keep it even if the host strips referrers.
             referrerPolicy: 'same-origin',
             ...options,
             headers,
-        }).finally(() => noorLoading.done());
+        });
+    }
+
+    /**
+     * Calls the API and returns its JSON. Reads work offline from the copy
+     * the service worker kept. For writes, pass `offline: result` (or a
+     * function returning it): if there's no connection the request is saved
+     * in the outbox, sent later, and `result` is returned straight away.
+     */
+    async function apiFetch(url, options = {}) {
+        const method = (options.method || 'GET').toUpperCase();
+        let response;
+        try {
+            if (method !== 'GET' && options.offline !== undefined && !navigator.onLine) throw new TypeError('offline');
+            response = await noorRequest(url, options);
+        } catch (e) {
+            if (method !== 'GET' && options.offline !== undefined) {
+                noorOutbox.add(url, method, options.body);
+                const result = typeof options.offline === 'function' ? options.offline() : options.offline;
+                return { ...result, queued: true };
+            }
+            const error = new Error(navigator.onLine ? 'Request failed' : t('You are offline. Connect to the internet and try again.'));
+            error.offline = !navigator.onLine;
+            throw error;
+        }
 
         const data = await response.json().catch(() => null);
 
@@ -167,6 +217,213 @@
         return data;
     }
 
+    /**
+     * Writes made offline (ticks, finished lessons, quiz results), kept on
+     * this phone per user and sent in order once the connection is back.
+     */
+    const noorOutbox = (() => {
+        const KEY = 'rihla-outbox-v1';
+        const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+        const write = (items) => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
+        let flushing = false;
+
+        return {
+            add(url, method, body) {
+                write([...read(), { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), user: NOOR_USER_ID, url, method, body: body || null }]);
+                document.dispatchEvent(new CustomEvent('rihla:outbox'));
+            },
+            pending() { return read().filter(i => i.user === NOOR_USER_ID); },
+            /** Lesson ids finished offline that the server hasn't heard about yet. */
+            pendingLessons() {
+                const ids = new Set();
+                for (const item of this.pending()) {
+                    const m = item.url.match(/\/lessons\/(\d+)\/(complete|quiz\/submit)$/);
+                    if (!m) continue;
+                    if (m[2] === 'complete') { ids.add(Number(m[1])); continue; }
+                    try { if (JSON.parse(item.body).passed_offline) ids.add(Number(m[1])); } catch (e) {}
+                }
+                return ids;
+            },
+            async flush() {
+                if (flushing || !navigator.onLine || !NOOR_USER_ID) return;
+                flushing = true;
+                let sent = 0;
+                try {
+                    for (const item of read()) {
+                        if (item.user !== NOOR_USER_ID) continue;
+                        let response;
+                        try {
+                            response = await noorRequest(item.url, { method: item.method, body: item.body });
+                            if (response.status === 419) { // stale CSRF token: get a fresh one and retry once
+                                document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/';
+                                response = await noorRequest(item.url, { method: item.method, body: item.body });
+                            }
+                        } catch (e) { break; } // still offline
+                        if (response.status === 401 || response.status === 419 || response.status === 429 || response.status >= 500) break;
+                        // Sent (or refused for good, e.g. a day that can no longer be changed): drop it.
+                        write(read().filter(i => i.id !== item.id));
+                        sent++;
+                    }
+                } finally {
+                    flushing = false;
+                }
+                if (sent) document.dispatchEvent(new CustomEvent('rihla:synced', { detail: { sent } }));
+            },
+        };
+    })();
+
+    // Keep the search index on the phone (~30 KB, cached by the service worker) so search works offline.
+    window.addEventListener('load', () => {
+        try { if (!navigator.onLine || sessionStorage.getItem('rihla-search-prefetched')) return; } catch (e) { return; }
+        (window.requestIdleCallback || setTimeout)(() => noorRequest('/api/v1/search/index').then(() => {
+            try { sessionStorage.setItem('rihla-search-prefetched', '1'); } catch (e) {}
+        }).catch(() => {}));
+    });
+
+    window.addEventListener('online', () => noorOutbox.flush());
+    document.addEventListener('DOMContentLoaded', () => noorOutbox.flush());
+
+    /** Marks lessons finished offline as done in path data from the API (levels[].lessons[]). */
+    function noorApplyPendingLessons(levels) {
+        const done = noorOutbox.pendingLessons();
+        if (!done.size) return;
+        for (const level of levels || []) {
+            for (const lesson of level.lessons || []) {
+                if (done.has(lesson.id)) lesson.completed = true;
+            }
+        }
+    }
+
+    /**
+     * "Download for offline": saves a journey's map, every lesson, its quiz
+     * and their pictures on the phone, where the service worker finds them.
+     * onProgress(done, total) is called as files are saved.
+     */
+    const noorDownloads = {
+        KEY: 'rihla-downloads-v1',
+        all() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+        get(pathId) { return this.all()[NOOR_USER_ID + ':' + pathId] || null; },
+        async path(pathId, onProgress = () => {}) {
+            const pathData = (await apiFetch('/api/v1/paths/' + pathId)).data;
+            const lessonIds = (pathData.levels || []).flatMap(level => (level.lessons || []).map(l => l.id));
+            const pages = await caches.open('rihla-pages');
+            const api = await caches.open('rihla-api');
+            const media = await caches.open('rihla-media');
+
+            const savePage = async (url) => {
+                const response = await fetch(noorUrl(url), { credentials: 'same-origin' });
+                if (response.ok && !response.redirected) await pages.put(noorUrl(url), response);
+            };
+            const saveApi = async (url) => {
+                const response = await noorRequest(url);
+                if (!response.ok) return null;
+                await api.put(noorUrl(url), response.clone());
+                return response.json();
+            };
+
+            const jobs = [() => savePage('/paths/' + pathId), () => saveApi('/api/v1/paths/' + pathId)];
+            const imageUrls = new Set();
+            for (const id of lessonIds) {
+                jobs.push(
+                    () => savePage('/lessons/' + id),
+                    () => savePage('/lessons/' + id + '/quiz'),
+                    () => savePage('/lessons/' + id + '/complete'),
+                    async () => {
+                        // Collect every picture the lesson uses (cover, content blocks, questions).
+                        const lesson = await saveApi('/api/v1/lessons/' + id);
+                        JSON.stringify(lesson || {}, (key, value) => {
+                            if (typeof value === 'string' && /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(value)) imageUrls.add(value);
+                            return value;
+                        });
+                    },
+                );
+            }
+
+            let done = 0;
+            const total = () => jobs.length + imageUrls.size;
+            const run = async (job) => { try { await job(); } catch (e) { /* skip one failed file, keep going */ } onProgress(++done, total()); };
+            // A few at a time: quick on Wi-Fi, gentle on slow mobile data.
+            const queue = [...jobs];
+            await Promise.all(Array.from({ length: 4 }, async () => { while (queue.length) await run(queue.shift()); }));
+            await Promise.all([...imageUrls].map(url => run(async () => {
+                if (!(await media.match(url))) await media.add(new Request(url, { mode: url.startsWith(location.origin) ? 'same-origin' : 'no-cors' }));
+            })));
+
+            const all = this.all();
+            all[NOOR_USER_ID + ':' + pathId] = { at: Date.now(), lessons: lessonIds.length };
+            try { localStorage.setItem(this.KEY, JSON.stringify(all)); } catch (e) {}
+            return all[NOOR_USER_ID + ':' + pathId];
+        },
+    };
+
+    /**
+     * Service worker: keeps the app shell, pages and API answers on the phone
+     * so Rihla opens and works without a connection (public/sw.js).
+     */
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register(noorUrl('/sw.js'), { scope: NOOR_BASE + '/' }).catch(() => {});
+        });
+    }
+
+    /**
+     * Cached pages and API answers belong to whoever was logged in. Clear them
+     * on logout, and if a different person logs in on this phone.
+     */
+    async function noorClearUserCaches() {
+        if (!('caches' in window)) return;
+        await Promise.all(['rihla-pages', 'rihla-api'].map(name => caches.delete(name)));
+    }
+    (() => {
+        let last = null;
+        try { last = localStorage.getItem('rihla-user'); } catch (e) {}
+        const current = NOOR_USER_ID === null ? '' : String(NOOR_USER_ID);
+        if (last !== null && last !== current && current !== '') noorClearUserCaches();
+        try { if (current !== '') localStorage.setItem('rihla-user', current); } catch (e) {}
+    })();
+    document.addEventListener('submit', (e) => {
+        if (!e.target.matches('form[action$="/logout"]')) return;
+        e.preventDefault();
+        try { localStorage.removeItem('rihla-user'); } catch (err) {}
+        noorClearUserCaches().finally(() => e.target.submit());
+    }, true);
+
+    /** Small "you're offline" / "synced" notice at the top of the screen. */
+    document.addEventListener('DOMContentLoaded', () => {
+        const pill = document.createElement('div');
+        pill.className = 'noor-status-pill';
+        pill.setAttribute('role', 'status');
+        document.body.appendChild(pill);
+        let hideTimer = null;
+        const show = (html, kind, sticky) => {
+            pill.innerHTML = html;
+            pill.dataset.kind = kind;
+            pill.classList.add('visible');
+            clearTimeout(hideTimer);
+            if (!sticky) hideTimer = setTimeout(() => pill.classList.remove('visible'), 2600);
+        };
+        const update = () => {
+            if (!navigator.onLine) show(noorIcon('wifi-off', 16) + '<span>' + t('Offline — your progress is saved on this phone') + '</span>', 'offline', true);
+            else pill.classList.remove('visible');
+        };
+        window.addEventListener('offline', update);
+        window.addEventListener('online', update);
+        document.addEventListener('rihla:outbox', () => { if (navigator.onLine) return; show(noorIcon('check', 16) + '<span>' + t('Saved — it will sync when you are back online') + '</span>', 'offline', false); setTimeout(update, 2700); });
+        // Any page can show a short notice: dispatch rihla:notice with { text, kind: 'ok' | 'offline', icon }.
+        document.addEventListener('rihla:notice', (e) => show(noorIcon(e.detail.icon || 'check-circle', 16) + '<span>' + e.detail.text + '</span>', e.detail.kind || 'ok', false));
+        document.addEventListener('rihla:synced', () => show(noorIcon('check-circle', 16) + '<span>' + t('Your offline progress is synced') + '</span>', 'ok', false));
+        update();
+    });
+
+    /** Opened from a search result (…#b12): scroll that article block into view and flash it. */
+    function noorRevealBlock(el, index) {
+        if (location.hash !== '#b' + index) return;
+        setTimeout(() => {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('noor-reveal');
+        }, 350);
+    }
+
     /** A short, friendly message for a failed apiFetch(). */
     function noorErrorMessage(error) {
         if (error && (error.status === 401 || error.status === 419)) {
@@ -175,31 +432,13 @@
         return (error && error.message && error.message !== 'Request failed') ? error.message : t('Something went wrong. Please try again.');
     }
 
-    /** Noor Path 24x24 stroke icon set (2px, round caps), matching the design spec. */
-    const NOOR_ICON_PATHS = {
-        flame: 'M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z',
-        gem: 'M6 3h12l4 6-10 12L2 9z M2 9h20 M12 21 8 9l4-6 4 6-4 12',
-        heart: 'M12 21C12 21 4 15 4 9a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 12-8 12z',
-        star: 'M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8L12 3z',
-        lock: 'M6 11V8a6 6 0 1112 0v3M5 11h14v10H5V11z',
-        check: 'M5 13l4 4L19 7',
-        'check-circle': 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
-        play: 'M7 4l14 8-14 8V4z',
-        award: 'M12 15a5 5 0 100-10 5 5 0 000 10zM8.5 14L7 22l5-3 5 3-1.5-8',
-        'chevron-right': 'M9 5l7 7-7 7',
-        'chevron-left': 'M15 19l-7-7 7-7',
-        clock: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2',
-        'like-outline': 'M12 21C12 21 4 15 4 9a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 12-8 12z',
-        comment: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8-1.06 0-2.07-.14-3-.4L3 21l1.5-4.5C3.55 15.28 3 13.7 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
-        share: 'M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13',
-        plus: 'M12 5v14M5 12h14',
-        user: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z',
-        settings: 'M12 15a3 3 0 100-6 3 3 0 000 6z M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z',
-        bell: 'M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0',
-    };
+    /** The app icon set (App\Support\Icons) for icons drawn from JavaScript: noorIcon("flame", 20). */
+    const NOOR_ICONS = {!! Js::from(\App\Support\Icons::forJs()) !!};
 
-    function noorIcon(key, cls = 'h-5 w-5', color = 'currentColor') {
-        const d = NOOR_ICON_PATHS[key] || NOOR_ICON_PATHS.star;
-        return `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" fill="none" viewBox="0 0 24 24" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"></path></svg>`;
+    function noorIcon(name, size = 20, color = "currentColor") {
+        const body = NOOR_ICONS.icons[name] || NOOR_ICONS.icons.star;
+        const filled = NOOR_ICONS.filled.includes(name);
+        const stroke = size <= 16 ? 2.2 : 1.9;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="${filled ? "none" : "currentColor"}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: ${color}">${body}</svg>`;
     }
 </script>

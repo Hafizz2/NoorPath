@@ -1,35 +1,57 @@
 @extends('layouts.noor-app')
 
-@section('title', __('Journey').' · Noor Path')
+@section('title', __('Journey').' · Rihla')
 
-@php $navActive = 'journey'; @endphp
-
-@section('blobs')
-    <div class="noor-blob" style="left: -160px; top: 80px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-violet), transparent 68%); opacity: 0.6;"></div>
-    <div class="noor-blob" style="left: 180px; top: 700px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-emerald), transparent 68%); opacity: 0.4;"></div>
-    <div class="noor-blob" style="left: -180px; top: 1400px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-cyan), transparent 68%); opacity: 0.4;"></div>
-@endsection
+@php $navActive = 'journey'; $chatFabRaised = true; /* above the "continue" bar */ @endphp
 
 @section('content')
 <div x-data="journeyMap({{ $pathId }})" x-init="load()" style="margin: -20px -20px 0; padding: 16px 16px 0; box-sizing: border-box;">
 
-    <header class="noor-glass" style="position: sticky; top: 16px; height: 64px; box-sizing: border-box; padding: 0 10px 0 8px; border-radius: 24px; display: flex; align-items: center; gap: 10px; z-index: 5; margin-bottom: 20px;">
-        <a href="{{ route('home') }}" aria-label="{{ __('Back to home') }}" style="width: 44px; height: 44px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); flex-shrink: 0;">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
-        </a>
-        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0;">
-            <span style="font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="path ? path.title : ''" :title="path ? path.title : ''"></span>
-            <div class="noor-progress-track thin"><div class="noor-progress-fill" :style="'width:' + pathProgressPercent + '%'"></div></div>
+    <section class="noor-hero-panel flat" style="margin: -16px -16px 24px;">
+        <header style="display: flex; align-items: center; gap: 10px;">
+            <a href="{{ route('home') }}" class="noor-hero-btn" aria-label="{{ __('Back to home') }}"><x-app-icon name="chevron-left" :size="22" /></a>
+            <span class="noor-eyebrow" style="flex-grow: 1;">{{ __('Your journey') }}</span>
+            <button type="button" @click="download()" :disabled="downloading" :aria-label="downloadLabel" :title="downloadLabel" class="noor-hero-btn" style="position: relative;"
+                    :style="downloaded && !downloading ? { color: 'var(--np-hero-accent)' } : {}">
+                <template x-if="downloading">
+                    <span :style="'position: absolute; inset: 7px; border-radius: 50%; background: conic-gradient(var(--np-hero-accent) ' + (downloadProgress * 360) + 'deg, rgba(255,255,255,0.18) 0deg);'"></span>
+                </template>
+                <span x-show="downloading" style="position: absolute; inset: 11px; border-radius: 50%; background: var(--np-hero);"></span>
+                <span x-show="!downloading && !downloaded" style="display: flex;"><x-app-icon name="download" :size="20" /></span>
+                <span x-show="!downloading && downloaded" x-cloak style="display: flex;"><x-app-icon name="check-circle" :size="20" /></span>
+            </button>
+            <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
+        </header>
+
+        <div style="display: flex; align-items: center; gap: 16px;">
+            <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;">
+                <h1 class="noor-display" style="margin: 0; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere;" x-text="path ? path.title : ''"></h1>
+                <span class="noor-hero-sub" style="font-size: 14px;" x-text="chapters.length ? t(':count chapters', { count: chapters.length }) : ''"></span>
+            </div>
+            <div :style="'width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--np-hero-accent) ' + (pathProgressPercent * 3.6) + 'deg, rgba(255,255,255,0.14) 0deg);'">
+                <span class="noor-display" style="width: 62px; height: 62px; border-radius: 50%; background: var(--np-hero); display: flex; align-items: center; justify-content: center; font-size: 19px;" x-text="pathProgressPercent + '%'"></span>
+            </div>
         </div>
-        <div style="display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 15px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l4-6 4 6-4 12"></path></svg>
-            <span x-text="gemsTotal"></span>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: 16px; background: var(--np-hero-fill); padding: 12px 4px;">
+            <div style="display: flex; flex-direction: column; padding: 0 10px;">
+                <span class="noor-display" style="font-size: 20px;" x-text="completedTotal"></span>
+                <span style="font-size: 13px; color: var(--np-on-hero-muted);">{{ __('Completed') }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; padding: 0 10px; border-left: 1px solid rgba(255,255,255,0.12);">
+                <span class="noor-display" style="font-size: 20px;" x-text="Math.max(0, lessonTotal - completedTotal)"></span>
+                <span style="font-size: 13px; color: var(--np-on-hero-muted);">{{ __('Remaining') }}</span>
+            </div>
+            <div style="display: flex; flex-direction: column; padding: 0 10px; border-left: 1px solid rgba(255,255,255,0.12);">
+                <span class="noor-display" style="font-size: 20px; display: flex; align-items: center; gap: 4px;"><span x-text="gemsTotal"></span></span>
+                <span style="font-size: 13px; color: var(--np-on-hero-muted);">{{ __('Gems') }}</span>
+            </div>
         </div>
-    </header>
+    </section>
 
     <template x-if="loading">
-        <div class="space-y-4 animate-pulse">
-            <div style="height: 400px; border-radius: 24px; background: rgba(255,255,255,0.06);"></div>
+        <div>
+            <div class="noor-skeleton" style="height: 400px; border-radius: 16px;"></div>
         </div>
     </template>
 
@@ -37,28 +59,24 @@
         <div x-cloak :style="'position: relative; height: ' + totalHeight + 'px;'">
 
             <svg :width="trackWidth" :height="totalHeight" :viewBox="'0 0 ' + trackWidth + ' ' + totalHeight" style="position: absolute; left: 0; top: 0;" aria-hidden="true">
-                <defs><linearGradient id="noorTrail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#10B981"></stop><stop offset="1" stop-color="#FFC857"></stop></linearGradient></defs>
-                <path :d="roadPath" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="62" stroke-linecap="round" transform="translate(0 8)"></path>
-                <path :d="roadPath" fill="none" stroke="rgba(255,255,255,0.26)" stroke-width="60" stroke-linecap="round"></path>
-                <path :d="roadPath" fill="none" stroke="#211A45" stroke-opacity="0.9" stroke-width="50" stroke-linecap="round"></path>
-                <path :d="roadPath" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="50" stroke-linecap="round"></path>
-                <path :d="roadPath" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 18"></path>
-                <path :d="trailPath" fill="none" stroke="url(#noorTrail)" stroke-width="14" stroke-linecap="round" opacity="0.95"></path>
-                <path :d="trailPath" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 16"></path>
+                <path :d="roadPath" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 10" style="stroke: var(--np-text-faint)"></path>
+                <path :d="trailPath" fill="none" stroke-width="3" stroke-linecap="round" style="stroke: var(--np-primary)"></path>
             </svg>
 
             {{-- Trophy at the very top --}}
-            <div :style="'position: absolute; left: ' + edgeClamp(trophyX, 100) + 'px; top: ' + trophyY + 'px; width: 100px; height: 100px; border-radius: 32px; transform: rotate(-6deg); display: flex; align-items: center; justify-content: center;'" class="noor-glass">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4"></path><path d="M16 6h3a3 3 0 0 1-3 4"></path><path d="M12 13v4"></path><path d="M9 17h6v4H9z"></path></svg>
+            <div :style="'position: absolute; left: ' + edgeClamp(trophyX, 100) + 'px; top: ' + trophyY + 'px; width: 100px; height: 100px; border-radius: 24px; display: flex; align-items: center; justify-content: center;'" class="noor-card">
+                <x-app-icon name="trophy" :size="48" style="color: var(--np-accent)" />
             </div>
-            <span :style="'position: absolute; left: ' + edgeClamp(trophyX, 160) + 'px; top: ' + (trophyY + 108) + 'px; width: 160px; text-align: center; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.74);'">{{ __('Journey complete') }}</span>
+            <span :style="'position: absolute; left: ' + edgeClamp(trophyX, 160) + 'px; top: ' + (trophyY + 108) + 'px; width: 160px; text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text-muted);'">{{ __('Journey complete') }}</span>
 
             {{-- Chapter ribbons --}}
             <template x-for="chapter in chapters" :key="chapter.id">
-                <div class="noor-glass" :style="'position: absolute; left: ' + ribbonLeft(chapter) + 'px; top: ' + chapter.y + 'px; width: ' + ribbonWidth() + 'px; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; display: flex; align-items: center; gap: 10px;'">
-                    <span class="noor-display" style="font-size: 13px; letter-spacing: 1px; color: var(--np-gold-soft);" x-text="t('CH :number', { number: chapter.number })"></span>
-                    <span style="font-weight: 700; font-size: 15px; flex-grow: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="chapter.title" :title="chapter.title"></span>
-                    <span style="font-size: 12px; font-weight: 700; color: var(--np-text-muted);" x-text="chapter.completed + ' / ' + chapter.total"></span>
+                <div class="noor-card" :style="'position: absolute; left: ' + ribbonLeft(chapter) + 'px; top: ' + (chapter.y - 6) + 'px; width: ' + ribbonWidth() + 'px; height: 60px; box-sizing: border-box; padding: 0 10px 0 16px; border-radius: 16px; display: flex; align-items: center; gap: 10px;'">
+                    <span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0;">
+                        <span class="noor-eyebrow" style="font-size: 12px; letter-spacing: 0.5px; text-transform: none;" x-text="t('Chapter :number', { number: chapter.number })"></span>
+                        <span class="noor-display" style="font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="chapter.title" :title="chapter.title"></span>
+                    </span>
+                    <span :style="'width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--np-primary) ' + (chapter.total ? chapter.completed / chapter.total * 360 : 0) + 'deg, var(--np-surface-2) 0deg);'"><span style="width: 32px; height: 32px; border-radius: 50%; background: var(--np-surface); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;" x-text="chapter.completed + '/' + chapter.total"></span></span>
                 </div>
             </template>
 
@@ -67,30 +85,31 @@
                 <div>
                     {{-- locked / chest / boss --}}
                     <template x-if="node.state === 'locked'">
-                        <div :aria-label="t('Level :number', { number: i+1 }) + ', ' + t('locked')" :style="'position: absolute; left: ' + edgeClamp(node.x, 60) + 'px; top: ' + node.y + 'px; width: 60px; height: 60px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(14px); background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.24); box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), 0 10px 20px rgba(0,0,0,0.35);'">
-                            <svg x-show="node.node_type === 'lesson'" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-                            <svg x-show="node.node_type === 'chest'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"></rect><path d="M3 12h18"></path><path d="M8 8V6a4 4 0 0 1 8 0v2"></path></svg>
-                            <svg x-show="node.node_type === 'boss'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FDE68A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>
+                        <div :aria-label="t('Level :number', { number: i+1 }) + ', ' + t('locked')" :style="'position: absolute; left: ' + edgeClamp(node.x, 60) + 'px; top: ' + node.y + 'px; width: 60px; height: 60px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--np-surface); border: 1.5px solid var(--np-border-strong); box-shadow: 0 0 0 5px var(--np-bg); color: var(--np-text-faint);'">
+                            <x-app-icon name="book-open" :size="22" x-show="node.node_type === 'lesson'" />
+                            <span style="position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--np-surface); border: 1.5px solid var(--np-border-strong); display: flex; align-items: center; justify-content: center; color: var(--np-text-muted);"><x-app-icon name="lock" :size="11" /></span>
+                            <x-app-icon name="gift" :size="24" x-show="node.node_type === 'chest'" style="color: var(--np-accent)" />
+                            <x-app-icon name="zap" :size="24" x-show="node.node_type === 'boss'" style="color: var(--np-accent)" />
                             
                         </div>
                     </template>
 
                     <template x-if="node.state === 'locked'">
-                        <span :style="'position: absolute; left: ' + edgeClamp(node.x, 130) + 'px; top: ' + (node.y + 66) + 'px; width: 130px; text-align: center; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.74); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
+                        <span :style="'position: absolute; left: ' + edgeClamp(node.x, 130) + 'px; top: ' + (node.y + 66) + 'px; width: 130px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
                     </template>
 
                     {{-- completed --}}
                     <template x-if="node.state === 'completed'">
                         <div>
-                            <div :style="'position: absolute; left: calc(' + node.x + '% - 40px); top: ' + (node.y - 32) + 'px; width: 80px; display: flex; justify-content: center; align-items: flex-end; gap: 1px; z-index: 2;'">
+                            <div :style="'position: absolute; left: calc(' + node.x + '% - 31px); top: ' + (node.y + 54) + 'px; width: 62px; height: 22px; box-sizing: border-box; border-radius: 999px; background: var(--np-surface); border: 1px solid var(--np-border); display: flex; justify-content: center; align-items: center; gap: 1px; z-index: 3;'">
                                 <template x-for="s in [0,1,2]" :key="s">
-                                    <svg :width="s === 1 ? 22 : 18" :height="s === 1 ? 22 : 18" viewBox="0 0 24 24" :fill="s < node.stars ? '#FFC857' : 'rgba(255,255,255,0.18)'" :stroke="s < node.stars ? '#B7791F' : 'rgba(255,255,255,0.3)'" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg>
+                                    <x-app-icon name="star-filled" :size="14" ::style="'color: ' + (s < node.stars ? 'var(--np-accent)' : 'var(--np-border-strong)')" />
                                 </template>
                             </div>
-                            <span :style="'position: absolute; left: ' + edgeClamp(node.x, 140) + 'px; top: ' + (node.y + 45) + 'px; width: 140px; text-align: center; font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.82); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
+                            <span :style="'position: absolute; left: ' + edgeClamp(node.x, 140) + 'px; top: ' + (node.y + 82) + 'px; width: 140px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
                             <a :href="noorUrl('/lessons/' + node.id)" :aria-label="t('Level :number', { number: i+1 }) + ', ' + node.title + ', ' + t(':count stars', { count: node.stars })"
-                               :style="'position: absolute; left: calc(' + node.x + '% - 32px); top: ' + node.y + 'px; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #D1FAE5 0%, #34D399 28%, #059669 68%, #065F46 100%); box-shadow: 0 6px 0 #064E3B, 0 14px 22px rgba(0,0,0,0.45), inset 0 -6px 10px rgba(6,60,40,0.35); display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(4,50,35,0.7);'"
-                               class="noor-display" x-text="i+1"></a>
+                               :style="'position: absolute; left: calc(' + node.x + '% - 32px); top: ' + node.y + 'px; width: 64px; height: 64px; border-radius: 50%; background: var(--np-primary); box-shadow: 0 0 0 5px var(--np-bg); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--np-on-primary);'"
+                               class="noor-display"><span x-text="i+1"></span><span style="position: absolute; right: -3px; top: -3px; width: 24px; height: 24px; border-radius: 50%; background: var(--np-accent); color: #0B1220; border: 2px solid var(--np-bg); display: flex; align-items: center; justify-content: center;"><x-app-icon name="check" :size="12" /></span></a>
                         </div>
                     </template>
 
@@ -98,10 +117,10 @@
                     <template x-if="node.state === 'current'">
                         <div>
                             <div class="noor-pulse-ring" :style="'position: absolute; left: calc(' + node.x + '% - 57px); top: ' + node.y + 'px; width: 114px; height: 114px;'"></div>
-                            <a :href="noorUrl('/lessons/' + node.id)" aria-label="{{ __('Current level — start') }}"
-                               :style="'position: absolute; left: calc(' + node.x + '% - 43px); top: ' + (node.y + 14) + 'px; width: 86px; height: 86px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #FFF7D6 0%, #FFD76E 32%, #F5A623 72%, #C97A0A 100%); box-shadow: 0 7px 0 #A8620A, 0 0 40px rgba(255,200,87,0.65), inset 0 -8px 12px rgba(150,80,0,0.3); display: flex; align-items: center; justify-content: center; font-size: 34px; color: #1A1033;'"
+                            <a :href="noorUrl('/lessons/' + node.id)" aria-label="{{ __('Current level — start') }}" data-current-node
+                               :style="'position: absolute; left: calc(' + node.x + '% - 43px); top: ' + (node.y + 14) + 'px; width: 86px; height: 86px; border-radius: 50%; background: var(--np-accent); box-shadow: 0 0 0 6px var(--np-bg), 0 8px 24px rgba(201,154,62,0.35); display: flex; align-items: center; justify-content: center; font-size: 32px; color: var(--np-on-accent);'"
                                class="noor-display" x-text="i+1"></a>
-                            <div :style="'position: absolute; left: ' + markerLeft(node) + 'px; top: ' + (node.y + 43) + 'px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid #FFC857; box-sizing: border-box; background: radial-gradient(circle at 35% 30%, #D1FAE5, #10B981 60%, #065F46); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,0.4);'" aria-hidden="true" x-text="userInitial"></div>
+                            <div :style="'position: absolute; left: ' + markerLeft(node) + 'px; top: ' + (node.y + 43) + 'px; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--np-accent); box-sizing: border-box; background: var(--np-primary-soft); color: var(--np-primary-text); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; '" aria-hidden="true" x-text="userInitial"></div>
                         </div>
                     </template>
                 </div>
@@ -109,13 +128,13 @@
         </div>
     </template>
     <template x-if="!loading && path && bar">
-        <div x-cloak class="noor-glass" style="position: fixed; left: 16px; right: 16px; bottom: 96px; max-width: 398px; margin: 0 auto; box-sizing: border-box; padding: 10px 10px 10px 14px; border-radius: 22px; display: flex; align-items: center; gap: 12px; z-index: 30; animation: noorFadeInUp 0.3s ease-out;">
+        <div x-cloak class="noor-card" style="position: fixed; left: 16px; right: 16px; bottom: calc(102px + env(safe-area-inset-bottom)); max-width: 420px; margin: 0 auto; box-sizing: border-box; padding: 10px 10px 10px 14px; border-radius: 16px; display: flex; align-items: center; gap: 12px; z-index: 30; animation: noorFadeInUp 0.3s ease-out;">
             <div style="display: flex; flex-direction: column; gap: 2px; flex-grow: 1; min-width: 0;">
-                <span style="font-size: 12px; font-weight: 700; color: var(--np-gold-soft);" x-text="bar.eyebrow"></span>
+                <span style="font-size: 12px; font-weight: 700; color: var(--np-primary-text);" x-text="bar.eyebrow"></span>
                 <span style="font-weight: 800; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" x-text="bar.title"></span>
             </div>
-            <a :href="bar.href" class="noor-gold-btn" style="width: auto; height: 44px; padding: 0 16px; border-radius: 14px; flex-shrink: 0; font-size: 14px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <a :href="bar.href" class="noor-btn-primary" style="width: auto; height: 44px; padding: 0 16px; border-radius: 12px; flex-shrink: 0; font-size: 14px;">
+                <x-app-icon name="play" :size="14" />
                 <span x-text="bar.action"></span>
             </a>
         </div>
@@ -137,9 +156,36 @@
             trailPath: '',
             trophyX: 50,
             trophyY: 40,
+            downloading: false,
+            downloadProgress: 0,
+            downloaded: !!noorDownloads.get(pathId),
+            get downloadLabel() {
+                if (this.downloading) return t('Saving for offline…');
+                return this.downloaded ? t('Saved for offline — tap to update') : t('Download for offline');
+            },
+            async download() {
+                if (this.downloading) return;
+                if (!navigator.onLine) {
+                    document.dispatchEvent(new CustomEvent('rihla:notice', { detail: { text: t('Connect to the internet to download.'), kind: 'offline', icon: 'wifi-off' } }));
+                    return;
+                }
+                this.downloading = true;
+                this.downloadProgress = 0;
+                try {
+                    await noorDownloads.path(pathId, (done, total) => { this.downloadProgress = total ? done / total : 0; });
+                    this.downloaded = true;
+                    document.dispatchEvent(new CustomEvent('rihla:notice', { detail: { text: t('Journey saved — it now works offline') } }));
+                } catch (e) {
+                    document.dispatchEvent(new CustomEvent('rihla:notice', { detail: { text: noorErrorMessage(e), kind: 'offline', icon: 'info' } }));
+                } finally {
+                    this.downloading = false;
+                }
+            },
             gemsTotal: {{ auth()->check() ? auth()->user()->gems_total : 0 }},
             userInitial: {{ Js::from(auth()->check() ? mb_substr(auth()->user()->name, 0, 1) : 'N') }},
             pathProgressPercent: 0,
+            completedTotal: 0,
+            lessonTotal: 0,
             bar: null,
 
             async load() {
@@ -152,6 +198,7 @@
 
                     const res = await apiFetch('/api/v1/paths/' + pathId);
                     this.path = res.data;
+                    noorApplyPendingLessons(this.path.levels);
                     this.build();
                     this.$nextTick(() => this.scrollToCurrent());
                 } finally {
@@ -189,7 +236,7 @@
                     ys[i] = ys[i + 1] + stepGap;
                 }
 
-                this.totalHeight = ys[0] + 140 + 80; // + room for the bottom bar
+                this.totalHeight = ys[0] + 300; // first lesson + its chapter card, clear of the "continue" bar
 
                 this.nodes = flat.map((l, i) => {
                     const x = 50 + 34 * Math.sin(i * 0.95);
@@ -209,9 +256,9 @@
                     const completedCount = lessonsInLevel.filter(l => l.completed).length;
                     const firstLessonGlobalIndex = flat.findIndex(l => l.id === lessonsInLevel[0]?.id);
                     const startNode = this.nodes[firstLessonGlobalIndex];
-                    const isFirstChapter = firstLessonGlobalIndex === 0;
-                    const belowY = isFirstChapter ? (startNode.y + chapterGap) : this.nodes[firstLessonGlobalIndex - 1].y;
-                    const midY = startNode ? (startNode.y + belowY) / 2 - 24 : topNodeY;
+                    // In the chapterGap below the chapter's first lesson: clear of that lesson's circle,
+                    // halo and label (~115px), and above the previous chapter's last lesson (+210px).
+                    const midY = startNode ? startNode.y + 136 : topNodeY;
                     return {
                         id: level.id,
                         number: li + 1,
@@ -237,6 +284,8 @@
 
                 const completedTotal = flat.filter(l => l.completed).length;
                 this.pathProgressPercent = total > 0 ? Math.round((completedTotal / total) * 100) : 0;
+                this.completedTotal = completedTotal;
+                this.lessonTotal = total;
                 this.bar = this.buildBar();
             },
 
@@ -288,8 +337,8 @@
                     window.scrollTo({ top: 0, behavior: 'instant' });
                     return;
                 }
-                const target = current.y - (window.innerHeight / 2) + 80;
-                window.scrollTo({ top: Math.max(0, target), behavior: 'instant' });
+                // Let the browser centre the real element: it accounts for the header above the map and the screen zoom.
+                this.$el.querySelector('[data-current-node]')?.scrollIntoView({ block: 'center', behavior: 'instant' });
             },
 
             bezier(points) {

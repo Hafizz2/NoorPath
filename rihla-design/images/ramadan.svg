@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" width="400" height="260"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172E54"/><stop offset="1" stop-color="#0E1D38"/></linearGradient><pattern id="p" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M24 6 L29 19 L42 24 L29 29 L24 42 L19 29 L6 24 L19 19 Z" fill="none" stroke="#D4A646" stroke-opacity=".10" stroke-width="1"/></pattern></defs><rect width="400" height="260" fill="url(#bg)"/><rect width="400" height="260" fill="url(#p)"/>
+<circle cx="130" cy="110" r="54" fill="#F4EAD2"/><circle cx="152" cy="96" r="50" fill="#142A4E"/>
+<g stroke="#D4A646" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M280 0 V64"/>
+<path d="M266 64 h28 l-5 10 h-18 z"/>
+<path d="M262 74 h36 l9 28 -9 56 h-36 l-9 -56 z" fill="#D4A646" fill-opacity=".14"/>
+<path d="M280 84 l7 20 -7 36 -7 -36 z" stroke-width="2"/>
+<path d="M268 158 h24 l-5 10 h-14 z"/>
+</g>
+<circle cx="220" cy="50" r="2" fill="#F4EAD2"/><circle cx="60" cy="210" r="2" fill="#F4EAD2"/><circle cx="350" cy="190" r="2" fill="#F4EAD2"/><circle cx="210" cy="200" r="2" fill="#F4EAD2"/>
+</svg>

@@ -1,69 +1,59 @@
 @extends('layouts.noor-immersive')
 
-@section('title', __('Log in').' · Noor Path')
-
-@section('blobs')
-    <div class="noor-blob" style="left: 160px; top: -140px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-emerald), transparent 68%); opacity: 0.6;"></div>
-    <div class="noor-blob" style="left: -180px; top: 260px; width: 400px; height: 400px; background: radial-gradient(circle at 40% 40%, var(--np-violet), transparent 68%); opacity: 0.7;"></div>
-    <div class="noor-blob" style="left: 170px; top: 620px; width: 360px; height: 360px; background: radial-gradient(circle at 40% 40%, var(--np-gold), transparent 68%); opacity: 0.3;"></div>
-@endsection
+@section('title', __('Log in').' · Rihla')
 
 @section('content')
-<div style="position: absolute; left: 0; top: 0; right: 0; height: 330px;">
-    <img src="{{ asset('images/noor/faith.svg') }}" alt="" style="width: 100%; height: 330px; object-fit: cover; display: block; opacity: 0.55;">
-    <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,10,31,0) 0%, rgba(13,10,31,0.4) 55%, #0D0A1F 100%);"></div>
-</div>
-
-<div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 64px 22px 28px; display: flex; flex-direction: column; gap: 22px;" x-data="{ show: false }">
-    <div style="display: flex; justify-content: flex-end; margin-top: -48px;">@include('partials.noor-language-switch')</div>
-    <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;">
-        <div class="noor-glass" style="width: 68px; height: 68px; border-radius: 22px; display: flex; align-items: center; justify-content: center;">
-            <svg width="41" height="41" viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="8" width="24" height="24" rx="3" fill="#FFC857"></rect><rect x="8" y="8" width="24" height="24" rx="3" fill="#FFC857" transform="rotate(45 20 20)"></rect><circle cx="20" cy="20" r="7" fill="#0D0A1F"></circle><circle cx="20" cy="20" r="3" fill="#34D399"></circle></svg>
+<div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px;" x-data="{ show: false }">
+    <section class="noor-hero-panel" style="margin: -20px -22px -74px; padding-left: 22px; padding-right: 22px;">
+        <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+            @include('partials.rihla-logo', ['size' => 30, 'wordmark' => true, 'onHero' => true])
+            @include('partials.noor-language-switch')
+        </header>
+        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px;">
+            <span class="noor-eyebrow">{{ __('Assalamu alaikum') }}</span>
+            <h1 class="noor-display" style="margin: 0; font-size: 34px; line-height: 1.1;">{{ __('Welcome back') }}</h1>
+            <p class="noor-hero-sub">{{ __('Assalamu alaikum. Pick up where you stopped.') }}</p>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-            <h1 class="noor-display" style="margin: 0; font-size: 34px;">{{ __('Welcome back') }}</h1>
-            <p style="margin: 0; font-size: 16px; color: var(--np-text-muted);">{{ __('Assalamu alaikum. Pick up where you stopped.') }}</p>
-        </div>
-    </div>
+    </section>
 
     @if ($errors->any())
-        <div class="noor-glass" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; color: #FFD9E0;">{{ $errors->first() }}</div>
+        <div class="noor-card" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; color: var(--np-heart);">{{ $errors->first() }}</div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="noor-glass" style="margin: 0; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+    <form method="POST" action="{{ route('login') }}" class="noor-card" style="margin: 0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
         @csrf
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <label for="login-email" style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.8);">{{ __('Email') }}</label>
+            <label for="login-email" style="font-size: 13px; font-weight: 700; color: var(--np-text-muted);">{{ __('Email') }}</label>
             <div class="noor-input-row">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg>
+                <x-app-icon name="mail" :size="18" style="color: var(--np-text-muted)" />
                 <input id="login-email" name="email" type="email" placeholder="you@example.com" autocomplete="username" required value="{{ old('email') }}">
             </div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 8px;">
-            <label for="login-pw" style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.8);">{{ __('Password') }}</label>
+            <label for="login-pw" style="font-size: 13px; font-weight: 700; color: var(--np-text-muted);">{{ __('Password') }}</label>
             <div class="noor-input-row">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+                <x-app-icon name="lock" :size="18" style="color: var(--np-text-muted)" />
                 <input id="login-pw" name="password" :type="show ? 'text' : 'password'" placeholder="{{ __('Your password') }}" autocomplete="current-password" required>
-                <button type="button" @click="show = !show" aria-label="{{ __('Show or hide password') }}" style="width: 40px; height: 40px; margin-right: -8px; border: none; background: transparent; color: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">
-                    <svg x-show="!show" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                    <svg x-show="show" x-cloak width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3 3.9"></path><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6"></path><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path></svg>
+                <button type="button" @click="show = !show" aria-label="{{ __('Show or hide password') }}" style="width: 40px; height: 40px; margin-right: -8px; border: none; background: transparent; color: var(--np-text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;">
+                    <x-app-icon name="eye" :size="20" x-show="!show" />
+                    <x-app-icon name="eye-off" :size="20" x-show="show" x-cloak />
                 </button>
             </div>
         </div>
-        <a href="{{ route('password.request') }}" style="align-self: flex-end; font-size: 14px; font-weight: 700; color: var(--np-gold-soft);">{{ __('Forgot password?') }}</a>
-        <button type="submit" class="noor-gold-btn"><span>{{ __('Log in') }}</span></button>
+        <a href="{{ route('password.request') }}" style="align-self: flex-end; font-size: 14px; font-weight: 700; color: var(--np-primary-text);">{{ __('Forgot password?') }}</a>
+        <button type="submit" class="noor-btn-primary"><span>{{ __('Log in') }}</span></button>
     </form>
 
     @if (config('services.google.enabled'))
     <div style="display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; color: var(--np-text-muted);">
-        <div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.18);"></div><span>{{ __('or') }}</span><div style="flex-grow: 1; height: 1px; background: rgba(255,255,255,0.18);"></div>
+        <div style="flex-grow: 1; height: 1px; background: var(--np-surface-2);"></div><span>{{ __('or') }}</span><div style="flex-grow: 1; height: 1px; background: var(--np-surface-2);"></div>
     </div>
 
     @include('auth.partials.google-button')
     @endif
 
     <div style="flex-grow: 1;"></div>
-    <p style="margin: 0; text-align: center; font-size: 15px; color: var(--np-text-muted);">{{ __('New to Noor Path?') }} <a href="{{ route('register') }}" style="font-weight: 800; color: var(--np-gold-soft);">{{ __('Create an account') }}</a></p>
+    <p style="margin: 0; text-align: center; font-size: 15px; color: var(--np-text-muted);">{{ __('New to Rihla?') }} <a href="{{ route('register') }}" style="font-weight: 800; color: var(--np-primary-text);">{{ __('Create an account') }}</a></p>
     <a href="{{ route('about') }}" style="align-self: center; font-size: 14px; font-weight: 700; color: var(--np-text-muted); text-decoration: underline; text-underline-offset: 3px;">{{ __('About us') }}</a>
 </div>
 @endsection

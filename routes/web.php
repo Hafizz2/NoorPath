@@ -11,6 +11,18 @@ use App\Models\UserLessonProgress;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('pages.home'))->name('home');
+// Shown by the service worker when a page isn't saved on the phone and there's no connection.
+Route::view('/offline', 'pages.offline')->name('offline');
+Route::view('/search', 'pages.search')->name('search');
+// Digital Asset Links for the Play Store app (see docs/android-play-store.md).
+Route::get('/.well-known/assetlinks.json', fn () => response()->json(config('services.android.package') ? [[
+    'relation' => ['delegate_permission/common.handle_all_urls'],
+    'target' => [
+        'namespace' => 'android_app',
+        'package_name' => config('services.android.package'),
+        'sha256_cert_fingerprints' => array_values(config('services.android.sha256_fingerprints')),
+    ],
+]] : []));
 Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 // Admin-written pages (Settings → Pages).
 $showPage = fn (string $slug, string $fallbackTitle) => view('pages.page', [
@@ -80,6 +92,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', fn () => redirect()->route('profile'));
     Route::get('/profile', fn () => view('pages.profile'))->name('profile');
+    Route::get('/profile/edit', [AuthController::class, 'showEditProfile'])->name('profile.edit');
+    Route::post('/profile/edit', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::get('/checklist', fn () => view('pages.checklist'))->name('checklist');
     Route::get('/mentors', fn () => view('pages.mentors'))->name('mentors');
 });

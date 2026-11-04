@@ -32,7 +32,7 @@ class ContentSeeder extends Seeder
         ];
 
         foreach ($json['paths'] as $pathData) {
-            $theme = $pathThemes[$pathData['id']] ?? ['icon' => '📖', 'color' => 'sky'];
+            $theme = $pathThemes[$pathData['id']] ?? ['icon' => 'book', 'color' => 'sky'];
 
             $path = Path::create([
                 'slug' => $pathData['id'],

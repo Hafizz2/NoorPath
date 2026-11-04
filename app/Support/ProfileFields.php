@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Details every account needs, however it signed up (web form, mobile API
- * or Google): phone, city and how long they have been Muslim.
+ * or Google): phone, city and the day they took their shahada.
  */
 class ProfileFields
 {
@@ -16,18 +16,59 @@ class ProfileFields
         return [
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-()]{7,}$/'],
             'city_id' => ['required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
-            'islam_amount' => ['required', 'integer', 'min:0', 'max:100'],
-            'islam_unit' => ['required', 'in:months,years'],
+            'shahada_date' => ['required_without:islam_amount', 'nullable', 'date', 'before_or_equal:today', 'after_or_equal:1900-01-01'],
+            // Older app versions send "how long have you been Muslim" instead of the date.
+            'islam_amount' => ['required_without:shahada_date', 'nullable', 'integer', 'min:0', 'max:100'],
+            'islam_unit' => ['required_with:islam_amount', 'nullable', 'in:months,years'],
         ];
     }
 
-    /** "10 years in Islam" → the date they became Muslim. */
+    /** The day they became Muslim: the date they picked, or worked out from "10 years". */
     public static function muslimSince(array $data): Carbon
     {
+        if (! empty($data['shahada_date'])) {
+            return Carbon::parse($data['shahada_date'])->startOfDay();
+        }
+
         $amount = (int) $data['islam_amount'];
 
         return $data['islam_unit'] === 'years'
             ? today()->subYears($amount)
             : today()->subMonths($amount);
+    }
+
+    /**
+     * "12 March 2025" — or in Amharic, the Ethiopian calendar date people
+     * actually use: "3 መጋቢት 2017 ዓ.ም".
+     */
+    public static function longDate(Carbon $date, ?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+
+        if ($locale === 'am' && class_exists(\IntlDateFormatter::class)) {
+            $formatter = new \IntlDateFormatter('am_ET@calendar=ethiopic', \IntlDateFormatter::NONE, \IntlDateFormatter::NONE,
+                'Africa/Addis_Ababa', \IntlDateFormatter::TRADITIONAL, 'd MMMM y');
+
+            return $formatter->format($date->copy()->setTime(12, 0)).' ዓ.ም';
+        }
+
+        return $date->locale($locale)->translatedFormat('j F Y');
+    }
+
+    /** "2 years, 3 months" / "5 months" / "12 days" since the shahada. */
+    public static function timeInIslam(Carbon $since): string
+    {
+        $diff = $since->copy()->startOfDay()->diff(today());
+
+        if ($diff->y > 0) {
+            return $diff->m > 0
+                ? __(':years years, :months months', ['years' => $diff->y, 'months' => $diff->m])
+                : __(':count years', ['count' => $diff->y]);
+        }
+        if ($diff->m > 0) {
+            return __(':count months', ['count' => $diff->m]);
+        }
+
+        return __(':count days', ['count' => $diff->d]);
     }
 }

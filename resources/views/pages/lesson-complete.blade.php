@@ -1,88 +1,72 @@
 @extends('layouts.noor-immersive')
 
-@section('title', __('Level complete').' · Noor Path')
-
-@section('blobs')
-    <div class="noor-blob" style="left: -120px; top: -80px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-emerald), transparent 68%); opacity: 0.7;"></div>
-    <div class="noor-blob" style="left: 160px; top: 220px; width: 380px; height: 380px; background: radial-gradient(circle at 40% 40%, var(--np-gold), transparent 68%); opacity: 0.45;"></div>
-    <div class="noor-blob" style="left: -160px; top: 520px; width: 420px; height: 420px; background: radial-gradient(circle at 40% 40%, var(--np-violet), transparent 68%); opacity: 0.8;"></div>
-    <div class="noor-blob" style="left: 200px; top: 640px; width: 300px; height: 300px; background: radial-gradient(circle at 40% 40%, var(--np-cyan), transparent 68%); opacity: 0.5;"></div>
-@endsection
+@section('title', __('Level complete').' · Rihla')
 
 @section('content')
-<div x-data="completePage({{ $lessonId }})" x-init="load()" style="position: relative; min-height: 100vh; box-sizing: border-box; padding: 64px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 22px;">
+<div x-data="completePage({{ $lessonId }})" x-init="load()" style="position: relative; min-height: 100vh; box-sizing: border-box; padding: 20px 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 18px;">
 
     <template x-if="loading">
         <div style="width: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; padding-top: 40px;">
-            <div style="height: 100px; width: 100px; border-radius: 50%; background: rgba(255,255,255,0.06);" class="animate-pulse"></div>
-            <div style="height: 100px; width: 100%; border-radius: 24px; background: rgba(255,255,255,0.06);" class="animate-pulse"></div>
+            <div style="height: 100px; width: 100px; border-radius: 50%; background: var(--np-surface-2);" class="animate-pulse"></div>
+            <div style="height: 100px; width: 100%; border-radius: 16px; background: var(--np-surface-2);" class="animate-pulse"></div>
         </div>
     </template>
 
     <template x-if="!loading">
-        <div x-cloak style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 22px;">
-            <div style="display: flex; align-items: flex-end; gap: 6px; height: 110px;">
-                <div style="transform: rotate(-14deg); display: flex;"><svg width="72" height="72" viewBox="0 0 24 24" fill="#FFC857" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg></div>
-                <div style="display: flex; margin-bottom: 26px;"><svg width="100" height="100" viewBox="0 0 24 24" fill="#FFC857" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg></div>
-                <div style="transform: rotate(14deg); display: flex;"><svg width="72" height="72" viewBox="0 0 24 24" fill="#FFC857" stroke="#B7791F" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"></path></svg></div>
-            </div>
+        <div x-cloak style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: calc(100vh - 44px);">
+            <section class="noor-hero-panel" style="align-self: stretch; align-items: center; text-align: center; gap: 12px; padding-top: calc(36px + env(safe-area-inset-top));">
+                <div style="width: 104px; height: 104px; border-radius: 50%; border: 1.5px solid rgba(212,166,70,0.45); display: flex; align-items: center; justify-content: center;">
+                    <div :style="'width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0B1220; background: ' + (passed ? 'var(--np-hero-accent)' : 'rgba(255,255,255,0.85)')">
+                        <span x-show="passed" style="display: flex;"><x-app-icon name="check" :size="34" /></span>
+                        <span x-show="!passed" style="display: flex;"><x-app-icon name="refresh" :size="30" /></span>
+                    </div>
+                </div>
+                <span class="noor-eyebrow" x-text="eyebrow"></span>
+                <h1 class="noor-display" style="margin: 0; font-size: 32px; line-height: 1.15;" x-text="passed ? (journeyDone ? t('Journey complete') : t('MashaAllah, well done')) : t('Almost there!')"></h1>
+                <p class="noor-hero-sub" style="max-width: 300px;" x-text="summary"></p>
+            </section>
 
-            <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;">
-                <span style="font-size: 13px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--np-gold-soft);" x-text="eyebrow"></span>
-                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? t('MashaAllah!') : t('Almost there!')"></h1>
-                <h1 class="noor-display" style="margin: 0; font-size: 40px; line-height: 1.02;" x-text="passed ? (journeyDone ? t('Journey complete') : t('Level complete')) : t('Try again')"></h1>
-                <p style="margin: 0; font-size: 16px; color: var(--np-text-muted); max-width: 280px; line-height: 1.45;" x-text="summary"></p>
-            </div>
+            <section class="noor-card" style="align-self: stretch; border-radius: 16px; padding: 14px 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px;">
+                    <span class="noor-display" style="font-size: 22px;" x-text="scorePercent + '%'"></span>
+                    <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">{{ __('Accuracy') }}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; border-left: 1px solid var(--np-border);">
+                    <span class="noor-display" style="font-size: 22px;" x-text="t(':count days', { count: streakDays })"></span>
+                    <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">{{ __('Current streak') }}</span>
+                </div>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 2px; border-left: 1px solid var(--np-border);">
+                    <span class="noor-display" style="font-size: 22px;" x-text="elapsedLabel"></span>
+                    <span style="font-size: 13px; color: var(--np-text-muted); font-weight: 600;">{{ __('Time') }}</span>
+                </div>
+            </section>
 
-            <div style="display: flex; gap: 10px; width: 100%;">
-                <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFC857" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"></path></svg>
-                    <span class="noor-display" style="font-size: 20px;" x-text="'+' + xpEarned"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('XP') }}</span>
-                </div>
-                <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="5"></circle><circle cx="12" cy="12" r="1"></circle></svg>
-                    <span class="noor-display" style="font-size: 20px;" x-text="scorePercent + '%'"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Accuracy') }}</span>
-                </div>
-                <div class="noor-glass" style="flex: 1 1 0; border-radius: 20px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px;">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
-                    <span class="noor-display" style="font-size: 20px;" x-text="elapsedLabel"></span>
-                    <span style="font-size: 12px; color: var(--np-text-muted); font-weight: 600;">{{ __('Time') }}</span>
-                </div>
-            </div>
-
-            <div class="noor-glass" style="width: 100%; box-sizing: border-box; border-radius: 24px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;">
-                <div style="width: 48px; height: 48px; border-radius: 16px; background: rgba(255,138,61,0.2); display: flex; align-items: center; justify-content: center;">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF8A3D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"></path></svg>
-                </div>
+            <div class="noor-card" style="width: 100%; box-sizing: border-box; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; gap: 14px;">
+                <span class="noor-icon-tile" style="background: var(--np-accent-soft); color: var(--np-accent);"><x-app-icon name="gem" :size="22" /></span>
                 <div style="display: flex; flex-direction: column; flex-grow: 1;">
-                    <span style="font-weight: 800; font-size: 16px;" x-text="t(':count-day streak', { count: streakDays })"></span>
-                    <span style="font-size: 13px; color: var(--np-text-muted);" x-text="t('+:count gems added to your bag', { count: gemsAwarded })"></span>
+                    <span style="font-weight: 800; font-size: 16px;" x-text="t('+:count gems added to your bag', { count: gemsAwarded })"></span>
+                    <span style="font-size: 13px; color: var(--np-text-muted);" x-text="'+' + xpEarned + ' ' + t('XP')"></span>
                 </div>
-                <div style="display: flex; align-items: center; gap: 4px; font-weight: 800;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#67E8F9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"></path><path d="M2 9h20"></path><path d="M12 21 8 9l4-6 4 6-4 12"></path></svg>
-                    <span x-text="gemsTotal"></span>
-                </div>
+                <span class="noor-display" style="font-size: 20px;" x-text="gemsTotal"></span>
             </div>
 
             <div style="flex-grow: 1;"></div>
 
             <div style="width: 100%; display: flex; flex-direction: column; gap: 12px;">
                 <template x-if="passed">
-                    <a :href="nextHref" class="noor-gold-btn" style="height: 58px; border-radius: 20px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span x-text="nextLabel"></span>
+                    <a :href="nextHref" class="noor-btn-primary">
+                        <x-app-icon name="play" :size="18" /><span x-text="nextLabel"></span>
                     </a>
                 </template>
                 <template x-if="passed && journeyDone">
-                    <a :href="noorUrl('/paths/' + pathId)" class="noor-glass" style="height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">{{ __('See the finished journey') }}</a>
+                    <a :href="noorUrl('/paths/' + pathId)" class="noor-btn-secondary">{{ __('See the finished journey') }}</a>
                 </template>
                 <template x-if="!passed">
-                    <a :href="noorUrl('/lessons/' + lessonId + '/quiz')" class="noor-gold-btn" style="height: 58px; border-radius: 20px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#1A1033" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span>{{ __('Try again') }}</span>
+                    <a :href="noorUrl('/lessons/' + lessonId + '/quiz')" class="noor-btn-primary">
+                        <x-app-icon name="play" :size="18" /><span>{{ __('Try again') }}</span>
                     </a>
                 </template>
-                <a :href="noorUrl('/lessons/' + lessonId)" class="noor-glass" style="height: 54px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px;">{{ __('Review lesson') }}</a>
+                <a :href="noorUrl('/lessons/' + lessonId)" class="noor-btn-secondary">{{ __('Review lesson') }}</a>
             </div>
         </div>
     </template>
@@ -132,7 +116,10 @@
                     this.nextHref = noorUrl('/paths/' + this.pathId);
                     this.nextLabel = t('Next level');
 
-                    if (this.passed) {
+                    if (this.passed && result.offline) {
+                        // Finished without a connection: the next lesson is worked out once it syncs.
+                        this.summary = t('You now know :lesson.', { lesson: lesson.title }) + ' ' + t('Saved on this phone — it will sync when you are back online.');
+                    } else if (this.passed) {
                         try {
                             const next = (await apiFetch('/api/v1/me/continue')).data;
                             // The next lesson lives in another journey (or there is none): this journey is finished.

@@ -28,7 +28,7 @@ class CheckTranslations extends Command
         'validation.max.string', 'validation.min.string', 'validation.max.numeric', 'validation.min.numeric',
         'validation.attributes.name', 'validation.attributes.email', 'validation.attributes.password',
         'validation.attributes.phone', 'validation.attributes.city_id', 'validation.attributes.islam_amount',
-        'validation.attributes.islam_unit', 'validation.attributes.terms', 'validation.attributes.title',
+        'validation.attributes.islam_unit', 'validation.attributes.shahada_date', 'validation.attributes.terms', 'validation.attributes.title',
         'validation.attributes.body', 'validation.attributes.tag',
         'auth.failed', 'auth.throttle',
     ];

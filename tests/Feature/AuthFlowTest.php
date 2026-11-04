@@ -58,8 +58,7 @@ class AuthFlowTest extends TestCase
             'email' => 'amina@example.com',
             'phone' => '+251 911 223 344',
             'city_id' => $this->cityId('Dire Dawa'),
-            'islam_amount' => 10,
-            'islam_unit' => 'years',
+            'shahada_date' => '2016-04-12',
             'password' => 'password123',
             'journey_stage' => 'new',
             'terms' => '1',
@@ -68,7 +67,7 @@ class AuthFlowTest extends TestCase
         $user = User::where('email', 'amina@example.com')->firstOrFail();
         $this->assertSame('+251 911 223 344', $user->phone);
         $this->assertSame('Dire Dawa', $user->city->getTranslation('name', 'en'));
-        $this->assertSame(today()->subYears(10)->toDateString(), $user->muslim_since->toDateString());
+        $this->assertSame('2016-04-12', $user->muslim_since->toDateString());
     }
 
     public function test_google_routes_are_off_until_enabled(): void
@@ -84,7 +83,7 @@ class AuthFlowTest extends TestCase
             'email' => 'amina@example.com',
             'password' => 'password123',
             'terms' => '1',
-        ])->assertSessionHasErrors(['phone', 'city_id', 'islam_amount', 'islam_unit']);
+        ])->assertSessionHasErrors(['phone', 'city_id', 'shahada_date']);
     }
 
     public function test_google_sign_up_creates_user_and_asks_for_missing_details(): void

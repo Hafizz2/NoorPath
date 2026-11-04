@@ -1,0 +1,274 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Login.dc.html": {
+      "x": -940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Log in",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "LoginDark.dc.html": {
+      "x": -940,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Log in — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Signup.dc.html": {
+      "x": -470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Sign up",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "SignupDark.dc.html": {
+      "x": -470,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Sign up — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "MainDark.dc.html": {
+      "x": 0,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Home — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Map.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 2172,
+      "title": "Journey",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "MapDark.dc.html": {
+      "x": 470,
+      "y": 2592,
+      "w": 390,
+      "h": 2172,
+      "title": "Journey — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Learn.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson article",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "LearnDark.dc.html": {
+      "x": 940,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson article — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Lesson.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Quiz",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "LessonDark.dc.html": {
+      "x": 1410,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Quiz — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Complete.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson complete",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "CompleteDark.dc.html": {
+      "x": 1880,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Lesson complete — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Daily.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Daily tasks",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "DailyDark.dc.html": {
+      "x": 2350,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Daily tasks — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Community.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Community",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "CommunityDark.dc.html": {
+      "x": 2820,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Community — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Profile.dc.html": {
+      "x": 3290,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Profile",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "ProfileDark.dc.html": {
+      "x": 3290,
+      "y": 2592,
+      "w": 390,
+      "h": 844,
+      "title": "Profile — dark",
+      "is_interactive": true,
+      "radius": 44
+    },
+    "Onboard1.dc.html": {
+      "w": 390,
+      "is_interactive": true,
+      "radius": 44,
+      "x": -1880,
+      "y": 0,
+      "h": 844,
+      "title": "Welcome"
+    },
+    "Onboard1Dark.dc.html": {
+      "w": 390,
+      "is_interactive": true,
+      "radius": 44,
+      "x": -1880,
+      "y": 2592,
+      "h": 844,
+      "title": "Welcome — dark"
+    },
+    "Onboard2.dc.html": {
+      "w": 390,
+      "is_interactive": true,
+      "radius": 44,
+      "x": -1410,
+      "y": 0,
+      "h": 844,
+      "title": "Onboarding 2"
+    },
+    "Onboard2Dark.dc.html": {
+      "w": 390,
+      "is_interactive": true,
+      "radius": 44,
+      "x": -1410,
+      "y": 2592,
+      "h": 844,
+      "title": "Onboarding 2 — dark"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-09-23T20:14:02Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "title": {
+      "x": -1880,
+      "y": -300,
+      "text": "Rihla — Light mode",
+      "kind": "title1",
+      "maxW": 5560
+    },
+    "titleDark": {
+      "x": -1880,
+      "y": 2292,
+      "text": "Rihla — Dark mode",
+      "kind": "title1",
+      "maxW": 5560
+    }
+  },
+  "order": [
+    "Login.dc.html",
+    "LoginDark.dc.html",
+    "Signup.dc.html",
+    "SignupDark.dc.html",
+    "Main.dc.html",
+    "MainDark.dc.html",
+    "Map.dc.html",
+    "MapDark.dc.html",
+    "Learn.dc.html",
+    "LearnDark.dc.html",
+    "Lesson.dc.html",
+    "LessonDark.dc.html",
+    "Complete.dc.html",
+    "CompleteDark.dc.html",
+    "Daily.dc.html",
+    "DailyDark.dc.html",
+    "Community.dc.html",
+    "CommunityDark.dc.html",
+    "Profile.dc.html",
+    "ProfileDark.dc.html",
+    "Onboard1.dc.html",
+    "Onboard1Dark.dc.html",
+    "Onboard2.dc.html",
+    "Onboard2Dark.dc.html"
+  ],
+  "pages": [],
+  "title": "Rihla — Journey for new Muslims"
+}

@@ -141,6 +141,29 @@ class AuthController extends Controller
         return view('auth.complete-profile');
     }
 
+    /** Profile → edit name, phone, city and shahada date at any time. */
+    public function showEditProfile()
+    {
+        return view('auth.complete-profile', ['editing' => true]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            ...ProfileFields::rules(),
+        ]);
+
+        $request->user()->update([
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'city_id' => $data['city_id'],
+            'muslim_since' => ProfileFields::muslimSince($data),
+        ]);
+
+        return redirect()->route('profile')->with('status', __('Your details are saved.'));
+    }
+
     public function completeProfile(Request $request)
     {
         $data = $request->validate([

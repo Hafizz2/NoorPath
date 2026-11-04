@@ -1,59 +1,167 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700;800&family=Amiri:wght@400;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,600&family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600&family=Amiri:wght@400&display=swap" rel="stylesheet">
 
 <style>
+    /*
+     * Rihla design tokens (rihla-design/DESIGN.md): navy + gold, light and dark.
+     * Pages use only these variables (never raw hex), so a theme is just a set
+     * of values. Light is the default; dark follows the phone unless the person
+     * picked a theme in Profile (stored as data-theme on <html>).
+     */
     :root {
-        --np-bg: #0D0A1F;
-        --np-text: #FFFFFF;
-        --np-text-muted: rgba(255,255,255,0.74);
-        --np-gold: #FFC857;
-        --np-gold-shadow: #D9962B;
-        --np-gold-soft: #FDE68A;
-        --np-ink: #1A1033;
-        --np-emerald: #10B981;
-        --np-emerald-light: #34D399;
-        --np-emerald-light-2: #6EE7B7;
-        --np-emerald-deep: #059669;
-        --np-emerald-deep-2: #065F46;
-        --np-emerald-deep-3: #064E3B;
-        --np-violet: #7C3AED;
-        --np-cyan: #06B6D4;
-        --np-cyan-light: #67E8F9;
-        --np-flame: #FF8A3D;
-        --np-heart: #FF6B8B;
+        color-scheme: light;
+        --np-bg: #F6F5F1;
+        --np-surface: #FFFFFF;
+        --np-surface-2: #EFEDE6;          /* quiet fills: tracks, icon tiles */
+        --np-border: #E3DFD4;
+        --np-border-strong: #D2CDBF;
+        --np-text: #0F1B2D;
+        --np-text-muted: #556074;
+        --np-text-faint: #8B93A1;
+
+        --np-primary: #13294B;            /* navy: main buttons, active nav, ticks */
+        --np-primary-press: #0D1E38;
+        --np-on-primary: #FFFFFF;
+        --np-primary-soft: #E8EDF5;       /* "tint": selected / done fills */
+        --np-primary-text: #8C6516;       /* "accentText": links, eyebrows, small gold text */
+
+        --np-accent: #C59A3F;             /* gold: icons, current lesson, stars */
+        --np-accent-soft: #F4EAD2;
+        --np-accent-text: #8C6516;
+        --np-on-accent: #0B1220;
+
+        --np-hero: #13294B;               /* navy header panels */
+        --np-hero-ink: #13294B;
+        --np-on-hero: #FFFFFF;
+        --np-on-hero-muted: rgba(255,255,255,0.72);
+        --np-hero-accent: #D4A646;
+        --np-hero-fill: rgba(255,255,255,0.08); /* chips / tiles inside the navy panel */
+        --np-progress: #13294B;
+
+        --np-success: #2E7D5B;
+        --np-success-soft: #E3F1EA;
+        --np-flame: #C77A2C;
+        --np-gem: #2B7FA0;
+        --np-heart: #B3423A;
+        --np-heart-soft: #F8E5E3;
+        --np-danger: #B3423A;
+        --np-danger-soft: #F8E5E3;
+
+        --np-overlay: rgba(11,18,32,0.55); /* badges sitting on photos */
+        --np-scrim: rgba(11,18,32,0.45);   /* behind bottom sheets */
+        --np-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 6px 18px rgba(15,27,45,0.06);
+        --np-shadow-lg: 0 12px 32px rgba(15,27,45,0.16);
+        --np-placeholder: linear-gradient(135deg, #E8EDF5, #F4EAD2);
+        --np-font-display: 'Newsreader', 'Noto Serif Ethiopic', Georgia, serif;
+        --np-font-body: 'Manrope', 'Noto Sans Ethiopic', system-ui, sans-serif;
     }
+
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            color-scheme: dark;
+            --np-bg: #0B1220;
+            --np-surface: #121B2D;
+            --np-surface-2: #18233A;
+            --np-border: #25324A;
+            --np-border-strong: #33415C;
+            --np-text: #EDF0F5;
+            --np-text-muted: #A2ACBD;
+            --np-text-faint: #6E7A90;
+            --np-primary: #D4A646;
+            --np-primary-press: #C2953A;
+            --np-on-primary: #0B1220;
+            --np-primary-soft: rgba(212,166,70,0.12);
+            --np-primary-text: #DDB867;
+            --np-accent: #D4A646;
+            --np-accent-soft: rgba(212,166,70,0.14);
+            --np-accent-text: #DDB867;
+            --np-on-accent: #0B1220;
+            --np-hero: #14244A;
+            --np-hero-ink: #0B1220;
+            --np-on-hero: #FFFFFF;
+            --np-on-hero-muted: rgba(255,255,255,0.72);
+            --np-hero-accent: #D4A646;
+            --np-hero-fill: rgba(255,255,255,0.08);
+            --np-progress: #D4A646;
+            --np-success: #5CC496;
+            --np-success-soft: rgba(92,196,150,0.14);
+            --np-flame: #E9A35A;
+            --np-gem: #6CC5D9;
+            --np-heart: #E8847A;
+            --np-heart-soft: rgba(232,132,122,0.14);
+            --np-danger: #E8847A;
+            --np-danger-soft: rgba(232,132,122,0.14);
+            --np-overlay: rgba(5,9,18,0.6);
+            --np-scrim: rgba(0,0,0,0.65);
+            --np-shadow: none;
+            --np-shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
+            --np-placeholder: linear-gradient(135deg, #18233A, #1E2A40);
+        }
+    }
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --np-bg: #0B1220;
+        --np-surface: #121B2D;
+        --np-surface-2: #18233A;
+        --np-border: #25324A;
+        --np-border-strong: #33415C;
+        --np-text: #EDF0F5;
+        --np-text-muted: #A2ACBD;
+        --np-text-faint: #6E7A90;
+        --np-primary: #D4A646;
+        --np-primary-press: #C2953A;
+        --np-on-primary: #0B1220;
+        --np-primary-soft: rgba(212,166,70,0.12);
+        --np-primary-text: #DDB867;
+        --np-accent: #D4A646;
+        --np-accent-soft: rgba(212,166,70,0.14);
+        --np-accent-text: #DDB867;
+        --np-on-accent: #0B1220;
+        --np-hero: #14244A;
+        --np-hero-ink: #0B1220;
+        --np-on-hero: #FFFFFF;
+        --np-on-hero-muted: rgba(255,255,255,0.72);
+        --np-hero-accent: #D4A646;
+        --np-hero-fill: rgba(255,255,255,0.08);
+        --np-progress: #D4A646;
+        --np-success: #5CC496;
+        --np-success-soft: rgba(92,196,150,0.14);
+        --np-flame: #E9A35A;
+        --np-gem: #6CC5D9;
+        --np-heart: #E8847A;
+        --np-heart-soft: rgba(232,132,122,0.14);
+        --np-danger: #E8847A;
+        --np-danger-soft: rgba(232,132,122,0.14);
+        --np-overlay: rgba(5,9,18,0.6);
+        --np-scrim: rgba(0,0,0,0.65);
+        --np-shadow: none;
+        --np-shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
+        --np-placeholder: linear-gradient(135deg, #18233A, #1E2A40);
+    }
+
+    /* Don't let the browser blow up text sizes on its own (Android text scaling, iPhone landscape). */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     body.noor {
         margin: 0;
         background: var(--np-bg);
         color: var(--np-text);
-        font-family: 'Figtree', 'Noto Sans Ethiopic', system-ui, sans-serif;
+        font-family: var(--np-font-body);
         -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
     }
-
-    /* The decorative background blobs are intentionally positioned partly
-       off-screen (negative left/top). They're clipped by this dedicated
-       layer instead of by overflow:hidden on a shared page wrapper —
-       putting overflow:hidden on any ancestor of a position:fixed header
-       or bottom nav is a well-known cause of those "fixed" elements
-       scrolling away with the content on mobile Safari. */
-    .noor-blob-layer {
-        position: absolute;
-        inset: 0;
-        overflow: hidden;
-        z-index: 0;
-        pointer-events: none;
-    }
-    .noor a { color: inherit; text-decoration: none; }
+    /* :where() keeps this at zero specificity so button classes on links (.noor-btn-primary) win. */
+    .noor :where(a) { color: inherit; text-decoration: none; }
     .noor button { font-family: inherit; }
     .noor [x-cloak] { display: none !important; }
+    .noor :focus-visible { outline: 2px solid var(--np-primary); outline-offset: 2px; }
 
     .noor-display {
-        /* Ge'ez script (Amharic, Tigrinya) falls through to Noto Sans Ethiopic. */
-        font-family: 'Bricolage Grotesque', 'Figtree', 'Noto Sans Ethiopic', sans-serif;
-        font-weight: 800;
-        letter-spacing: -0.5px;
+        /* Serif headings; Ge'ez (Amharic, Tigrinya) falls through to Noto Serif Ethiopic. */
+        font-family: var(--np-font-display);
+        font-weight: 600;
+        letter-spacing: -0.2px;
     }
     .noor-arabic {
         font-family: 'Amiri', serif;
@@ -61,42 +169,91 @@
         line-height: 1.9;
     }
 
-    .noor-blob {
-        position: absolute;
-        border-radius: 50%;
-        pointer-events: none;
-        filter: blur(56px);
+    /* The basic surface: a white (or dark green) card with a hairline border. */
+    .noor-card {
+        background: var(--np-surface);
+        border: 1px solid var(--np-border);
+        box-shadow: var(--np-shadow);
     }
+/*
+     * Navy header panel that starts every main screen; the first card after it
+     * overlaps it by ~56px (margin-bottom pulls the next element up; the panel
+     * stays unpositioned so the card paints on top).
+     */
+    .noor-hero-panel {
+        margin: -20px -20px -74px;
+        padding: calc(20px + env(safe-area-inset-top)) 20px 76px;
+        background: var(--np-hero);
+        color: var(--np-on-hero);
+        border-radius: 0 0 28px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .noor-hero-panel.flat { margin-bottom: 0; padding-bottom: 24px; }
+    .noor-hero-panel.joined { margin-bottom: 0; padding-bottom: 0; border-radius: 0; } /* continues into a navy "Cover banner" block */
+    .noor-eyebrow { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--np-primary-text); }
+    .noor-hero-panel .noor-eyebrow { color: var(--np-hero-accent); }
+    .noor-hero-sub { font-size: 15px; line-height: 1.45; color: var(--np-on-hero-muted); margin: 0; }
+    /* Round icon button / chip on the navy panel (back, search, settings, streak). */
+    .noor-hero-btn {
+        width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: none;
+        background: var(--np-hero-fill); color: var(--np-on-hero);
+        display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    /* Back button that stays pinned top-left while reading a long lesson, guide or page. */
+    .noor-float-back {
+        position: fixed; z-index: 50;
+        top: calc(20px + env(safe-area-inset-top)); left: max(20px, calc(50% - 220px));
+        background: var(--np-hero); border: 1px solid rgba(255,255,255,0.14); box-shadow: var(--np-shadow-lg);
+    }
+    .noor-float-back-spacer { width: 44px; height: 44px; flex-shrink: 0; }
+    .noor-hero-chip {
+        display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px;
+        background: var(--np-hero-fill); color: var(--np-on-hero); font-size: 14px; font-weight: 700;
+    }
+    .noor-hero-chip svg { color: var(--np-hero-accent); }
+    .noor-hero-panel .noor-progress-track { background: rgba(255,255,255,0.16); }
+    .noor-hero-panel .noor-progress-fill { background: var(--np-hero-accent); }
 
-    .noor-glass {
-        background: rgba(255,255,255,0.09);
-        backdrop-filter: blur(22px) saturate(160%);
-        -webkit-backdrop-filter: blur(22px) saturate(160%);
-        border: 1px solid rgba(255,255,255,0.2);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 14px 34px rgba(6,3,24,0.4);
+    /* A navy feature card (e.g. "log in to track your journey"). */
+    .noor-hero {
+        background: var(--np-hero);
+        color: var(--np-on-hero);
+        border: none;
+    }
+    /* Small square icon tile used in list rows. */
+    .noor-icon-tile {
+        width: 44px; height: 44px; flex-shrink: 0;
+        border-radius: 14px;
+        background: var(--np-primary-soft);
+        color: var(--np-primary-text);
+        display: flex; align-items: center; justify-content: center;
     }
 
     .noor-chip {
         display: flex;
         align-items: center;
         gap: 6px;
-        height: 36px;
+        height: 34px;
         padding: 0 12px;
         border-radius: 999px;
         font-weight: 700;
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .noor-input-row {
         display: flex;
         align-items: center;
         gap: 10px;
-        height: 54px;
+        height: 52px;
         padding: 0 14px;
-        border-radius: 16px;
-        background: rgba(255,255,255,0.08);
-        border: 1px solid rgba(255,255,255,0.22);
+        border-radius: 12px;
+        background: var(--np-surface);
+        border: 1px solid var(--np-border-strong);
+        color: var(--np-text-muted);
     }
+    .noor-input-row:focus-within { border-color: var(--np-primary); }
     .noor-input-row input {
         flex-grow: 1;
         min-width: 0;
@@ -104,37 +261,40 @@
         border: none;
         outline: none;
         background: transparent;
-        color: #fff;
+        color: var(--np-text);
         font-family: inherit;
         font-size: 16px;
     }
-    .noor-input-row input::placeholder { color: rgba(255,255,255,0.45); }
+    .noor-input-row input::placeholder { color: var(--np-text-faint); }
+    .noor-input-row input:focus-visible { outline: none; } /* the row shows focus instead */
+    .noor-input-row input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
 
-    .noor-gold-btn {
-        height: 56px;
+    .noor-btn-primary {
+        height: 52px;
         border: none;
-        border-radius: 18px;
-        background: var(--np-gold);
-        color: var(--np-ink);
+        border-radius: 12px;
+        background: var(--np-primary);
+        color: var(--np-on-primary);
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
-        font-weight: 800;
-        font-size: 17px;
-        box-shadow: 0 5px 0 var(--np-gold-shadow);
+        font-weight: 700;
+        font-size: 16px;
         cursor: pointer;
         width: 100%;
-        transition: transform .12s ease;
+        transition: transform .12s ease, background-color .12s ease;
     }
-    .noor-gold-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--np-gold-shadow); }
-    .noor-gold-btn:disabled { opacity: .55; cursor: default; }
-    .noor-gold-btn:disabled:active { transform: none; box-shadow: 0 5px 0 var(--np-gold-shadow); }
+    .noor-btn-primary:active { transform: scale(0.98); background: var(--np-primary-press); }
+    .noor-btn-primary:disabled { opacity: .5; cursor: default; }
+    .noor-btn-primary:disabled:active { transform: none; background: var(--np-primary); }
 
-    .noor-glass-btn {
+    .noor-btn-secondary {
         height: 52px;
-        border-radius: 16px;
-        color: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--np-border-strong);
+        background: var(--np-surface);
+        color: var(--np-text);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -143,68 +303,95 @@
         font-size: 15px;
         cursor: pointer;
         width: 100%;
+        transition: transform .12s ease;
     }
+    .noor-btn-secondary:active { transform: scale(0.98); }
+
+    /* The light button that sits on the green .noor-hero card. */
+    .noor-btn-on-hero {
+        height: 48px;
+        border: none;
+        border-radius: 12px;
+        background: var(--np-on-hero);
+        color: var(--np-hero-ink);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        width: 100%;
+        transition: transform .12s ease;
+    }
+    .noor-btn-on-hero:active { transform: scale(0.98); }
 
     .noor-progress-track {
-        height: 10px;
+        height: 8px;
         border-radius: 999px;
-        background: rgba(255,255,255,0.14);
+        background: var(--np-surface-2);
         overflow: hidden;
     }
     .noor-progress-track.thin { height: 6px; }
     .noor-progress-fill {
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--np-emerald), var(--np-gold));
+        background: var(--np-progress);
+        transition: width .4s ease;
     }
+    .noor-hero .noor-progress-track { background: rgba(255,255,255,0.18); }
+    .noor-hero .noor-progress-fill { background: var(--np-accent); }
 
+    /* Floating bottom navigation: 74px, 12px side inset, active tab is a filled pill. */
     .noor-bottom-nav {
         position: fixed;
-        left: 16px;
-        right: 16px;
-        bottom: 18px;
-        max-width: 398px;
+        left: 12px;
+        right: 12px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        max-width: 456px;
         margin: 0 auto;
-        height: 68px;
+        height: 74px;
         box-sizing: border-box;
         padding: 8px;
-        border-radius: 28px;
+        border-radius: 24px;
         display: flex;
-        gap: 4px;
+        gap: 2px;
         z-index: 40;
+        background: var(--np-surface);
+        border: 1px solid var(--np-border);
+        box-shadow: var(--np-shadow-lg);
     }
     .noor-nav-item {
         flex: 1 1 0;
         min-width: 0;
-        height: 52px;
-        border-radius: 18px;
+        height: 58px;
+        border-radius: 16px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         gap: 3px;
-        font-size: 10.5px;
+        font-size: 12.5px;
         font-weight: 600;
-        color: rgba(255,255,255,0.74);
+        color: var(--np-text-muted);
+        transition: background-color .15s ease, color .15s ease;
     }
-    .noor-nav-item.active {
-        background: rgba(255,255,255,0.16);
-        color: #fff;
-    }
+    .noor-nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .noor-nav-item.active { background: var(--np-primary); color: var(--np-on-primary); font-weight: 700; }
 
     .noor-fab {
         position: fixed;
         right: 20px;
-        bottom: 100px;
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        background: var(--np-gold);
-        color: var(--np-ink);
+        bottom: calc(104px + env(safe-area-inset-bottom));
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        background: var(--np-primary);
+        color: var(--np-on-primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 8px 0 var(--np-gold-shadow), 0 18px 30px rgba(6,3,24,0.45);
+        box-shadow: var(--np-shadow-lg);
         border: none;
         cursor: pointer;
         z-index: 45;
@@ -247,41 +434,189 @@
     .noor-picker-trigger {
         width: 100%; min-height: 52px; box-sizing: border-box; padding: 0 16px;
         display: flex; align-items: center; gap: 10px;
-        border-radius: 18px; border: 1px solid rgba(255,255,255,0.22);
-        background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 16px; font-weight: 600;
+        border-radius: 12px; border: 1px solid var(--np-border-strong);
+        background: var(--np-surface); color: var(--np-text); font-family: inherit; font-size: 16px; font-weight: 600;
         text-align: left; cursor: pointer;
     }
-    .noor-picker-trigger:focus-visible { outline: 2px solid #FFC857; outline-offset: 2px; }
     .noor-picker-trigger.compact { width: auto; min-height: 40px; padding: 0 12px; border-radius: 14px; font-size: 14px; font-weight: 700; }
     .noor-picker-value { flex-grow: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .noor-picker-value.placeholder { color: rgba(255,255,255,0.55); font-weight: 500; }
+    .noor-picker-value.placeholder { color: var(--np-text-faint); font-weight: 500; }
     .noor-sheet-layer { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
-    .noor-sheet-backdrop { position: absolute; inset: 0; background: rgba(6,3,20,0.6); backdrop-filter: blur(4px); }
+    .noor-sheet-backdrop { position: absolute; inset: 0; background: var(--np-scrim); }
     .noor-sheet {
         position: relative; width: 100%; max-width: 480px; max-height: 78vh; box-sizing: border-box;
-        padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0;
-        background: rgba(30,24,64,0.96); border: 1px solid rgba(255,255,255,0.16); border-bottom: none;
-        box-shadow: 0 -20px 50px rgba(0,0,0,0.5);
-        display: flex; flex-direction: column; gap: 14px; color: #fff;
+        padding: 10px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0;
+        background: var(--np-surface); border: 1px solid var(--np-border); border-bottom: none;
+        box-shadow: var(--np-shadow-lg);
+        display: flex; flex-direction: column; gap: 14px; color: var(--np-text);
     }
     .noor-sheet-enter { transition: transform 0.25s cubic-bezier(.2,.8,.2,1), opacity 0.2s ease; }
     .noor-sheet-from { transform: translateY(100%); opacity: 0.6; }
-    .noor-sheet-handle { width: 42px; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.3); margin: 0 auto; flex-shrink: 0; }
-    .noor-sheet-close { width: 36px; height: 36px; border-radius: 12px; border: none; background: rgba(255,255,255,0.1); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .noor-sheet-handle { width: 40px; height: 5px; border-radius: 999px; background: var(--np-border-strong); margin: 0 auto; flex-shrink: 0; }
+    .noor-sheet-close { width: 36px; height: 36px; border-radius: 12px; border: none; background: var(--np-surface-2); color: var(--np-text); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
     .noor-sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; margin: 0 -6px; padding: 0 6px; overscroll-behavior: contain; }
     .noor-sheet-option {
-        min-height: 52px; padding: 0 14px; border-radius: 16px; border: 1px solid transparent;
-        background: transparent; color: #fff; font-family: inherit; font-size: 16px; font-weight: 600;
+        min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid transparent;
+        background: transparent; color: var(--np-text); font-family: inherit; font-size: 16px; font-weight: 600;
         display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer; flex-shrink: 0;
     }
-    .noor-sheet-option:hover { background: rgba(255,255,255,0.06); }
-    .noor-sheet-option.selected { background: rgba(255,200,87,0.12); border-color: rgba(255,200,87,0.45); }
+    .noor-sheet-option:hover { background: var(--np-surface-2); }
+    .noor-sheet-option.selected { background: var(--np-primary-soft); border-color: var(--np-primary); color: var(--np-primary-text); }
 
-    /* Loading feedback — a thin bar at the very top while data or a page is loading. */
+    /* Tickable row (Daily prayers / habits): a square checkbox and a label. */
+    .noor-check-row {
+        display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; box-sizing: border-box;
+        padding: 8px 0; border: none; border-bottom: 1px solid var(--np-border); background: transparent;
+        color: var(--np-text); text-align: left; cursor: pointer;
+    }
+    .noor :where(.noor-card) > :last-child .noor-check-row, .noor :where(.noor-card) > .noor-check-row:last-child { border-bottom: none; }
+    .noor-checkbox {
+        width: 26px; height: 26px; flex-shrink: 0; box-sizing: border-box; border-radius: 8px;
+        border: 2px solid var(--np-border-strong); color: transparent;
+        display: flex; align-items: center; justify-content: center; transition: background-color .15s ease;
+    }
+    .noor-checkbox.checked { background: var(--np-primary); border-color: var(--np-primary); color: var(--np-on-primary); }
+
+    /* Quiz / sign-up choice row: letter, text, check circle. Selected = 2px primary border + tint. */
+    .noor-option {
+        display: flex; align-items: center; gap: 12px; width: 100%; min-height: 62px; box-sizing: border-box;
+        padding: 12px 14px; border-radius: 12px; border: 1px solid var(--np-border); background: var(--np-surface);
+        box-shadow: var(--np-shadow); color: var(--np-text); font-family: inherit; font-size: 16px; font-weight: 600;
+        line-height: 1.4; text-align: left; overflow-wrap: anywhere; cursor: pointer;
+    }
+    .noor-option-letter {
+        width: 32px; height: 32px; flex-shrink: 0; border-radius: 8px; background: var(--np-surface-2);
+        color: var(--np-text-muted); font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .noor-option-mark {
+        width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .noor-option.selected { border: 2px solid var(--np-primary); background: var(--np-primary-soft); padding: 11px 13px; }
+    .noor-option.selected .noor-option-letter { background: var(--np-primary); color: var(--np-on-primary); }
+    .noor-option.selected .noor-option-mark { background: var(--np-primary); color: var(--np-on-primary); }
+    .noor-option.correct { border: 2px solid var(--np-success); background: var(--np-success-soft); padding: 11px 13px; }
+    .noor-option.correct .noor-option-letter, .noor-option.correct .noor-option-mark { background: var(--np-success); color: #fff; }
+    .noor-option.wrong { border: 2px solid var(--np-danger); background: var(--np-danger-soft); padding: 11px 13px; }
+    .noor-option.wrong .noor-option-letter, .noor-option.wrong .noor-option-mark { background: var(--np-danger); color: #fff; }
+    .noor-option.muted { opacity: 0.6; }
+
+    /* Correct / Not quite sheet that rises from the bottom of the quiz. */
+    .noor-quiz-sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; max-width: 480px; margin: 0 auto; box-sizing: border-box;
+        padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0;
+        background: var(--np-surface); border-top: 3px solid var(--np-success); box-shadow: var(--np-shadow-lg);
+        display: flex; flex-direction: column; gap: 16px; animation: noorSheetUp .28s cubic-bezier(.2,.8,.2,1);
+    }
+    .noor-quiz-sheet.wrong { border-top-color: var(--np-danger); }
+    .noor-quiz-sheet-icon {
+        width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        background: var(--np-success-soft); color: var(--np-success);
+    }
+    .noor-quiz-sheet.wrong .noor-quiz-sheet-icon { background: var(--np-danger-soft); color: var(--np-danger); }
+    .noor-quiz-sheet.correct .noor-display { color: var(--np-success); }
+    .noor-quiz-sheet.wrong .noor-display { color: var(--np-danger); }
+    @keyframes noorSheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    /* Ask Rihla chat (partials/noor-chat). */
+    .noor-chat-fab {
+        position: fixed; right: max(16px, calc(50% - 224px)); bottom: calc(104px + env(safe-area-inset-bottom)); z-index: 45;
+        width: 58px; height: 58px; border-radius: 50%; border: none; cursor: pointer;
+        background: var(--np-primary); color: var(--np-on-primary); box-shadow: var(--np-shadow-lg);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .noor-chat-fab.raised { bottom: calc(176px + env(safe-area-inset-bottom)); }
+    .noor-chat-fab:active { transform: scale(0.95); }
+    .noor-chat-fab-dot {
+        position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
+        background: var(--np-accent); color: #0B1220; border: 2px solid var(--np-bg);
+        display: flex; align-items: center; justify-content: center;
+    }
+    .noor-chat {
+        position: fixed; inset: 0; z-index: 90; max-width: 480px; margin: 0 auto;
+        background: var(--np-bg); display: flex; flex-direction: column;
+    }
+    .noor-chat-head {
+        display: flex; align-items: center; gap: 10px; padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
+        background: var(--np-hero); color: var(--np-on-hero); border-radius: 0 0 24px 24px; flex-shrink: 0;
+    }
+    .noor-chat-avatar {
+        width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
+        background: var(--np-hero-accent); color: #0B1220; display: flex; align-items: center; justify-content: center;
+    }
+    .noor-chat-body {
+        flex-grow: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 8px;
+        display: flex; flex-direction: column; gap: 14px;
+    }
+    .noor-chat-row { display: flex; justify-content: flex-start; padding-left: 0; }
+    .noor-chat-row:not(.me)::before {
+        content: ''; width: 32px; height: 32px; flex-shrink: 0; margin-right: 10px; border-radius: 50%;
+        background: var(--np-accent-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M27.6 3.2a5.4 5.4 0 1 0 0 9.6 4.4 4.4 0 1 1 0-9.6z' fill='%23C59A3F'/%3E%3Cpath d='M11 45V26a13 13 0 0 1 26 0v19' fill='none' stroke='%23C59A3F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+    }
+    .noor-chat-row.me { justify-content: flex-end; }
+    .noor-chat-bubble {
+        max-width: 85%; align-self: flex-start; box-sizing: border-box; padding: 11px 14px;
+        border-radius: 4px 16px 16px 16px; background: var(--np-surface); border: 1px solid var(--np-border);
+        font-size: 15px; line-height: 1.5; color: var(--np-text); overflow-wrap: anywhere;
+    }
+    .noor-chat-bubble.me {
+        border-radius: 16px 4px 16px 16px; background: var(--np-primary); color: var(--np-on-primary); border-color: transparent;
+    }
+    .noor-chat-result { border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .noor-chat-typing { display: flex; gap: 5px; padding: 14px 16px; }
+    .noor-chat-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--np-text-faint); animation: noorTyping 1s infinite ease-in-out; }
+    .noor-chat-typing span:nth-child(2) { animation-delay: .15s; }
+    .noor-chat-typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes noorTyping { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    .noor-chat-note { margin: 0; padding: 4px 20px 8px; font-size: 12.5px; line-height: 1.4; color: var(--np-text-faint); text-align: center; flex-shrink: 0; }
+    .noor-chat-input {
+        display: flex; gap: 8px; align-items: center; flex-shrink: 0; margin: 0;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--np-surface); border-top: 1px solid var(--np-border);
+    }
+    .noor-chat-input input {
+        flex-grow: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 16px; border-radius: 999px;
+        border: 1px solid var(--np-border-strong); background: var(--np-bg); color: var(--np-text); font-family: inherit; font-size: 16px; outline: none;
+    }
+    .noor-chat-input input:focus { border-color: var(--np-primary); }
+    .noor-chat-input input:focus-visible { outline: none; }
+    .noor-chat-input button {
+        width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; border: none; cursor: pointer;
+        background: var(--np-primary); color: var(--np-on-primary); display: flex; align-items: center; justify-content: center;
+    }
+    .noor-chat-input button:disabled { opacity: .45; cursor: default; }
+
+    /* Guest language switch (partials/noor-language-switch). */
+    .noor-lang-switch { background: var(--np-surface); border: 1px solid var(--np-border); }
+    .noor-lang-switch button { background: transparent; color: var(--np-text-muted); }
+    .noor-lang-switch button.active { background: var(--np-primary); color: var(--np-on-primary); }
+    .noor-hero-panel .noor-lang-switch { background: var(--np-hero-fill); border-color: transparent; }
+    .noor-hero-panel .noor-lang-switch button { color: var(--np-on-hero-muted); }
+    .noor-hero-panel .noor-lang-switch button.active { background: var(--np-hero-accent); color: #0B1220; }
+
+    /* Search: highlighted words in results, and the block a result opens on. */
+    .noor-search-snippet { font-size: 14px; line-height: 1.55; color: var(--np-text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .noor mark { background: var(--np-accent-soft); color: var(--np-text); border-radius: 4px; padding: 0 2px; }
+    @keyframes noorReveal { 0%, 60% { background: var(--np-accent-soft); } 100% { background: transparent; } }
+    .noor-reveal { border-radius: 12px; animation: noorReveal 2.4s ease-out; }
+
+    /* "See all" style link: a small gold pill. */
+    .noor-pill-link {
+        display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px;
+        background: var(--np-accent-soft); color: var(--np-accent-text); font-size: 14px; font-weight: 700; flex-shrink: 0;
+    }
+
+    /* Segmented control (e.g. the Light / Dark / System theme switch). */
+    .noor-segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--np-surface-2); }
+    .noor-segmented button {
+        flex: 1 1 0; height: 38px; border: none; border-radius: 10px; background: transparent;
+        color: var(--np-text-muted); font-size: 14px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .noor-segmented button[aria-pressed="true"] { background: var(--np-surface); color: var(--np-text); box-shadow: var(--np-shadow); }
+
+    /* Loading feedback — a thin bar at the very top while a page is loading. */
     .noor-topbar {
         position: fixed; top: 0; left: 0; height: 3px; width: 0; z-index: 100;
-        background: linear-gradient(90deg, #34D399, #FFC857);
-        box-shadow: 0 0 10px rgba(255,200,87,0.6);
+        background: var(--np-primary);
         opacity: 0; transition: width 0.25s ease, opacity 0.3s ease;
         pointer-events: none;
     }
@@ -293,11 +628,10 @@
         animation: noorSpin 0.7s linear infinite;
     }
     .noor button[aria-busy="true"], .noor a[aria-busy="true"] { opacity: 0.7; cursor: progress; }
-    @keyframes noorShimmer { 0% { background-position: -200px 0; } 100% { background-position: 200px 0; } }
+    @keyframes noorShimmer { 0% { opacity: 1; } 50% { opacity: 0.55; } 100% { opacity: 1; } }
     .noor .animate-pulse, .noor-skeleton {
-        background: linear-gradient(90deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.05) 100%) !important;
-        background-size: 400px 100% !important;
-        animation: noorShimmer 1.3s ease-in-out infinite !important;
+        background: var(--np-surface-2) !important;
+        animation: noorShimmer 1.4s ease-in-out infinite !important;
     }
 
     @keyframes noorPulseRing {
@@ -308,13 +642,40 @@
         position: absolute;
         inset: -6px;
         border-radius: 50%;
-        border: 3px solid var(--np-gold);
+        border: 3px solid var(--np-accent);
         animation: noorPulseRing 1.8s ease-out infinite;
     }
 
     @keyframes noorFadeInUp {
-        from { opacity: 0; transform: translateY(14px); }
+        from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    .noor-fade-in-up { animation: noorFadeInUp .5s cubic-bezier(.16,1,.3,1) both; }
+    .noor-fade-in-up { animation: noorFadeInUp .4s cubic-bezier(.16,1,.3,1) both; }
+
+    /* App-like page changes: a quick cross-fade between pages; the nav bar stays put. */
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+    .noor-bottom-nav { view-transition-name: rihla-nav; }
+
+    /* Feels like an app, not a web page: no grey tap flash, no accidental text selection on controls. */
+    .noor button, .noor-nav-item, .noor-segmented { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+    /* "You're offline" / "Synced" notice (noor-app-script). */
+    .noor-status-pill {
+        position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); z-index: 95;
+        transform: translate(-50%, -140%); opacity: 0;
+        max-width: calc(100% - 32px); box-sizing: border-box;
+        display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px;
+        background: var(--np-text); color: var(--np-bg);
+        font-size: 13px; font-weight: 700; box-shadow: var(--np-shadow-lg);
+        transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+        pointer-events: none;
+    }
+    .noor-status-pill.visible { transform: translate(-50%, 0); opacity: 1; }
+    .noor-status-pill[data-kind="ok"] { background: var(--np-primary-text); color: var(--np-bg); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .noor *, .noor *::before, .noor *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        @view-transition { navigation: none; }
+    }
 </style>

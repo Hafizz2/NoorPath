@@ -1,35 +1,39 @@
 @extends('layouts.noor-immersive')
 
-@section('title', __('A few details').' · Noor Path')
+@section('title', __('A few details').' · Rihla')
 
-@section('blobs')
-    <div class="noor-blob" style="left: 170px; top: -140px; width: 400px; height: 400px; background: radial-gradient(circle at 40% 40%, var(--np-violet), transparent 68%); opacity: 0.75;"></div>
-    <div class="noor-blob" style="left: -180px; top: 300px; width: 400px; height: 400px; background: radial-gradient(circle at 40% 40%, var(--np-emerald), transparent 68%); opacity: 0.55;"></div>
-@endsection
-
-@php $user = auth()->user(); @endphp
+@php $user = auth()->user(); $editing = $editing ?? false; @endphp
 
 @section('content')
-<div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 32px 22px; display: flex; flex-direction: column; gap: 20px;"
+<div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 20px 22px 32px; display: flex; flex-direction: column; gap: 18px;"
      x-data="{ stage: {{ Js::from(old('journey_stage', $user->journey_stage ?? 'new')) }} }">
-    <div style="display: flex; flex-direction: column; gap: 6px;">
-        <h1 class="noor-display" style="margin: 0; font-size: 32px; line-height: 1.05;">Assalamu alaikum{{ $user->name ? ', '.strtok($user->name, ' ') : '' }}</h1>
-        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: var(--np-text-muted);">{{ __('A few details so we can guide you better. This stays private.') }}</p>
-    </div>
+    <section class="noor-hero-panel" style="margin: -20px -22px -74px; padding-left: 22px; padding-right: 22px;">
+        @if ($editing)
+            <header style="display: flex; align-items: center; gap: 10px;">
+                <a href="{{ route('profile') }}" class="noor-hero-btn" aria-label="{{ __('Back to profile') }}"><x-app-icon name="chevron-left" :size="22" /></a>
+                <span class="noor-eyebrow">{{ __('Profile') }}</span>
+            </header>
+        @endif
+        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px;">
+            @unless ($editing)<span class="noor-eyebrow">{{ __('Assalamu alaikum') }}</span>@endunless
+            <h1 class="noor-display" style="margin: 0; font-size: 34px; line-height: 1.1;">{{ $editing ? __('Edit my details') : ($user->name ? strtok($user->name, ' ') : __('Welcome')) }}</h1>
+            <p class="noor-hero-sub">{{ __('A few details so we can guide you better. This stays private.') }}</p>
+        </div>
+    </section>
 
     @if ($errors->any())
-        <div class="noor-glass" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; color: #FFD9E0;">{{ $errors->first() }}</div>
+        <div class="noor-card" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; color: var(--np-heart);">{{ $errors->first() }}</div>
     @endif
 
-    <form method="POST" action="{{ route('profile.complete.store') }}" style="display: flex; flex-direction: column; gap: 20px;">
+    <form method="POST" action="{{ $editing ? route('profile.update') : route('profile.complete.store') }}" style="display: flex; flex-direction: column; gap: 20px;">
         @csrf
         <input type="hidden" name="journey_stage" x-bind:value="stage">
 
-        <div class="noor-glass" style="margin: 0; border-radius: 28px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
+        <div class="noor-card" style="margin: 0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
             <div style="display: flex; flex-direction: column; gap: 8px;">
-                <label for="cp-name" style="font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.8);">{{ __('Full name') }}</label>
+                <label for="cp-name" style="font-size: 13px; font-weight: 700; color: var(--np-text-muted);">{{ __('Full name') }}</label>
                 <div class="noor-input-row">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>
+                    <x-app-icon name="user" :size="18" style="color: var(--np-text-muted)" />
                     <input id="cp-name" name="name" type="text" placeholder="{{ __('Your full name') }}" autocomplete="name" required value="{{ old('name', $user->name) }}">
                 </div>
             </div>
@@ -45,20 +49,22 @@
                     ['id' => 'while', 'title' => __('I have been Muslim a while'), 'sub' => __('Fill in the gaps you missed')],
                 ] as $o)
                     <button type="button" @click="stage = '{{ $o['id'] }}'" :aria-pressed="stage === '{{ $o['id'] }}'"
-                            :style="'display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border-radius: 18px; color: #ffffff; text-align: left; cursor: pointer;' + (stage === '{{ $o['id'] }}' ? ' background: rgba(255,200,87,0.12); border: 2px solid #FFC857;' : ' background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2);')">
-                        <span :style="'width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; border: 2px solid ' + (stage === '{{ $o['id'] }}' ? '#FFC857; box-shadow: inset 0 0 0 4px #1A1033; background: #FFC857;' : 'rgba(255,255,255,0.45);')"></span>
-                        <span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 15px; font-weight: 700;">{{ $o['title'] }}</span><span style="font-size: 13px; color: rgba(255,255,255,0.74);">{{ $o['sub'] }}</span></span>
+                            :style="'display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px; border-radius: 16px; color: var(--np-text); text-align: left; cursor: pointer;' + (stage === '{{ $o['id'] }}' ? ' background: var(--np-primary-soft); border: 2px solid var(--np-primary);' : ' background: var(--np-surface-2); border: 1px solid var(--np-border);')">
+                        <span :style="'width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box; flex-shrink: 0; border: 2px solid ' + (stage === '{{ $o['id'] }}' ? 'var(--np-primary); background: var(--np-primary); box-shadow: inset 0 0 0 3px var(--np-surface);' : 'var(--np-border);')"></span>
+                        <span style="display: flex; flex-direction: column; gap: 2px;"><span style="font-size: 15px; font-weight: 700;">{{ $o['title'] }}</span><span style="font-size: 13px; color: var(--np-text-muted);">{{ $o['sub'] }}</span></span>
                     </button>
                 @endforeach
             </fieldset>
         @endif
 
-        <button type="submit" class="noor-gold-btn"><span>{{ __('Continue') }}</span></button>
+        <button type="submit" class="noor-btn-primary"><span>{{ $editing ? __('Save') : __('Continue') }}</span></button>
     </form>
 
+    @unless ($editing)
     <form method="POST" action="{{ route('logout') }}" style="margin: 0; text-align: center;">
         @csrf
         <button type="submit" style="border: none; background: transparent; color: var(--np-text-muted); font-size: 14px; font-weight: 600; cursor: pointer;">{{ __('Not you? Log out') }}</button>
     </form>
+    @endunless
 </div>
 @endsection

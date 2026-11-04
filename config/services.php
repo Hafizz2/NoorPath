@@ -43,4 +43,12 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
+    // The Play Store app (a Trusted Web Activity wrapping this site). Served at
+    // /.well-known/assetlinks.json so Android opens the app without a browser bar.
+    'android' => [
+        'package' => env('ANDROID_PACKAGE_NAME'),
+        // SHA-256 of the signing key(s), comma separated (Play Console → App integrity).
+        'sha256_fingerprints' => array_filter(array_map('trim', explode(',', (string) env('ANDROID_SHA256_FINGERPRINTS', '')))),
+    ],
+
 ];

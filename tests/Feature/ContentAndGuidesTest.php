@@ -133,7 +133,7 @@ class ContentAndGuidesTest extends TestCase
     {
         $this->postJson('/api/v1/auth/register', ['name' => 'A', 'email' => 'a@example.com', 'password' => 'password123'])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['phone', 'city_id', 'islam_amount', 'islam_unit']);
+            ->assertJsonValidationErrors(['phone', 'city_id', 'shahada_date']);
 
         $this->postJson('/api/v1/auth/register', [
             'name' => 'A', 'email' => 'a@example.com', 'password' => 'password123',

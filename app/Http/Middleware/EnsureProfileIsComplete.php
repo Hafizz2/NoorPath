@@ -18,7 +18,7 @@ class EnsureProfileIsComplete
         $user = $request->user();
 
         if ($user && ! $user->isAdmin() && ! $user->hasCompletedProfile() && ! $request->expectsJson()
-            && ! $request->routeIs('profile.complete', 'profile.complete.store', 'logout', 'locale.update')) {
+            && ! $request->routeIs('profile.complete', 'profile.complete.store', 'logout', 'locale.update', 'offline')) {
             return redirect()->guest(route('profile.complete'));
         }
 
