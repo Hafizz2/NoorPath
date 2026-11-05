@@ -52,6 +52,16 @@ class AccountAndEmailTest extends TestCase
         $this->get('/account/delete')->assertOk()->assertSee(__('Your account has been deleted'));
     }
 
+    public function test_profile_shows_delete_my_account_to_everyone(): void
+    {
+        $this->actingAs($this->learner())->get('/profile')->assertOk()
+            ->assertSee(__('Delete my account'))->assertSee(route('account.delete'));
+
+        // Team accounts see it too; the page then explains they're removed in the admin.
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/profile')->assertSee(__('Delete my account'));
+        $this->get('/account/delete')->assertSee(__('Team accounts are removed by an admin in the admin panel.'));
+    }
+
     public function test_the_public_deletion_page_explains_how_for_app_stores(): void
     {
         $this->get('/account/delete')->assertOk()

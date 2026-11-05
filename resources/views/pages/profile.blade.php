@@ -183,13 +183,16 @@
             <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Help & support') }}</span>
             <x-app-icon name="chevron-right" :size="18" style="color: var(--np-text-muted)" />
         </button>
+        {{-- Easy to find on purpose (app stores require it). Team accounts see why they can't here. --}}
+        <a href="{{ route('account.delete') }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 16px; color: var(--np-danger);">
+            <span style="width: 36px; height: 36px; border-radius: 12px; background: var(--np-danger-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="trash" :size="18" /></span>
+            <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Delete my account') }}</span>
+            <x-app-icon name="chevron-right" :size="18" style="color: var(--np-text-muted)" />
+        </a>
         <form method="POST" action="{{ route('logout') }}" style="padding: 6px 12px 0;">
             @csrf
             <button type="submit" style="width: 100%; height: 48px; border-radius: 16px; border: none; background: var(--np-heart-soft); color: var(--np-heart); font-weight: 700; font-size: 14px; cursor: pointer;">{{ __('Log out') }}</button>
         </form>
-        @unless (auth()->user()->canWriteContent())
-            <a href="{{ route('account.delete') }}" style="align-self: center; padding: 12px; font-size: 13px; font-weight: 700; color: var(--np-text-muted); text-decoration: underline; text-underline-offset: 3px;">{{ __('Delete my account') }}</a>
-        @endunless
     </section>
 
     <template x-if="supportOpen">
