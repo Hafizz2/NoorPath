@@ -106,13 +106,17 @@ class ContentImporter
 
         foreach (array_values($x['quiz'] ?? []) as $i => $q) {
             $quiz->questions()->create($this->withoutEmpty([
+                'type' => $q['type'] ?? 'choice',
                 'question' => $this->translations($q, 'question'),
                 'options' => $this->translations($q, 'options'),
                 'explanation' => $this->translations($q, 'explanation'),
                 'correct_index' => (int) ($q['correct_index'] ?? 0),
                 'points' => $q['points'] ?? 5,
                 'order' => $i + 1,
-            ]));
+            ]) + [
+                // True/false has no options, but the column can't be null.
+                'options' => ['am' => []],
+            ]);
             $this->counts['questions']++;
         }
     }
