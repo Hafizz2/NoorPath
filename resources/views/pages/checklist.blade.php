@@ -69,17 +69,20 @@
             <h2 class="noor-display" style="margin: 0; font-size: 20px;">{{ __('Five daily prayers') }}</h2>
             <span style="font-size: 13px; font-weight: 700; color: var(--np-text-muted);" x-text="t(':count / 5 prayed', { count: prayedCount })"></span>
         </div>
+        {{-- The five prayers side by side, one tile each. --}}
         <template x-if="loading">
-            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px;">
-                <template x-for="i in 5" :key="i"><div class="noor-skeleton" style="height: 40px; border-radius: 12px;"></div></template>
+            <div class="noor-prayer-row">
+                <template x-for="i in 5" :key="i"><div class="noor-skeleton" style="height: 88px; border-radius: 14px;"></div></template>
             </div>
         </template>
-        <template x-for="item in prayers" :key="item.id">
-            <button type="button" @click="toggle(item)" :disabled="!isToday" :aria-pressed="item.completed_today" class="noor-check-row">
-                <span class="noor-checkbox" :class="{ checked: item.completed_today }"><x-app-icon name="check" :size="14" /></span>
-                <span style="flex-grow: 1; font-size: 15px; font-weight: 700;" x-text="item.title"></span>
-            </button>
-        </template>
+        <div class="noor-prayer-row" x-show="!loading">
+            <template x-for="item in prayers" :key="item.id">
+                <button type="button" @click="toggle(item)" :disabled="!isToday" :aria-pressed="item.completed_today" class="noor-prayer-tile" :class="{ done: item.completed_today }">
+                    <span class="noor-prayer-check"><x-app-icon name="check" :size="14" /></span>
+                    <span class="noor-prayer-name" x-text="item.title"></span>
+                </button>
+            </template>
+        </div>
     </section>
 
     <section class="noor-card" style="border-radius: 16px; padding: 16px; display: flex; flex-direction: column;">

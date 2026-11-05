@@ -598,6 +598,23 @@
     @keyframes noorReveal { 0%, 60% { background: var(--np-accent-soft); } 100% { background: transparent; } }
     .noor-reveal { border-radius: 12px; animation: noorReveal 2.4s ease-out; }
 
+    /* Daily: the five prayers in one row of tiles. */
+    .noor-prayer-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-top: 12px; }
+    .noor-prayer-tile {
+        min-height: 88px; box-sizing: border-box; padding: 10px 2px; border-radius: 14px;
+        border: 1px solid var(--np-border); background: var(--np-surface-2); color: var(--np-text);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+        font-family: inherit; cursor: pointer; transition: background-color .15s ease, border-color .15s ease;
+    }
+    .noor-prayer-tile:disabled { cursor: default; }
+    .noor-prayer-check {
+        width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--np-border-strong);
+        color: transparent; display: flex; align-items: center; justify-content: center;
+    }
+    .noor-prayer-name { font-size: 12.5px; font-weight: 700; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+    .noor-prayer-tile.done { background: var(--np-primary-soft); border-color: var(--np-primary); }
+    .noor-prayer-tile.done .noor-prayer-check { background: var(--np-primary); border-color: var(--np-primary); color: var(--np-on-primary); }
+
     /* "See all" style link: a small gold pill. */
     .noor-pill-link {
         display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px; border-radius: 999px;
