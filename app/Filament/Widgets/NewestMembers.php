@@ -11,7 +11,13 @@ use Filament\Widgets\TableWidget;
 /** Recent sign-ups, so the team can welcome new Muslims. */
 class NewestMembers extends TableWidget
 {
-    protected static ?int $sort = 3;
+    /** Member numbers and names are for admins; editors only see content tools. */
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
+    protected static ?int $sort = 5;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -20,7 +26,7 @@ class NewestMembers extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(User::query()->where('role', '!=', 'admin')->with('city')->latest()->limit(8))
+            ->query(User::query()->whereNotIn('role', User::STAFF_ROLES)->with('city')->latest()->limit(8))
             ->paginated(false)
             ->columns([
                 Tables\Columns\TextColumn::make('name'),

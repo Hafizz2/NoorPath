@@ -79,7 +79,8 @@ class AdminSmokeTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/paths')
             ->assertOk()
-            ->assertSee('path-01-faith');
+            ->assertSee('እምነትህ')
+            ->assertSee('Open in Course Builder');
     }
 
     public function test_admin_can_view_a_path_edit_page_with_levels_relation_manager(): void

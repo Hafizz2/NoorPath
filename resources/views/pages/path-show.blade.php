@@ -5,9 +5,26 @@
 @php $navActive = 'journey'; $chatFabRaised = true; /* above the "continue" bar */ @endphp
 
 @section('content')
-<div x-data="journeyMap({{ $pathId }})" x-init="load()" style="margin: -20px -20px 0; padding: 16px 16px 0; box-sizing: border-box;">
+<div x-data="journeyMap({{ $pathId }})" x-init="load()" style="margin: -20px -20px 0; padding: 16px 16px 0; box-sizing: border-box;"
+    @scroll.window.throttle.60ms="compact = $refs.hero.getBoundingClientRect().bottom < 70">
 
-    <section class="noor-hero-panel flat" style="margin: -16px -16px 24px;">
+    {{-- Once the big header scrolls away, a slim bar keeps the progress in view above the map. --}}
+    <div x-show="compact && path" x-cloak x-transition.opacity.duration.150ms class="noor-journey-bar">
+        <a href="{{ route('home') }}" class="noor-hero-btn" style="width: 38px; height: 38px;" aria-label="{{ __('Back to home') }}"><x-app-icon name="chevron-left" :size="20" /></a>
+        <div style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px;">
+            <span class="noor-display" style="font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="path ? path.title : ''"></span>
+            <span style="display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; color: var(--np-on-hero-muted);">
+                <span style="display: flex; align-items: center; gap: 4px;" :title="t('Completed')"><x-app-icon name="check-circle" :size="14" /><span x-text="completedTotal"></span></span>
+                <span style="display: flex; align-items: center; gap: 4px;" :title="t('Remaining')"><x-app-icon name="clock" :size="14" /><span x-text="Math.max(0, lessonTotal - completedTotal)"></span></span>
+                <span style="display: flex; align-items: center; gap: 4px;" :title="t('Gems')"><x-app-icon name="gem" :size="14" /><span x-text="gemsTotal"></span></span>
+            </span>
+        </div>
+        <div :style="'width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--np-hero-accent) ' + (pathProgressPercent * 3.6) + 'deg, rgba(255,255,255,0.14) 0deg);'">
+            <span style="width: 36px; height: 36px; border-radius: 50%; background: var(--np-hero); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;" x-text="pathProgressPercent + '%'"></span>
+        </div>
+    </div>
+
+    <section class="noor-hero-panel flat" x-ref="hero" style="margin: -16px -16px 24px;">
         <header style="display: flex; align-items: center; gap: 10px;">
             <a href="{{ route('home') }}" class="noor-hero-btn" aria-label="{{ __('Back to home') }}"><x-app-icon name="chevron-left" :size="22" /></a>
             <span class="noor-eyebrow" style="flex-grow: 1;">{{ __('Your journey') }}</span>
@@ -184,6 +201,7 @@
             gemsTotal: {{ auth()->check() ? auth()->user()->gems_total : 0 }},
             userInitial: {{ Js::from(auth()->check() ? mb_substr(auth()->user()->name, 0, 1) : 'N') }},
             pathProgressPercent: 0,
+            compact: false,
             completedTotal: 0,
             lessonTotal: 0,
             bar: null,

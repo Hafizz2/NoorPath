@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\ContentBlocks;
 use App\Filament\Resources\PageResource\Pages;
 use App\Models\Page;
@@ -14,6 +15,7 @@ use Filament\Tables\Table;
 
 class PageResource extends Resource
 {
+    use AdminOnly;
     use Translatable;
 
     protected static ?string $model = Page::class;

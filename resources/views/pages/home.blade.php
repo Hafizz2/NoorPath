@@ -16,13 +16,34 @@
                 <span style="font-size: 13px; font-weight: 700; color: var(--np-hero-accent);">{{ __('Assalamu alaikum') }}</span>
                 <span class="noor-display" style="font-size: 20px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ auth()->check() ? auth()->user()->name : __('Guest') }}</span>
             </div>
-            <span class="noor-hero-chip"><x-app-icon name="flame" :size="16" /><span>{{ auth()->check() ? auth()->user()->current_streak_days : 0 }}</span></span>
+            <span class="noor-hero-chip"><x-app-icon name="flame" :size="16" /><span>{{ auth()->check() ? auth()->user()->currentStreak() : 0 }}</span></span>
             <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
         </header>
         <h1 class="noor-display" style="margin: 0; font-size: 30px; line-height: 1.15;">{{ __('Your journey,') }}<br><span style="color: var(--np-hero-accent);">{{ __('one step at a time.') }}</span></h1>
     </section>
 
     @auth
+    {{-- Gifts and messages from the team (they're also sent to the phone). Tap × to dismiss. --}}
+    <div x-data="{
+            notices: [],
+            async init() { try { this.notices = (await apiFetch('/api/v1/me/notices')).data; } catch (e) {} },
+            dismiss(notice) {
+                this.notices = this.notices.filter(n => n.id !== notice.id);
+                apiFetch('/api/v1/me/notices/' + notice.id + '/read', { method: 'POST' }).catch(() => {});
+            },
+        }" x-show="notices.length" x-cloak style="display: flex; flex-direction: column; gap: 10px;">
+        <template x-for="notice in notices" :key="notice.id">
+            <div class="noor-card" role="status" style="position: relative; border-radius: 16px; padding: 14px 44px 14px 14px; display: flex; gap: 12px; align-items: flex-start; border: 1.5px solid var(--np-accent);">
+                <span class="noor-icon-tile" style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; color: var(--np-accent);" x-html="noorIcon(notice.kind === 'gift' ? 'gift' : 'megaphone', 20)"></span>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                    <span style="font-weight: 800; font-size: 15px;" x-text="notice.title"></span>
+                    <span style="font-size: 14px; line-height: 1.45; color: var(--np-text-muted);" x-text="notice.body"></span>
+                </span>
+                <button type="button" @click="dismiss(notice)" :aria-label="t('Close')" style="position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--np-text-muted); display: grid; place-items: center; cursor: pointer;"><x-app-icon name="x" :size="16" /></button>
+            </div>
+        </template>
+    </div>
+
     <template x-if="loadingContinue">
         <div class="noor-skeleton" style="height: 128px; border-radius: 16px;"></div>
     </template>

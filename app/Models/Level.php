@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DraftsForEditors;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Level extends Model
 {
-    use HasFactory, HasTranslations;
+    use DraftsForEditors, HasFactory, HasTranslations;
 
     public array $translatable = ['title'];
 

@@ -12,6 +12,7 @@ class Mentor extends Model
     protected $fillable = [
         'name',
         'phone',
+        'telegram',
         'city_id',
         'address',
         'is_active',
@@ -23,6 +24,19 @@ class Mentor extends Model
         return [
             'is_active' => 'boolean',
         ];
+    }
+
+    /** Stored as the bare username, however it was pasted: "@name", "t.me/name" or a full link. */
+    public function setTelegramAttribute(?string $value): void
+    {
+        $value = trim((string) $value);
+        $value = preg_replace('~^(https?://)?(www\.)?(t\.me|telegram\.me)/~i', '', $value);
+        $this->attributes['telegram'] = ltrim($value, '@') ?: null;
+    }
+
+    public function getTelegramUrlAttribute(): ?string
+    {
+        return $this->telegram ? 'https://t.me/'.$this->telegram : null;
     }
 
     public function scopeActive(Builder $query): Builder

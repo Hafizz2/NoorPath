@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DraftsForEditors;
 use App\Support\ArticleContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -13,7 +14,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Guide extends Model
 {
-    use HasTranslations;
+    use DraftsForEditors, HasTranslations;
 
     public array $translatable = ['title', 'summary', 'content'];
 

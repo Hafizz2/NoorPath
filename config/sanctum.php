@@ -53,7 +53,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // App tokens (Android app, API clients) expire; the web app uses its session instead.
+    'expiration' => (int) env('SANCTUM_EXPIRATION_MINUTES', 60 * 24 * 90),
 
     /*
     |--------------------------------------------------------------------------

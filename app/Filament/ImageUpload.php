@@ -26,7 +26,8 @@ class ImageUpload
             ->image()
             ->disk('public')
             ->directory($directory)
-            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/svg+xml'])
+            // No SVG: an SVG can carry script, and editors (not only admins) upload here.
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
             ->maxSize(10 * 1024) // KB — before optimization
             ->imageResizeTargetWidth((string) $maxWidth)
             ->imageResizeMode('contain')

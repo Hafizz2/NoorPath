@@ -44,16 +44,23 @@
                         <span style="font-size: 13px; color: var(--np-text-muted);" x-text="m.address ? m.city + ' · ' + m.address : m.city"></span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px;">
-                    <button type="button" @click="copy(m)" :aria-label="t('Copy :phone', { phone: m.phone })"
-                            style="flex-grow: 1; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--np-border); background: var(--np-surface-2); color: var(--np-text); font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">
+                <button type="button" @click="copy(m)" :aria-label="t('Copy :phone', { phone: m.phone })"
+                        style="width: 100%; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--np-border); background: var(--np-surface-2); color: var(--np-text); font-family: inherit; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">
                         <span dir="ltr" x-text="m.phone"></span>
                         <span :style="{ display: (copiedId !== m.id) ? 'flex' : 'none' }" style="display: flex; color: var(--np-text-muted);"><x-app-icon name="copy" :size="16" /></span>
                         <span x-show="copiedId === m.id" x-cloak style="font-size: 13px; color: var(--np-primary-text);" x-text="t('Copied!')"></span>
-                    </button>
-                    <a :href="'tel:' + m.phone.replace(/[^0-9+]/g, '')" class="noor-btn-primary" style="width: auto; height: 46px; padding: 0 16px; border-radius: 12px; flex-shrink: 0;">
-                        <span>{{ __('Call') }}</span>
+                </button>
+                <div style="display: flex; gap: 8px;">
+                    <a :href="'tel:' + m.phone.replace(/[^0-9+]/g, '')" class="noor-btn-primary" style="flex: 1 1 0; height: 46px; padding: 0 12px; border-radius: 12px; gap: 8px;">
+                        <x-app-icon name="phone" :size="18" /><span>{{ __('Call') }}</span>
                     </a>
+                    {{-- Opens the Telegram app on the mentor's chat (in-app chat comes later). --}}
+                    <template x-if="m.telegram_url">
+                        <a :href="m.telegram_url" target="_blank" rel="noopener" :aria-label="t('Message :name on Telegram', { name: m.name })"
+                           class="noor-btn-primary noor-btn-telegram" style="flex: 1 1 0; height: 46px; padding: 0 12px; border-radius: 12px; gap: 8px;">
+                            <x-app-icon name="send" :size="18" /><span>Telegram</span>
+                        </a>
+                    </template>
                 </div>
             </article>
         </template>

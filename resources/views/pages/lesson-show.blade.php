@@ -109,7 +109,7 @@
                     this.lesson.progress.completed = true;
                     sessionStorage.setItem('noor_quiz_result_' + lessonId, JSON.stringify({
                         passed: true, score_percent: 100, points_awarded: res.points_awarded || 0, gems_awarded: 0,
-                        gems_total: {{ auth()->user()?->gems_total ?? 0 }}, streak_days: {{ auth()->user()?->current_streak_days ?? 0 }}, elapsed_seconds: 0,
+                        gems_total: {{ auth()->user()?->gems_total ?? 0 }}, streak_days: {{ auth()->user()?->currentStreak() ?? 0 }}, elapsed_seconds: 0,
                         offline: !!res.queued,
                     }));
                     window.location.href = noorUrl('/lessons/' + lessonId + '/complete');

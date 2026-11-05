@@ -21,6 +21,8 @@ class MentorController extends Controller
                 'id' => $m->id,
                 'name' => $m->name,
                 'phone' => $m->phone,
+                'telegram' => $m->telegram,
+                'telegram_url' => $m->telegram_url,
                 'address' => $m->address,
                 'city_id' => $m->city_id,
                 'city' => $m->city?->name,

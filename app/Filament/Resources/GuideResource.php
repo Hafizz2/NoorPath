@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\AdminFields;
 use App\Filament\ContentBlocks;
 use App\Filament\ImageUpload;
 use App\Filament\Resources\GuideResource\Pages;
@@ -61,14 +62,13 @@ class GuideResource extends Resource
                 Forms\Components\Section::make('Content')
                     ->description('Build the guide from blocks, top to bottom. Use a "Step" block for each step — they are numbered automatically.')
                     ->schema([
+                        Forms\Components\View::make('filament.phone-preview')->visibleOn('edit'),
                         ContentBlocks::make('guides/media'),
                     ]),
 
                 Forms\Components\Section::make('Publishing')
                     ->schema([
-                        Forms\Components\Toggle::make('is_published')
-                            ->label('Published')
-                            ->default(true),
+                        AdminFields::published('Published'),
                         Forms\Components\Toggle::make('is_featured')
                             ->label('Feature on the home screen'),
                         Forms\Components\TextInput::make('slug')

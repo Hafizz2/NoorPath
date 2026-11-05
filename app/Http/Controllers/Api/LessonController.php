@@ -56,9 +56,12 @@ class LessonController extends Controller
      */
     public function checkAnswer(Request $request, Question $question)
     {
-        $data = $request->validate(['selected_index' => ['required', 'integer']]);
+        $data = $request->validate([
+            'answer' => ['required_without:selected_index'],
+            'selected_index' => ['nullable', 'integer'], // older app versions
+        ]);
 
-        $correct = $data['selected_index'] === $question->correct_index;
+        $correct = $question->isCorrect($data['answer'] ?? $data['selected_index']);
 
         return response()->json([
             'correct' => $correct,
@@ -78,7 +81,10 @@ class LessonController extends Controller
         $data = $request->validate([
             'answers' => ['required', 'array'],
             'answers.*.question_id' => ['required', 'integer'],
-            'answers.*.selected_index' => ['required', 'integer'],
+            // A position, or a list of positions for order/match questions;
+            // answers queued offline by older app versions send selected_index.
+            'answers.*.answer' => ['nullable'],
+            'answers.*.selected_index' => ['nullable', 'integer'],
         ]);
 
         $questions = $lesson->quiz->questions->keyBy('id');
@@ -93,7 +99,7 @@ class LessonController extends Controller
                 continue;
             }
 
-            $correct = $answer['selected_index'] === $question->correct_index;
+            $correct = $question->isCorrect($answer['answer'] ?? $answer['selected_index'] ?? null);
             $earnedPoints += $correct ? $question->points : 0;
 
             $results[] = [
@@ -131,7 +137,7 @@ class LessonController extends Controller
             'points_awarded' => ($passed && ! $alreadyPassed) ? $earnedPoints : 0,
             'gems_awarded' => ($passed && ! $alreadyPassed) ? max(1, intdiv($earnedPoints, 2)) : 0,
             'gems_total' => $user->gems_total,
-            'streak_days' => $user->current_streak_days,
+            'streak_days' => $user->currentStreak(),
             'results' => $results,
         ]);
     }

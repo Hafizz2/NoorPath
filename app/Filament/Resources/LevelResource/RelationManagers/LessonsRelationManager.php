@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\LevelResource\RelationManagers;
 
+use App\Filament\AdminFields;
 use App\Filament\Resources\LessonResource;
+use App\Models\Lesson;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\Concerns\Translatable;
@@ -22,30 +24,21 @@ class LessonsRelationManager extends RelationManager
             ->schema([
                 Forms\Components\TextInput::make('title')
                     ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (string $operation, $state, Forms\Set $set) {
-                        if ($operation === 'create') {
-                            $set('slug', str($state)->slug());
-                        }
-                    }),
-                Forms\Components\TextInput::make('slug')
-                    ->required()
                     ->maxLength(255),
-                Forms\Components\Select::make('status')
-                    ->options(['skeleton' => 'Skeleton', 'complete' => 'Complete'])
-                    ->default('skeleton')
-                    ->required(),
                 Forms\Components\TextInput::make('points')
+                    ->label('Points for finishing')
                     ->numeric()
                     ->default(10)
                     ->required(),
-                Forms\Components\TextInput::make('order')
-                    ->numeric()
-                    ->default(0)
-                    ->required(),
-                Forms\Components\Toggle::make('is_published')
-                    ->default(true),
+                AdminFields::published(),
+                AdminFields::advanced([
+                    AdminFields::slug('lesson', fn () => Lesson::query()->where('level_id', $this->getOwnerRecord()->id)),
+                    Forms\Components\TextInput::make('order')
+                        ->label('Position')
+                        ->numeric()
+                        ->default(0)
+                        ->required(),
+                ]),
             ]);
     }
 
@@ -58,8 +51,6 @@ class LessonsRelationManager extends RelationManager
             ->columns([
                 Tables\Columns\TextColumn::make('order'),
                 Tables\Columns\TextColumn::make('title'),
-                Tables\Columns\TextColumn::make('status')->badge()
-                    ->color(fn (string $state) => $state === 'complete' ? 'success' : 'gray'),
                 Tables\Columns\TextColumn::make('questions_count')->counts('questions')->label('Quiz questions')->badge()
                     ->color(fn (int $state) => $state > 0 ? 'success' : 'warning'),
                 Tables\Columns\IconColumn::make('is_published')->boolean(),

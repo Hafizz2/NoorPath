@@ -7,6 +7,12 @@ use Filament\Widgets\ChartWidget;
 
 class SignupsChart extends ChartWidget
 {
+    /** Member numbers and names are for admins; editors only see content tools. */
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     protected static ?string $heading = 'New sign-ups — last 30 days';
 
     protected static ?int $sort = 2;
@@ -19,7 +25,7 @@ class SignupsChart extends ChartWidget
     {
         $days = collect(range(29, 0))->map(fn (int $daysAgo) => today()->subDays($daysAgo));
 
-        $counts = User::where('role', '!=', 'admin')
+        $counts = User::whereNotIn('role', User::STAFF_ROLES)
             ->where('created_at', '>=', $days->first())
             ->get(['created_at'])
             ->countBy(fn (User $user) => $user->created_at->toDateString());

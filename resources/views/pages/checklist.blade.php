@@ -23,7 +23,7 @@
                 <span class="noor-eyebrow" x-text="viewingLabel"></span>
                 <h1 class="noor-display" style="margin: 0; font-size: 32px;">{{ __('Daily tasks') }}</h1>
             </div>
-            <span class="noor-hero-chip"><x-app-icon name="flame" :size="16" /><span>{{ auth()->user()->current_streak_days }}</span></span>
+            <span class="noor-hero-chip"><x-app-icon name="flame" :size="16" /><span>{{ auth()->user()->currentStreak() }}</span></span>
         </header>
 
         <div style="display: flex; align-items: center; gap: 18px;">

@@ -22,7 +22,7 @@ class ProgressController extends Controller
         return response()->json([
             'points_total' => $user->points_total,
             'gems_total' => $user->gems_total,
-            'current_streak_days' => $user->current_streak_days,
+            'current_streak_days' => $user->currentStreak(),
             'longest_streak_days' => $user->longest_streak_days,
             'muslim_since' => $user->muslim_since,
             'lessons_completed' => $user->progress()->whereNotNull('completed_at')->count(),
@@ -39,20 +39,7 @@ class ProgressController extends Controller
      */
     public function continueLesson(Request $request)
     {
-        $userId = $request->user()->id;
-
-        $lesson = Lesson::query()
-            ->where('lessons.is_published', true)
-            ->whereDoesntHave('progress', fn ($q) => $q->where('user_id', $userId)->whereNotNull('completed_at'))
-            ->whereHas('level', fn ($q) => $q->where('is_published', true)->whereHas('path', fn ($q) => $q->where('is_published', true)))
-            ->with(['level.path'])
-            ->join('levels', 'levels.id', '=', 'lessons.level_id')
-            ->join('paths', 'paths.id', '=', 'levels.path_id')
-            ->orderBy('paths.order')
-            ->orderBy('levels.order')
-            ->orderBy('lessons.order')
-            ->select('lessons.*')
-            ->first();
+        $lesson = Lesson::nextFor($request->user()->id);
 
         if (! $lesson) {
             return response()->json(['data' => null]);

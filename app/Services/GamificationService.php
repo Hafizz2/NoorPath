@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\Badge;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Support\LocalDay;
 use Illuminate\Support\Facades\DB;
 
 class GamificationService
@@ -32,6 +32,48 @@ class GamificationService
     }
 
     /**
+     * Take back what awardPoints gave (an un-ticked daily task): points and
+     * the gems that came with them, never below zero.
+     */
+    public function revokePoints(User $user, int $points, string $sourceType, ?int $sourceId = null, ?string $description = null): void
+    {
+        DB::transaction(function () use ($user, $points, $sourceType, $sourceId, $description) {
+            $user->pointsLedger()->create([
+                'points' => -$points,
+                'source_type' => $sourceType,
+                'source_id' => $sourceId,
+                'description' => $description,
+            ]);
+
+            $user->points_total = max(0, $user->points_total - $points);
+            $user->gems_total = max(0, $user->gems_total - max(1, intdiv($points, 2)));
+            $user->save();
+        });
+    }
+
+    /**
+     * A gift from the team (admin → user): gems and/or points, recorded in
+     * the ledger with the reason (the admin action also notifies the learner).
+     */
+    public function gift(User $user, int $gems, int $points, string $reason, ?User $from = null): void
+    {
+        DB::transaction(function () use ($user, $gems, $points, $reason, $from) {
+            $user->pointsLedger()->create([
+                'points' => $points,
+                'source_type' => 'gift',
+                'source_id' => $from?->id,
+                'description' => trim("Gift: {$gems} gems. {$reason}"),
+            ]);
+
+            $user->points_total += $points;
+            $user->gems_total += $gems;
+            $user->save();
+        });
+
+        $this->checkBadges($user->refresh());
+    }
+
+    /**
      * Update the user's streak based on today's activity. Called whenever
      * a lesson, quiz, or checklist item is completed. A streak continues
      * if the user was also active yesterday, resets to 1 if there was a
@@ -39,14 +81,14 @@ class GamificationService
      */
     public function recordActivity(User $user): void
     {
-        $today = Carbon::today();
-        $last = $user->last_activity_date ? Carbon::parse($user->last_activity_date) : null;
+        $today = LocalDay::today();
+        $last = $user->last_activity_date?->toDateString();
 
-        if ($last !== null && $last->isSameDay($today)) {
+        if ($last === $today->toDateString()) {
             return;
         }
 
-        $newStreak = ($last !== null && $last->isSameDay($today->copy()->subDay()))
+        $newStreak = $last === $today->copy()->subDay()->toDateString()
             ? $user->current_streak_days + 1
             : 1;
 

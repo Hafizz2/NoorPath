@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\LocalDay;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
@@ -61,13 +62,18 @@ class User extends Authenticatable implements FilamentUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'last_activity_date' => 'date',
+            'last_reminded_on' => 'date',
+            'reminders_enabled' => 'boolean',
             'muslim_since' => 'date',
         ];
     }
 
+    /** Roles that work in the admin panel; everyone else is a learner. */
+    public const STAFF_ROLES = ['admin', 'editor'];
+
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'admin';
+        return $this->canWriteContent();
     }
 
     /**
@@ -87,6 +93,39 @@ class User extends Authenticatable implements FilamentUser
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    /**
+     * Admins and editors write lessons, guides and quizzes. Editors can't
+     * publish or manage people and settings — an admin does that.
+     */
+    public function canWriteContent(): bool
+    {
+        return in_array($this->role, self::STAFF_ROLES, true);
+    }
+
+    /**
+     * The streak as it stands now: the stored count only moves when they're
+     * active, so a learner who missed a day still has the old number saved.
+     */
+    public function currentStreak(): int
+    {
+        $last = $this->last_activity_date?->toDateString();
+
+        return $last !== null && $last >= LocalDay::today()->subDay()->toDateString()
+            ? (int) $this->current_streak_days
+            : 0;
+    }
+
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /** Which phones to notify (Laravel's notification routing for the web push channel). */
+    public function routeNotificationForWebPush()
+    {
+        return $this->pushSubscriptions;
     }
 
     public function progress(): HasMany

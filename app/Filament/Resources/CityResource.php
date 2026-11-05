@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\CityResource\Pages;
 use App\Models\City;
 use Filament\Forms;
@@ -13,6 +14,7 @@ use Filament\Tables\Table;
 
 class CityResource extends Resource
 {
+    use AdminOnly;
     use Translatable;
 
     protected static ?string $model = City::class;

@@ -61,7 +61,7 @@
 
     <section class="noor-card" style="border-radius: 16px; padding: 14px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));">
         @foreach ([
-            ['value' => $user->current_streak_days, 'label' => __('Current streak'), 'js' => null],
+            ['value' => $user->currentStreak(), 'label' => __('Current streak'), 'js' => null],
             ['value' => null, 'label' => __('Completed'), 'js' => "loading ? '…' : lessonsCompleted"],
             ['value' => null, 'label' => __('Stars'), 'js' => "loading ? '…' : starsEarned"],
             ['value' => $user->gems_total, 'label' => __('Gems'), 'js' => null],
@@ -156,6 +156,28 @@
                 @endforeach
             </div>
         </div>
+        {{-- Daily reminder on the phone (Web Push). --}}
+        <div x-data="noorReminders()" x-init="init()" style="display: flex; flex-direction: column; gap: 10px; padding: 10px 12px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="width: 36px; height: 36px; border-radius: 12px; background: var(--np-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="bell" :size="18" /></span>
+                <span style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px;">
+                    <span style="font-size: 15px; font-weight: 700;">{{ __('Daily reminder') }}</span>
+                    <span style="font-size: 12.5px; color: var(--np-text-muted);">{{ __('A nudge to learn and keep your streak — only on days you haven\'t yet.') }}</span>
+                </span>
+                <button type="button" class="noor-switch" role="switch" :aria-checked="on" :disabled="busy || !available" @click="toggle()" aria-label="{{ __('Daily reminder') }}"><span></span></button>
+            </div>
+            <div x-show="on" x-cloak style="display: flex; align-items: center; gap: 12px; padding-left: 48px;">
+                <span style="flex-grow: 1; font-size: 14px; color: var(--np-text-muted);">{{ __('Remind me at') }}</span>
+                @include('partials.noor-picker', [
+                    'title' => __('Remind me at'),
+                    'options' => \App\Support\ReminderHours::options(),
+                    'value' => auth()->user()->reminder_hour,
+                    'model' => 'hour',
+                    'compact' => true,
+                ])
+            </div>
+            <p x-show="message" x-cloak role="status" style="margin: 0; padding-left: 48px; font-size: 13px; line-height: 1.45; color: var(--np-text-muted);" x-text="message"></p>
+        </div>
         <button type="button" @click="supportOpen = true" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 16px; background: transparent; border: none; color: var(--np-text); text-align: left; cursor: pointer; width: 100%;">
             <span style="width: 36px; height: 36px; border-radius: 12px; background: var(--np-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="help-circle" :size="18" /></span>
             <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Help & support') }}</span>
@@ -201,6 +223,56 @@
 
 @section('scripts')
 <script>
+    /** The "Daily reminder" switch: phone permission + subscription, and the reminder hour. */
+    function noorReminders() {
+        return {
+            on: false,
+            available: noorPush.supported(),
+            busy: false,
+            hour: '{{ auth()->user()->reminder_hour }}',
+            message: '',
+            async init() {
+                if (!this.available) {
+                    this.message = noorPush.needsInstall()
+                        ? t('On iPhone, first add Rihla to your Home Screen (Share → Add to Home Screen), then turn this on from there.')
+                        : t('This phone or browser can\'t show notifications.');
+                    return;
+                }
+                try {
+                    const settings = await apiFetch('/api/v1/me/reminders');
+                    this.on = settings.enabled && !!(await noorPush.current());
+                } catch (e) { /* offline: leave it off */ }
+                this.$watch('hour', () => this.on && this.save(true));
+            },
+            async toggle() {
+                this.busy = true;
+                this.message = '';
+                try {
+                    if (this.on) {
+                        await noorPush.disable();
+                        await this.save(false);
+                        this.on = false;
+                    } else if (await noorPush.enable()) {
+                        await this.save(true);
+                        this.on = true;
+                        this.message = t('Reminders are on.');
+                    } else {
+                        this.message = ('Notification' in window && Notification.permission === 'denied')
+                            ? t('Notifications are blocked for Rihla. Allow them in your phone\'s settings, then try again.')
+                            : t('Notifications could not be turned on. Please try again.');
+                    }
+                } catch (e) {
+                    this.message = noorErrorMessage(e);
+                } finally {
+                    this.busy = false;
+                }
+            },
+            save(enabled) {
+                return apiFetch('/api/v1/me/reminders', { method: 'POST', body: JSON.stringify({ enabled, hour: Number(this.hour) }) });
+            },
+        };
+    }
+
     function profilePage() {
         return {
             lessonsCompleted: 0,

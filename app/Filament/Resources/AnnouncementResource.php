@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\ImageUpload;
 use App\Filament\Resources\AnnouncementResource\Pages;
 use App\Models\Announcement;
@@ -14,6 +15,7 @@ use Filament\Tables\Table;
 
 class AnnouncementResource extends Resource
 {
+    use AdminOnly;
     use Translatable;
 
     protected static ?string $model = Announcement::class;

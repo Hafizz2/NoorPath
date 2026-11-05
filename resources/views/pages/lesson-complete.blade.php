@@ -68,6 +68,42 @@
                 </template>
                 <a :href="noorUrl('/lessons/' + lessonId)" class="noor-btn-secondary">{{ __('Review lesson') }}</a>
             </div>
+
+            {{-- After a passed quiz: offer the daily reminder once (never again after "Not now"). --}}
+            <div x-data="{
+                    show: false,
+                    busy: false,
+                    init() {
+                        let dismissed = false;
+                        try { dismissed = localStorage.getItem('rihla-reminder-offer') === 'no'; } catch (e) {}
+                        this.show = noorPush.supported() && Notification.permission === 'default' && !dismissed;
+                    },
+                    async accept() {
+                        this.busy = true;
+                        try {
+                            if (await noorPush.enable()) {
+                                await apiFetch('/api/v1/me/reminders', { method: 'POST', body: JSON.stringify({ enabled: true, hour: {{ (int) (auth()->user()?->reminder_hour ?? 19) }} }) });
+                                document.dispatchEvent(new CustomEvent('rihla:notice', { detail: { text: t('Reminders are on.'), icon: 'bell' } }));
+                            }
+                        } catch (e) {} finally { this.busy = false; this.show = false; }
+                    },
+                    later() {
+                        try { localStorage.setItem('rihla-reminder-offer', 'no'); } catch (e) {}
+                        this.show = false;
+                    },
+                }" x-show="show && passed" x-cloak class="noor-card" style="border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="display: flex; gap: 12px; align-items: flex-start;">
+                    <span style="display: flex; color: var(--np-accent);"><x-app-icon name="bell" :size="22" /></span>
+                    <div style="display: flex; flex-direction: column; gap: 4px;">
+                        <span style="font-weight: 800; font-size: 16px;">{{ __('Keep your streak going?') }}</span>
+                        <span style="font-size: 14px; line-height: 1.45; color: var(--np-text-muted);">{{ __('We\'ll send one reminder in the evening — only on days you haven\'t learned yet.') }}</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="noor-btn-primary" style="flex: 1 1 0; height: 44px;" :disabled="busy" @click="accept()">{{ __('Remind me') }}</button>
+                    <button type="button" class="noor-btn-secondary" style="flex: 1 1 0; height: 44px;" @click="later()">{{ __('Not now') }}</button>
+                </div>
+            </div>
         </div>
     </template>
 </div>

@@ -7,22 +7,24 @@ use App\Http\Resources\ChecklistItemResource;
 use App\Models\ChecklistItem;
 use App\Models\UserChecklistLog;
 use App\Services\GamificationService;
+use App\Support\LocalDay;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class ChecklistController extends Controller
 {
+    public const MAX_CUSTOM_HABITS = 10;
+
     public function __construct(private GamificationService $gamification) {}
 
     public function today(Request $request)
     {
         $userId = $request->user()->id;
 
-        $date = Carbon::today();
+        $date = LocalDay::today();
         if ($request->filled('date')) {
-            $requested = Carbon::parse($request->query('date'))->startOfDay();
-            if (! $requested->isFuture()) {
+            $requested = rescue(fn () => LocalDay::parse((string) $request->query('date')), null, false);
+            if ($requested && $requested->lte($date)) {
                 $date = $requested;
             }
         }
@@ -45,6 +47,11 @@ class ChecklistController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Each habit earns points every day; a cap keeps that honest.
+        if (ChecklistItem::where('user_id', $user->id)->where('is_active', true)->count() >= self::MAX_CUSTOM_HABITS) {
+            return response()->json(['message' => __('You can have up to :count of your own habits.', ['count' => self::MAX_CUSTOM_HABITS])], 422);
+        }
 
         $item = ChecklistItem::create([
             'slug' => 'custom-'.$user->id.'-'.Str::random(8),
@@ -72,10 +79,14 @@ class ChecklistController extends Controller
         ]);
 
         $user = $request->user();
-        $today = Carbon::today();
+
+        // Shared tasks, or the learner's own habits — never someone else's.
+        abort_if(! $item->is_active || ($item->user_id !== null && $item->user_id !== $user->id), 404);
+
+        $today = LocalDay::today();
         if (! empty($data['date'])) {
-            $requested = Carbon::parse($data['date'])->startOfDay();
-            if ($requested->isFuture() || $requested->lt($today->copy()->subDays(7))) {
+            $requested = LocalDay::parse($data['date']);
+            if ($requested->gt($today) || $requested->lt($today->copy()->subDays(7))) {
                 return response()->json(['message' => __('That day can no longer be changed.')], 422);
             }
             $today = $requested;
@@ -93,13 +104,8 @@ class ChecklistController extends Controller
 
         if ($log) {
             $log->delete();
-            $user->decrement('points_total', $item->points);
-            $user->pointsLedger()->create([
-                'points' => -$item->points,
-                'source_type' => 'checklist',
-                'source_id' => $item->id,
-                'description' => "Un-checked: {$item->slug}",
-            ]);
+            // Gems go back too, or ticking and un-ticking would mint gems.
+            $this->gamification->revokePoints($user, $item->points, 'checklist', $item->id, "Un-checked: {$item->slug}");
 
             return response()->json(['completed' => false]);
         }

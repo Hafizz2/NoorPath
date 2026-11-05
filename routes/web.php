@@ -63,6 +63,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/lessons/{lesson}/complete', fn (Lesson $lesson) => view('pages.lesson-complete', ['lessonId' => $lesson->id]))->name('lessons.complete');
 });
 
+// The lesson editor's phone preview; the editor sends it the unsaved article.
+Route::get('/admin-preview', function () {
+    abort_unless(auth()->user()?->canWriteContent(), 403);
+
+    return view('pages.article-preview');
+})->middleware('auth')->name('admin.preview');
+
 Route::get('/community', fn () => view('pages.community-index'))->name('community.index');
 Route::get('/community/{post}', fn (CommunityPost $post) => view('pages.community-show', ['postId' => $post->id]))->name('community.show');
 
@@ -70,7 +77,7 @@ Route::get('/announcements', fn () => view('pages.announcements-index'))->name('
 
 Route::get('/guides', fn () => view('pages.guides-index'))->name('guides.index');
 Route::get('/guides/{guide}', function (Guide $guide) {
-    abort_unless($guide->is_published || auth()->user()?->isAdmin(), 404);
+    abort_unless($guide->is_published || auth()->user()?->canWriteContent(), 404);
 
     return view('pages.guide-show', ['guide' => $guide]);
 })->name('guides.show');

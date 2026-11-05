@@ -25,7 +25,8 @@ class SearchIndex
     public const SOURCES = [Lesson::class, Level::class, Path::class, Guide::class, ChecklistItem::class, SearchSynonym::class];
 
     /** Block fields that never hold readable text. */
-    private const SKIP_FIELDS = ['type', 'image', 'url', 'poster', 'video_url', 'embed_url', 'number', 'lead', 'has_video', 'icon', 'style', 'variant'];
+    private const SKIP_FIELDS = ['type', 'image', 'url', 'poster', 'video_url', 'embed_url', 'number', 'lead', 'has_video', 'icon', 'style', 'variant',
+        'audio', 'video_file', 'file', 'file_name', 'images', 'source', 'correct'];
 
     public static function for(string $locale): array
     {
@@ -97,7 +98,7 @@ class SearchIndex
         $sections = filled($summary) ? [[null, trim($summary)]] : [];
 
         foreach (ArticleContent::normalize($content) as $index => $block) {
-            $text = trim(preg_replace('/\s+/u', ' ', implode(' ', self::strings($block))));
+            $text = trim(preg_replace('/\s+/u', ' ', str_replace('**', '', implode(' ', self::strings($block)))));
             if ($text !== '') {
                 $sections[] = [$index, $text];
             }

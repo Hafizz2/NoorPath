@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\BadgeResource\Pages;
 use App\Models\Badge;
 use Filament\Forms;
@@ -13,6 +14,7 @@ use Filament\Tables\Table;
 
 class BadgeResource extends Resource
 {
+    use AdminOnly;
     use Translatable;
 
     protected static ?string $model = Badge::class;

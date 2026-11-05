@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\LessonResource\Pages;
 
+use App\Filament\Pages\CourseBuilder;
 use App\Filament\Resources\LessonResource;
 use Filament\Actions;
 use Filament\Resources\Pages\ListRecords;
@@ -17,7 +18,11 @@ class ListLessons extends ListRecords
     {
         return [
             Actions\LocaleSwitcher::make(),
-            Actions\CreateAction::make(),
+            Actions\Action::make('builder')
+                ->label('Open Course Builder')
+                ->icon('heroicon-o-squares-2x2')
+                ->url(CourseBuilder::getUrl()),
+            Actions\CreateAction::make()->color('gray'),
         ];
     }
 }

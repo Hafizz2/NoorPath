@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\PathResource\RelationManagers;
 
+use App\Filament\AdminFields;
 use App\Filament\Resources\LevelResource;
+use App\Models\Level;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\RelationManagers\Concerns\Translatable;
@@ -22,22 +24,16 @@ class LevelsRelationManager extends RelationManager
             ->schema([
                 Forms\Components\TextInput::make('title')
                     ->required()
-                    ->maxLength(255)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(function (string $operation, $state, Forms\Set $set) {
-                        if ($operation === 'create') {
-                            $set('slug', str($state)->slug());
-                        }
-                    }),
-                Forms\Components\TextInput::make('slug')
-                    ->required()
                     ->maxLength(255),
-                Forms\Components\TextInput::make('order')
-                    ->numeric()
-                    ->default(0)
-                    ->required(),
-                Forms\Components\Toggle::make('is_published')
-                    ->default(true),
+                AdminFields::published(),
+                AdminFields::advanced([
+                    AdminFields::slug('level', fn ($record, Forms\Get $get) => Level::query()->where('path_id', $this->getOwnerRecord()->id)),
+                    Forms\Components\TextInput::make('order')
+                        ->label('Position')
+                        ->numeric()
+                        ->default(0)
+                        ->required(),
+                ]),
             ]);
     }
 

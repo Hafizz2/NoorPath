@@ -1,3 +1,33 @@
+# Lesson audio/video uploads (see config/cms.php). Apache + mod_php (XAMPP);
+# hosts running PHP-FPM read public/.user.ini instead.
+<IfModule mod_php.c>
+    php_value upload_max_filesize 64M
+    php_value post_max_size 64M
+    php_value max_execution_time 600
+</IfModule>
+
+# Speed on slow mobile data: compress text, and let phones keep files that never change.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    # Uploads get a new random name each time, so a long cache is safe.
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType audio/mp4 "access plus 30 days"
+    ExpiresByType audio/mpeg "access plus 30 days"
+    ExpiresByType video/mp4 "access plus 30 days"
+    ExpiresByType application/pdf "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+<IfModule mod_headers.c>
+    # Uploaded files are only ever what they claim to be.
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
 # Rihla PWA: install manifest type, and always check for a new service worker.
 AddType application/manifest+json .webmanifest
 <Files "sw.js">

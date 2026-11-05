@@ -11,7 +11,13 @@ use Illuminate\Support\Facades\Storage;
 class ArticleContent
 {
     /** Block fields that hold an uploaded file path. */
-    public const FILE_FIELDS = ['image', 'url', 'poster'];
+    public const FILE_FIELDS = ['image', 'url', 'poster', 'audio', 'video_file', 'file'];
+
+    /** Block fields that hold a list of uploaded file paths (a gallery). */
+    public const FILE_LIST_FIELDS = ['images'];
+
+    /** Repeater lists inside a block, stored as plain lists. */
+    private const LIST_FIELDS = ['cards', 'items', 'options'];
 
     /**
      * Any stored/raw shape → the flat list the app renders: Builder items
@@ -44,6 +50,27 @@ class ArticleContent
                 }
             }
 
+            foreach (self::FILE_LIST_FIELDS as $field) {
+                if (is_array($block[$field] ?? null)) {
+                    $block[$field] = collect($block[$field])->filter(fn ($value) => is_string($value) && $value !== '')->values()->all();
+                }
+            }
+
+            // The upload field keeps {path: original name}; only the name is needed.
+            if (is_array($block['file_name'] ?? null)) {
+                $block['file_name'] = collect($block['file_name'])->first(fn ($value) => is_string($value));
+            }
+
+            foreach (self::LIST_FIELDS as $field) {
+                if (is_array($block[$field] ?? null)) {
+                    $block[$field] = array_values($block[$field]);
+                }
+            }
+
+            if (isset($block['correct'])) {
+                $block['correct'] = (int) $block['correct'];
+            }
+
             if ($block['type'] === 'list') {
                 $block['items'] = collect($block['items'] ?? [])
                     ->map(fn ($listItem) => is_array($listItem) ? $listItem : ['text' => (string) $listItem])
@@ -65,18 +92,42 @@ class ArticleContent
     public static function forApi($content): array
     {
         return array_map(function (array $block) {
+            $stored = $block;
+
             foreach (self::FILE_FIELDS as $field) {
                 if (isset($block[$field]) && is_string($block[$field])) {
                     $block[$field] = self::mediaUrl($block[$field]);
                 }
             }
 
+            foreach (self::FILE_LIST_FIELDS as $field) {
+                if (is_array($block[$field] ?? null)) {
+                    $block[$field] = array_map(fn (string $path) => self::mediaUrl($path), $block[$field]);
+                }
+            }
+
             if ($block['type'] === 'video') {
-                $block['embed_url'] = self::youtubeEmbedUrl($block['video_url'] ?? null);
+                $uploaded = ($block['source'] ?? null) !== 'youtube' && filled($stored['video_file'] ?? null);
+                $block['embed_url'] = $uploaded ? null : self::youtubeEmbedUrl($block['video_url'] ?? null);
+
+                if (! $uploaded) {
+                    unset($block['video_file']);
+                } elseif (blank($block['poster'] ?? null) && MediaOptimizer::hasAutoPoster($stored['video_file'])) {
+                    $block['poster'] = self::mediaUrl(MediaOptimizer::posterPath($stored['video_file']));
+                }
+            }
+
+            if ($block['type'] === 'file' && filled($stored['file'] ?? null) && self::isUpload($stored['file'])) {
+                $block['file_size'] = rescue(fn () => Storage::disk('public')->size($stored['file']), null, false);
             }
 
             return $block;
         }, self::normalize($content));
+    }
+
+    private static function isUpload(string $path): bool
+    {
+        return ! str_starts_with($path, 'http') && ! str_starts_with($path, 'images/');
     }
 
     /** Uploaded path → public URL; bundled assets and absolute URLs pass through. */

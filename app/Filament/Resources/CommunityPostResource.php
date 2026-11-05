@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources;
 
+use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\CommunityPostResource\Pages;
 use App\Filament\Resources\CommunityPostResource\RelationManagers\CommentsRelationManager;
 use App\Models\CommunityPost;
@@ -13,6 +14,8 @@ use Filament\Tables\Table;
 
 class CommunityPostResource extends Resource
 {
+    use AdminOnly;
+
     protected static ?string $model = CommunityPost::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-chat-bubble-left-right';

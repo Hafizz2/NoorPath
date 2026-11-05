@@ -30,7 +30,7 @@ class GuideController extends Controller
     public function show(Guide $guide)
     {
         // Admins may preview drafts from the admin panel.
-        abort_unless($guide->is_published || auth('sanctum')->user()?->isAdmin(), 404);
+        abort_unless($guide->is_published || auth('sanctum')->user()?->canWriteContent(), 404);
 
         return new GuideDetailResource($guide);
     }

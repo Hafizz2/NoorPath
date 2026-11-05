@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Support\JsonGroupTranslationLoader;
+use App\Support\SearchIndex;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
 
@@ -22,6 +23,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Uploads link from wherever the site is served (a domain root, or XAMPP's
+        // htdocs/<project>/public), not a fixed "/storage" that only works at the root.
+        if (! app()->runningInConsole()) {
+            config(['filesystems.disks.public.url' => asset('storage')]);
+        }
+
         // The admin panel's Livewire script is served as a real file from public/vendor/livewire
         // (copied there by composer, see composer.json) instead of Livewire's /livewire/livewire.js
         // route: many servers answer *.js requests themselves and 404 that route, which also
@@ -38,9 +45,9 @@ class AppServiceProvider extends ServiceProvider
         Translatable::fallback(fallbackAny: true);
 
         // Smart search downloads a prebuilt index; rebuild it when content or synonyms change.
-        foreach (\App\Support\SearchIndex::SOURCES as $model) {
-            $model::saved(fn () => \App\Support\SearchIndex::flush());
-            $model::deleted(fn () => \App\Support\SearchIndex::flush());
+        foreach (SearchIndex::SOURCES as $model) {
+            $model::saved(fn () => SearchIndex::flush());
+            $model::deleted(fn () => SearchIndex::flush());
         }
     }
 }

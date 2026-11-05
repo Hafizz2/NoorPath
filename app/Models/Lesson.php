@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\DraftsForEditors;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,7 +14,7 @@ use Spatie\Translatable\HasTranslations;
 
 class Lesson extends Model
 {
-    use HasFactory, HasTranslations;
+    use DraftsForEditors, HasFactory, HasTranslations;
 
     public array $translatable = ['title', 'summary', 'content'];
 
@@ -60,6 +61,23 @@ class Lesson extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(UserLessonProgress::class);
+    }
+
+    /** The first published lesson the learner hasn't finished, in journey order. */
+    public static function nextFor(int $userId): ?self
+    {
+        return static::query()
+            ->where('lessons.is_published', true)
+            ->whereDoesntHave('progress', fn ($q) => $q->where('user_id', $userId)->whereNotNull('completed_at'))
+            ->whereHas('level', fn ($q) => $q->where('is_published', true)->whereHas('path', fn ($q) => $q->where('is_published', true)))
+            ->with(['level.path'])
+            ->join('levels', 'levels.id', '=', 'lessons.level_id')
+            ->join('paths', 'paths.id', '=', 'levels.path_id')
+            ->orderBy('paths.order')
+            ->orderBy('levels.order')
+            ->orderBy('lessons.order')
+            ->select('lessons.*')
+            ->first();
     }
 
     protected static function booted(): void

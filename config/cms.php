@@ -14,6 +14,41 @@ return [
     */
     'default_locale' => env('APP_LOCALE', 'am'),
 
+    // Learners' calendar day: when streaks, daily tasks and reminders roll over.
+    'timezone' => env('LEARNER_TIMEZONE', 'Africa/Addis_Ababa'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lesson media
+    |--------------------------------------------------------------------------
+    |
+    | Uploaded audio and video are compressed with ffmpeg so they load on slow
+    | mobile data (audio → AAC .m4a, video → 720p H.264 .mp4 with a thumbnail).
+    | Without ffmpeg on the server, files are stored as uploaded. Sizes in MB,
+    | before compression; PHP's upload_max_filesize must allow them too.
+    |
+    */
+    'ffmpeg' => env('FFMPEG_PATH', 'ffmpeg'),
+    'max_audio_mb' => (int) env('MAX_AUDIO_MB', 30),
+    'max_video_mb' => (int) env('MAX_VIDEO_MB', 50),
+    'max_file_mb' => (int) env('MAX_FILE_MB', 20),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Phone notifications (Web Push)
+    |--------------------------------------------------------------------------
+    |
+    | Daily reminders and gift notices. Make the keys once with
+    | `php artisan rihla:vapid` and keep them: changing them signs every
+    | learner out of notifications. Without keys, nothing is sent.
+    |
+    */
+    'push' => [
+        'public_key' => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject' => env('VAPID_SUBJECT', 'mailto:'.env('MAIL_FROM_ADDRESS', 'hello@example.com')),
+    ],
+
     // Telegram username (without @) for support and password resets.
     'support_telegram' => env('SUPPORT_TELEGRAM', 'hafiz_j3'),
 
