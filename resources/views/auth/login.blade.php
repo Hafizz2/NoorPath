@@ -16,9 +16,7 @@
         </div>
     </section>
 
-    @if ($errors->any())
-        <div class="noor-card" style="border-radius: 16px; padding: 12px 14px; font-size: 13px; color: var(--np-heart);">{{ $errors->first() }}</div>
-    @endif
+    @include('auth.partials.status')
 
     <form method="POST" action="{{ route('login') }}" class="noor-card" style="margin: 0; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 16px;">
         @csrf

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ProfileFields;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -31,6 +32,8 @@ class AuthController extends Controller
             'password' => Hash::make($data['password']),
             'locale' => $data['locale'] ?? app()->getLocale(),
         ]);
+
+        rescue(fn () => event(new Registered($user))); // "confirm your email"; never blocks signing up
 
         $token = $user->createToken('mobile')->plainTextToken;
 

@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Web\AccountController;
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\EmailController;
 use App\Http\Controllers\Web\LocaleController;
 use App\Models\CommunityPost;
 use App\Models\Guide;
@@ -82,11 +84,21 @@ Route::get('/guides/{guide}', function (Guide $guide) {
     return view('pages.guide-show', ['guide' => $guide]);
 })->name('guides.show');
 
+// Deleting an account: the public page app stores link to, and the in-app confirmation.
+Route::get('/account/delete', [AccountController::class, 'show'])->name('account.delete');
+Route::post('/account/delete', [AccountController::class, 'destroy'])->middleware(['auth', 'throttle:10,1'])->name('account.destroy');
+
+// Email: the confirmation link works without logging in (it's signed).
+Route::get('/email/verify/{id}/{hash}', [EmailController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::view('/forgot-password', 'auth.forgot-password')->name('password.request');
+    Route::get('/forgot-password', [EmailController::class, 'forgotForm'])->name('password.request');
+    Route::post('/forgot-password', [EmailController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [EmailController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [EmailController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
     Route::get('/auth/google/redirect', [AuthController::class, 'redirectToGoogle'])->name('auth.google');
     Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
@@ -94,6 +106,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/email/verify', [EmailController::class, 'notice'])->name('verification.notice');
+    Route::post('/email/verification-notification', [EmailController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
+    Route::post('/email/change', [EmailController::class, 'changeEmail'])->middleware('throttle:3,1')->name('verification.change');
     Route::get('/welcome/details', [AuthController::class, 'showCompleteProfile'])->name('profile.complete');
     Route::post('/welcome/details', [AuthController::class, 'completeProfile'])->name('profile.complete.store');
 

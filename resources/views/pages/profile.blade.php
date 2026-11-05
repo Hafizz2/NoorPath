@@ -187,6 +187,9 @@
             @csrf
             <button type="submit" style="width: 100%; height: 48px; border-radius: 16px; border: none; background: var(--np-heart-soft); color: var(--np-heart); font-weight: 700; font-size: 14px; cursor: pointer;">{{ __('Log out') }}</button>
         </form>
+        @unless (auth()->user()->canWriteContent())
+            <a href="{{ route('account.delete') }}" style="align-self: center; padding: 12px; font-size: 13px; font-weight: 700; color: var(--np-text-muted); text-decoration: underline; text-underline-offset: 3px;">{{ __('Delete my account') }}</a>
+        @endunless
     </section>
 
     <template x-if="supportOpen">

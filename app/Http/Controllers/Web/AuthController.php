@@ -7,6 +7,7 @@ use App\Models\Path;
 use App\Models\User;
 use App\Models\UserLessonProgress;
 use App\Support\ProfileFields;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -45,6 +46,9 @@ class AuthController extends Controller
         if (($data['journey_stage'] ?? null) === 'while') {
             $this->fastTrackExperiencedUser($user);
         }
+
+        // Sends "confirm your email". If mail is down they can resend later; signing up still works.
+        rescue(fn () => event(new Registered($user)));
 
         Auth::login($user);
         $request->session()->regenerate();

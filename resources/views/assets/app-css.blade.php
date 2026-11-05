@@ -620,6 +620,9 @@
     .noor-switch[aria-checked="true"] span { transform: translateX(20px); }
     .noor-switch:disabled { opacity: 0.5; cursor: default; }
 
+    .noor-btn-primary.noor-btn-danger { background: var(--np-danger); color: #fff; }
+    .noor-btn-primary.noor-btn-danger:disabled { opacity: 0.45; }
+
     .noor-btn-telegram { background: var(--np-telegram); color: #fff; }
 
     /* Journey map: the slim progress bar that stays at the top once the big header scrolls away. */

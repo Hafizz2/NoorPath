@@ -23,6 +23,28 @@
     </section>
 
     @auth
+    @include('auth.partials.status')
+
+    {{-- Until the email is confirmed (only required in strict mode, see cms.require_verified_email). --}}
+    @if (! auth()->user()->hasVerifiedEmail() && ! auth()->user()->canWriteContent())
+        <div class="noor-card" style="border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; gap: 12px; align-items: flex-start;">
+                <span class="noor-icon-tile" style="width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; color: var(--np-primary-text);"><x-app-icon name="mail" :size="20" /></span>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
+                    <span style="font-weight: 800; font-size: 15px;">{{ __('Confirm your email') }}</span>
+                    <span style="font-size: 14px; line-height: 1.45; color: var(--np-text-muted); overflow-wrap: anywhere;">{{ __('We sent a link to :email. It keeps your account safe and lets you reset your password.', ['email' => auth()->user()->email]) }}</span>
+                </span>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <form method="POST" action="{{ route('verification.send') }}" style="margin: 0; flex: 1 1 0;">
+                    @csrf
+                    <button type="submit" class="noor-btn-secondary" style="width: 100%; height: 42px;">{{ __('Send the link again') }}</button>
+                </form>
+                <a href="{{ route('verification.notice') }}" class="noor-btn-secondary" style="flex: 1 1 0; height: 42px;">{{ __('Wrong email?') }}</a>
+            </div>
+        </div>
+    @endif
+
     {{-- Gifts and messages from the team (they're also sent to the phone). Tap × to dismiss. --}}
     <div x-data="{
             notices: [],

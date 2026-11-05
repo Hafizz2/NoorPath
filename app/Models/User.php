@@ -2,20 +2,24 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordLink;
+use App\Notifications\VerifyEmailAddress;
 use App\Support\LocalDay;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Panel;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -71,6 +75,22 @@ class User extends Authenticatable implements FilamentUser
     /** Roles that work in the admin panel; everyone else is a learner. */
     public const STAFF_ROLES = ['admin', 'editor'];
 
+    /** Emails and notifications are written in the learner's language. */
+    public function preferredLocale(): string
+    {
+        return $this->locale ?: config('cms.default_locale');
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerifyEmailAddress);
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
+    }
+
     public function canAccessPanel(Panel $panel): bool
     {
         return $this->canWriteContent();
@@ -115,6 +135,21 @@ class User extends Authenticatable implements FilamentUser
         return $last !== null && $last >= LocalDay::today()->subDay()->toDateString()
             ? (int) $this->current_streak_days
             : 0;
+    }
+
+    /**
+     * Deletes the account and everything that is theirs: progress, points,
+     * badges, daily tasks, community posts, phones (cascading foreign keys),
+     * plus their sessions, app tokens and notices.
+     */
+    public function deleteAccount(): void
+    {
+        DB::transaction(function () {
+            $this->tokens()->delete();
+            $this->notifications()->delete();
+            DB::table('sessions')->where('user_id', $this->id)->delete();
+            $this->delete();
+        });
     }
 
     public function pushSubscriptions(): HasMany

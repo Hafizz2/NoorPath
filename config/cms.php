@@ -14,6 +14,11 @@ return [
     */
     'default_locale' => env('APP_LOCALE', 'am'),
 
+    // Must new learners confirm their email before using the app? Off: they can learn
+    // straight away and see a "confirm your email" reminder. Only turn on once the
+    // server can send email (MAIL_* in .env) — otherwise nobody new gets in.
+    'require_verified_email' => (bool) env('REQUIRE_VERIFIED_EMAIL', false),
+
     // Learners' calendar day: when streaks, daily tasks and reminders roll over.
     'timezone' => env('LEARNER_TIMEZONE', 'Africa/Addis_Ababa'),
 

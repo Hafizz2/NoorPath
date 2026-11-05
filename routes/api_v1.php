@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\MentorController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PathController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Web\AccountController;
 use App\Models\City;
 use App\Models\Page;
 use App\Models\SearchMiss;
@@ -49,6 +50,7 @@ Route::get('/community/posts/{post}', [CommunityPostController::class, 'show']);
 Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::delete('/me', [AccountController::class, 'destroyFromApi']);
 
     Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete']);
     Route::post('/questions/{question}/check', [LessonController::class, 'checkAnswer']);

@@ -41,12 +41,18 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            // Deliberately relative (no host) so generated URLs always match whatever
-            // origin actually served the request — avoids images breaking when APP_URL
-            // doesn't match the real dev server host/port (e.g. `php artisan serve` on
-            // a non-default port, or switching between XAMPP/Apache and artisan serve).
+            // For web requests AppServiceProvider replaces this with asset('storage'): the
+            // address that actually served the request, including a subfolder (XAMPP).
             'url' => '/storage',
             'visibility' => 'public',
+            'throw' => false,
+            'report' => false,
+        ],
+
+        // Nightly backups (config/backup.php). Not public. Add an off-site disk too.
+        'backups' => [
+            'driver' => 'local',
+            'root' => storage_path('app/backups'),
             'throw' => false,
             'report' => false,
         ],

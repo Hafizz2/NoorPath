@@ -400,11 +400,14 @@
             });
             return true;
         },
+        /** Stops notifications on this phone: at once on the phone, and on the server when it can be reached. */
         async disable() {
             const subscription = await this.current();
             if (!subscription) return;
-            await apiFetch('/api/v1/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint }) }).catch(() => {});
-            await subscription.unsubscribe();
+            await Promise.allSettled([
+                apiFetch('/api/v1/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint: subscription.endpoint }) }),
+                subscription.unsubscribe(),
+            ]);
         },
     };
 
@@ -428,11 +431,17 @@
         if (last !== null && last !== current && current !== '') noorClearUserCaches();
         try { if (current !== '') localStorage.setItem('rihla-user', current); } catch (e) {}
     })();
+    /*
+     * Signing out (log out, or deleting the account): forget this person's
+     * saved pages and stop their reminders on this phone, so whoever uses
+     * it next doesn't get them. Never waits more than 3 seconds.
+     */
     document.addEventListener('submit', (e) => {
-        if (!e.target.matches('form[action$="/logout"]')) return;
+        if (!e.target.matches('form[action$="/logout"], form[data-signs-out]')) return;
         e.preventDefault();
         try { localStorage.removeItem('rihla-user'); } catch (err) {}
-        noorClearUserCaches().finally(() => e.target.submit());
+        const cleanUp = Promise.allSettled([noorClearUserCaches(), noorPush.disable()]);
+        Promise.race([cleanUp, new Promise((resolve) => setTimeout(resolve, 3000))]).finally(() => e.target.submit());
     }, true);
 
     /** Small "you're offline" / "synced" notice at the top of the screen. */
