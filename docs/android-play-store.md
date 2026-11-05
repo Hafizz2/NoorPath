@@ -31,8 +31,8 @@ Answer the questions:
 | Application name / short name | `Rihla` |
 | Application ID (package) | e.g. `com.example.rihla` — **cannot change after publishing** |
 | Display mode | `standalone` |
-| Status bar / navigation colour | `#1F5C43` (light) |
-| Splash background | `#F6F2EA` |
+| Status bar / navigation colour | `#13294B` (navy) |
+| Splash background | `#FFFFFF` (white, the logo's own background, so the splash is seamless) |
 | Icon | `https://app.example.com/images/icons/icon-512.png` (maskable: `maskable-512.png`) |
 | Signing key | let Bubblewrap create one; **back up the `.keystore` file and its passwords** |
 
@@ -73,7 +73,10 @@ If the app opens with a browser bar at the top, the fingerprints don't match yet
    jemea members' phones from the testing link.
 3. Fill in the store listing (Amharic and English), content rating, data safety
    (the app collects name, email, phone, city — used for the account only), and
-   privacy policy URL: `https://app.example.com/terms`.
+   privacy policy URL: `https://app.example.com/terms`. Account deletion URL:
+   `https://app.example.com/account/delete`. Images: app icon
+   `public/images/icons/icon-512.png`, feature graphic
+   `public/images/brand/play-feature-graphic.png` (1024 × 500).
 4. Promote to *Production* when testing looks good.
 
 ## Updating
@@ -81,6 +84,8 @@ If the app opens with a browser bar at the top, the fingerprints don't match yet
 - **Content, design, features:** deploy the website. No new Android build needed.
 - **Offline app files changed** (`public/sw.js` precache list): bump `VERSION` in
   `public/sw.js` so phones pick up the new files.
+- **New logo:** replace `resources/brand/rihla-logo.png` (the logo on white, as
+  large as you have it), run `php artisan rihla:brand`, bump `VERSION` in `public/sw.js`.
 - **Icon, name, colours, package:** edit `twa-manifest.json` in `rihla-android`, bump
   `appVersionCode`, `bubblewrap build`, upload the new `.aab`.
 

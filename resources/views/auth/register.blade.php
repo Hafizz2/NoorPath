@@ -8,7 +8,7 @@
     <section class="noor-hero-panel" style="margin: -20px -22px -74px; padding-left: 22px; padding-right: 22px;">
         <header style="display: flex; align-items: center; gap: 12px;">
             <a href="{{ route('login') }}" aria-label="{{ __('Back to log in') }}" class="noor-hero-btn"><x-app-icon name="chevron-left" :size="22" /></a>
-            <span style="flex-grow: 1;"></span>
+            <span style="flex-grow: 1; display: flex; justify-content: center;">@include('partials.rihla-logo', ['size' => 54, 'onHero' => true])</span>
             @include('partials.noor-language-switch')
         </header>
         <div style="display: flex; flex-direction: column; gap: 6px;">

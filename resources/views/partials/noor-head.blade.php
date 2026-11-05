@@ -1,12 +1,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#F6F2EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0A110E" media="(prefers-color-scheme: dark)">
+{{-- The phone's status bar matches the navy header at the top of every screen. --}}
+<meta name="theme-color" content="#13294B" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14244A" media="(prefers-color-scheme: dark)">
 <title>@yield('title', 'Rihla')</title>
 
 {{-- Installable app (Android, desktop) and "Add to Home Screen" on iPhone. --}}
 <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+{{-- Logo files are made from resources/brand/rihla-logo.png by `php artisan rihla:brand`. --}}
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/brand/favicon-32.png') }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/icons/icon-192.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/icons/apple-touch-icon.png') }}">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,7 +41,7 @@
         if (theme === 'light' || theme === 'dark') {
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-                m.setAttribute('content', theme === 'dark' ? '#0A110E' : '#F6F2EA');
+                m.setAttribute('content', theme === 'dark' ? '#14244A' : '#13294B');
                 m.removeAttribute('media');
             });
         }

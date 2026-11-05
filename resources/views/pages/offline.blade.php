@@ -5,7 +5,8 @@
 {{-- Shown by the service worker (public/sw.js) for a page that was never opened or downloaded while online. --}}
 @section('content')
 <div style="box-sizing: border-box; min-height: 100vh; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;">
-    <span class="noor-icon-tile" style="width: 72px; height: 72px; border-radius: 24px;"><x-app-icon name="wifi-off" :size="32" /></span>
+    @include('partials.rihla-logo', ['size' => 110])
+    <span class="noor-icon-tile" style="width: 56px; height: 56px; border-radius: 18px;"><x-app-icon name="wifi-off" :size="26" /></span>
     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 320px;">
         <h1 class="noor-display" style="margin: 0; font-size: 24px;">{{ __('You are offline') }}</h1>
         <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--np-text-muted);">{{ __('This page has not been saved on your phone yet. Pages you opened before, and journeys you downloaded, still work.') }}</p>

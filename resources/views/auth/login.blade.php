@@ -5,11 +5,12 @@
 @section('content')
 <div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 20px 22px 28px; display: flex; flex-direction: column; gap: 18px;" x-data="{ show: false }">
     <section class="noor-hero-panel" style="margin: -20px -22px -74px; padding-left: 22px; padding-right: 22px;">
-        <header style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-            @include('partials.rihla-logo', ['size' => 30, 'wordmark' => true, 'onHero' => true])
+        <header style="display: flex; align-items: center; justify-content: flex-end; gap: 12px;">
             @include('partials.noor-language-switch')
         </header>
-        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 14px;">
+        {{-- The first screen of the app: the logo is the welcome. --}}
+        @include('partials.rihla-logo', ['size' => 150, 'onHero' => true, 'style' => 'align-self: center; margin-top: -8px;'])
+        <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
             <span class="noor-eyebrow">{{ __('Assalamu alaikum') }}</span>
             <h1 class="noor-display" style="margin: 0; font-size: 34px; line-height: 1.1;">{{ __('Welcome back') }}</h1>
             <p class="noor-hero-sub">{{ __('Assalamu alaikum. Pick up where you stopped.') }}</p>

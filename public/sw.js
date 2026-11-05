@@ -10,7 +10,7 @@
  *
  * Bump VERSION when the precached app shell changes.
  */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const STATIC_CACHE = 'rihla-static-' + VERSION;
 const PAGES_CACHE = 'rihla-pages';   // also filled by noorDownloads (Download for offline)
 const API_CACHE = 'rihla-api';
@@ -23,6 +23,7 @@ const PRECACHE = [
     BASE + 'vendor/alpine-3.14.9.min.js',
     BASE + 'manifest.webmanifest',
     BASE + 'images/icons/icon-192.png',
+    BASE + 'images/brand/rihla-logo.webp', // shown on the offline screen
 ];
 
 // Lesson audio/video (and PDFs): saved only by "Download for offline", never cached on the way past.

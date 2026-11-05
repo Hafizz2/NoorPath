@@ -28,6 +28,11 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // The Rihla logo on its white plate (made by `php artisan rihla:brand`), same in light and dark mode.
+            ->brandName('Rihla')
+            ->brandLogo(asset('images/brand/rihla-logo.webp'))
+            ->brandLogoHeight('3.25rem')
+            ->favicon(asset('images/brand/favicon-32.png'))
             ->colors([
                 'primary' => Color::Amber,
             ])
