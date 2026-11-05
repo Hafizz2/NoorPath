@@ -91,7 +91,7 @@
                 <div class="noor-card" :style="'position: absolute; left: ' + ribbonLeft(chapter) + 'px; top: ' + (chapter.y - 6) + 'px; width: ' + ribbonWidth() + 'px; height: 60px; box-sizing: border-box; padding: 0 10px 0 16px; border-radius: 16px; display: flex; align-items: center; gap: 10px;'">
                     <span style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0;">
                         <span class="noor-eyebrow" style="font-size: 12px; letter-spacing: 0.5px; text-transform: none;" x-text="t('Chapter :number', { number: chapter.number })"></span>
-                        <span class="noor-display" style="font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" x-text="chapter.title" :title="chapter.title"></span>
+                        <span class="noor-display" style="font-size: 15px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;" x-text="chapter.title" :title="chapter.title"></span>
                     </span>
                     <span :style="'width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--np-primary) ' + (chapter.total ? chapter.completed / chapter.total * 360 : 0) + 'deg, var(--np-surface-2) 0deg);'"><span style="width: 32px; height: 32px; border-radius: 50%; background: var(--np-surface); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;" x-text="chapter.completed + '/' + chapter.total"></span></span>
                 </div>
@@ -112,7 +112,7 @@
                     </template>
 
                     <template x-if="node.state === 'locked'">
-                        <span :style="'position: absolute; left: ' + edgeClamp(node.x, 130) + 'px; top: ' + (node.y + 66) + 'px; width: 130px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
+                        <span :style="'position: absolute; left: ' + edgeClamp(node.x, LABEL_WIDTH) + 'px; top: ' + (node.y + 66) + 'px; width: ' + LABEL_WIDTH + 'px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text-muted); overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title"></span>
                     </template>
 
                     {{-- completed --}}
@@ -123,7 +123,7 @@
                                     <x-app-icon name="star-filled" :size="14" ::style="'color: ' + (s < node.stars ? 'var(--np-accent)' : 'var(--np-border-strong)')" />
                                 </template>
                             </div>
-                            <span :style="'position: absolute; left: ' + edgeClamp(node.x, 140) + 'px; top: ' + (node.y + 82) + 'px; width: 140px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title" :title="node.title"></span>
+                            <span :style="'position: absolute; left: ' + edgeClamp(node.x, LABEL_WIDTH) + 'px; top: ' + (node.y + 82) + 'px; width: ' + LABEL_WIDTH + 'px; box-sizing: border-box; padding: 4px 8px; border-radius: 10px; background: var(--np-surface); border: 1px solid var(--np-border); text-align: center; font-size: 13px; font-weight: 700; color: var(--np-text); overflow-wrap: anywhere; line-height: 1.25;'" x-text="node.title"></span>
                             <a :href="noorUrl('/lessons/' + node.id)" :aria-label="t('Level :number', { number: i+1 }) + ', ' + node.title + ', ' + t(':count stars', { count: node.stars })"
                                :style="'position: absolute; left: calc(' + node.x + '% - 32px); top: ' + node.y + 'px; width: 64px; height: 64px; border-radius: 50%; background: var(--np-primary); box-shadow: 0 0 0 5px var(--np-bg); display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--np-on-primary);'"
                                class="noor-display"><span x-text="i+1"></span><span style="position: absolute; right: -3px; top: -3px; width: 24px; height: 24px; border-radius: 50%; background: var(--np-accent); color: #0B1220; border: 2px solid var(--np-bg); display: flex; align-items: center; justify-content: center;"><x-app-icon name="check" :size="12" /></span></a>
@@ -202,6 +202,7 @@
             userInitial: {{ Js::from(auth()->check() ? mb_substr(auth()->user()->name, 0, 1) : 'N') }},
             pathProgressPercent: 0,
             compact: false,
+            LABEL_WIDTH: 150,
             completedTotal: 0,
             lessonTotal: 0,
             bar: null,
@@ -224,8 +225,30 @@
                 }
             },
 
+            /** How far below a lesson's circle its name label ends (labels sit under completed and locked lessons). */
+            labelBottom(lesson) {
+                if (lesson.state === 'current') return 100; // no label: just the big circle
+                const top = lesson.state === 'completed' ? 82 : 66;
+                return top + this.labelLines(lesson.title) * 16.25 + 10;
+            },
+            /** Lines a lesson name needs in its label, measured with the app's own font so long names show in full. */
+            labelLines(title) {
+                // Kept outside Alpine's reactive data: a proxied canvas context can't measure.
+                const measure = (window.noorTextMeasure ??= document.createElement('canvas').getContext('2d'));
+                measure.font = '700 13px ' + getComputedStyle(document.body).fontFamily;
+                const available = this.LABEL_WIDTH - 18;
+                let lines = 1, width = 0;
+                for (const word of String(title || '').split(/\s+/).filter(Boolean)) {
+                    const w = measure.measureText(word + ' ').width;
+                    if (width > 0 && width + w > available) { lines++; width = 0; }
+                    width += w;
+                    while (width > available) { lines++; width -= available; } // one very long word
+                }
+                return lines;
+            },
+
             build() {
-                const gap = 130; // vertical space between two lessons within the same chapter
+                const gap = 130; // vertical space between two lessons within the same chapter (more under a long name)
                 const chapterGap = 210; // extra space between chapters, to fit a ribbon with room to spare
                 const trophyY = 170; // clears the map's own header (64px tall) with 100px+ to spare
                 const topNodeY = trophyY + 220; // topmost (last) lesson, well clear of the trophy + its label
@@ -247,14 +270,20 @@
                 // Walk from the topmost lesson down to the first, growing y as we
                 // go; a chapter boundary gets the wider chapterGap so its ribbon
                 // has room, everything else gets the normal gap.
+                // Each lesson's label hangs below it, so the space under a lesson grows with its name.
+                // A chapter ribbon sits under the chapter's first lesson, below that lesson's label.
+                flat.forEach(l => { l.ribbonOffset = Math.max(136, this.labelBottom(l) + 14); });
                 const ys = new Array(total);
                 ys[total - 1] = topNodeY;
                 for (let i = total - 2; i >= 0; i--) {
-                    const stepGap = (flat[i].levelIndex !== flat[i + 1].levelIndex) ? chapterGap : gap;
+                    const upper = flat[i + 1];
+                    const stepGap = (flat[i].levelIndex !== upper.levelIndex)
+                        ? Math.max(chapterGap, upper.ribbonOffset + 74)
+                        : Math.max(gap, this.labelBottom(upper) + 26);
                     ys[i] = ys[i + 1] + stepGap;
                 }
 
-                this.totalHeight = ys[0] + 300; // first lesson + its chapter card, clear of the "continue" bar
+                this.totalHeight = total ? ys[0] + flat[0].ribbonOffset + 164 : 600; // first lesson + its chapter card, clear of the "continue" bar
 
                 this.nodes = flat.map((l, i) => {
                     const x = 50 + 34 * Math.sin(i * 0.95);
@@ -276,7 +305,7 @@
                     const startNode = this.nodes[firstLessonGlobalIndex];
                     // In the chapterGap below the chapter's first lesson: clear of that lesson's circle,
                     // halo and label (~115px), and above the previous chapter's last lesson (+210px).
-                    const midY = startNode ? startNode.y + 136 : topNodeY;
+                    const midY = startNode ? startNode.y + flat[firstLessonGlobalIndex].ribbonOffset : topNodeY;
                     return {
                         id: level.id,
                         number: li + 1,
