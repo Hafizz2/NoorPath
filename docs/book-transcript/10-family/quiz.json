@@ -1,0 +1,44 @@
+{
+  "family-01": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) ስለ ጋብቻ «ከኔ ፈለግ የወጣ ...» በማለት ምን አሉ?","options_am":["ከኔ አይደለም","ይቀጣል","ሱና ሰራ","ምንም"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 4776 /ሙስሊም 1401)"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ዝምድናን ቆራጭ» ምን አይሆንም አሉ?","options_am":["ጀነት አይገባም","ሀብታም አይሆንም","አያገባም","አይጾምም"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 5638 /ሙስሊም 2556)"},
+    {"type":"true_false","question_am":"ኢስላም ወላጆች ከሸመገሉ በኋላ «ፎህ» እንኳ እንዳንላቸው አዟል፡፡","correct_index":0,"explanation_am":"(አል ኢስራእ 23)"},
+    {"type":"choice","question_am":"«ሁላችሁም እረኞች ናችሁ» በሚለው ሐዲስ መሰረት አባወራ ምን ነው?","options_am":["በቤተሰቡ ላይ እረኛ፤ ስለነርሱ ተጠያቂ","ተጠያቂ አይደለም","የቤቱ እንግዳ","ለራሱ ብቻ ተጠያቂ"],"correct_index":0}
+  ],
+  "family-02": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) ጓደኝነቱ ከሁሉ እንዲጠበቅለት የሚገባው ማን ነው ሲባሉ ስንት ጊዜ «እናትህ» አሉ?","options_am":["ሦስት ጊዜ፤ ከዚያም አባትህ","አንድ ጊዜ","ሁለት ጊዜ","አራት ጊዜ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 5626 / ሙስሊም 2548)"},
+    {"type":"true_false","question_am":"በኢስላም ሴት ከጋብቻ በኋላም በአባቷ ስም መጠራቷ ይቀጥላል፡፡","correct_index":0},
+    {"type":"true_false","question_am":"ኢስላም ለሴት ልጅ ባሏን የመምረጥ ነፃነት ሰጥቷል፡፡","correct_index":0},
+    {"type":"choice","question_am":"በኢስላም የወንድና የሴት ግንኙነት ምን ዓይነት ነው?","options_am":["የመደጋገፊያ ግንኙነት","የሽኩቻ ግንኙነት","የፉክክር ግንኙነት","ግንኙነት የለም"],"correct_index":0}
+  ],
+  "family-03": [
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ ለአንድ ወንድ መሕረም (ሊያገባት የማይችል) የሆነችው የትኛዋ ነው?","options_am":["የአጎቱ ልጅ","የሚስቱ እናት","የአክስቱ ልጅ","የወንድሙ ሚስት"],"correct_index":1},
+    {"type":"true_false","question_am":"አንድ ወንድ ከባዕድ ሴት ጋር ማንም በማያያቸው ስፍራ ለብቻቸው መገናኘት (ኸልዋ) ክልክል ነው፡፡","correct_index":0,"explanation_am":"(አል ቲርሚዚ 2165)"},
+    {"type":"order","question_am":"የሂጃብ ሦስቱን መስፈርቶች በመጽሐፉ ቅደም ተከተል አስቀምጥ","options_am":["መሸፈን ያለበትን ሰውነት በጠቅላላ መሸፈን","ሰፊ መሆን፤ ቅርጽ የማያወጣ","ወፍራም መሆን፤ የማያሳይ"],"correct_index":0},
+    {"type":"choice","question_am":"የጡት እናት የምትባለው ማን ናት?","options_am":["በመጀመሪያዎቹ ሁለት ዓመታት አምስት ጊዜ ጠግቦ የጠባት ሴት","አንድ ጊዜ ያጠባችው ሴት","ያሳደገችው ሴት","የአባቱ ሚስት"],"correct_index":0},
+    {"type":"true_false","question_am":"ዓይንን መስበር በኢንተርኔት የሚሰራጩ የተከለከሉ ነገሮችንም ይመለከታል፡፡","correct_index":0}
+  ],
+  "family-04": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) ሚስትን ስትመርጥ ምንን ምረጥ አሉ?","options_am":["ባለ ሃይማኖቷን","ሀብታሟን","ቆንጆዋን","ዝነኛዋን"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 4802 / ሙስሊም 1466)"},
+    {"type":"true_false","question_am":"ሙስሊም ሴትን ለመጽሐፍ ተከታይ (ክርስቲያን ወይም አይሁድ) ወንድ መዳር ይፈቀዳል፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ባል ሙስሊም መሆን አለበት፡፡"},
+    {"type":"true_false","question_am":"ሚስት ባለ ሃብት ብትሆንም ባል ወጪዋን የመሸፈን ግዴታ አለበት፡፡","correct_index":0},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) ሴትን ከምን ጋር አመሳሰሉ?","options_am":["ከጎን አጥንት","ከአበባ","ከብርሃን","ከውሃ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 3153 / ሙስሊም 1468)"},
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ የባል መብት የሆነው የትኛው ነው?","options_am":["በባል ፈቃድ ካልሆነ ከቤት አለመውጣት","ሚስት ገንዘቡን ማስተዳደር","ሚስት ሁልጊዜ መጾም","ምንም"],"correct_index":0}
+  ],
+  "family-05": [
+    {"type":"choice","question_am":"በኢስላም አንድ ወንድ በአንድ ጊዜ ስንት ሚስት ሊኖረው ይችላል?","options_am":["እስከ አራት","እስከ ሁለት","ገደብ የለውም","አንድ ብቻ"],"correct_index":0,"explanation_am":"(አል ኒሳእ 3)"},
+    {"type":"true_false","question_am":"በሚስቶች መካከል በልባዊ ፍቅር እኩል መሆን ግዴታ ነው፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ በፍቅር ማስተካከል አይቻልም (አል ኒሳእ 129)፤ ግዴታው በወጪና በግልጽ ቁሳዊ ጉዳዮች ፍትሃዊ መሆን ነው፡፡"},
+    {"type":"true_false","question_am":"አንዲትን ሴት ከእህቷ ጋር በአንድ ጊዜ ማግባት ይፈቀዳል፡፡","correct_index":1}
+  ],
+  "family-06": [
+    {"type":"true_false","question_am":"በኢስላም ጋብቻን ለተወሰነ የጊዜ ገደብ ብቻ መፈፀም ይፈቀዳል፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ጨርሶ አይፈቀድም፡፡"},
+    {"type":"choice","question_am":"ባሏ ሊፈታት ፈቃደኛ ያልሆነና አብራው መኖር ያልቻለች ሴት ምን ማድረግ ትችላለች?","options_am":["ዳኛ ዘንድ ሄዳ እራሷን ማስፈታት","ምንም ማድረግ አትችልም","ራሷ ፍቺ ማወጅ","ከቤት መሸሽ"],"correct_index":0},
+    {"type":"choice","question_am":"ለሦስተኛ ጊዜ የተፈታች ሴት ወደ መጀመሪያ ባሏ መመለስ የምትችለው መቼ ነው?","options_am":["ሌላ ትክክለኛ ጋብቻ ፈፅማ ከተፈታች በኋላ","በፈለገች ጊዜ","አንድ ወር ከጠበቀች በኋላ","በፍፁም አትችልም"],"correct_index":0}
+  ],
+  "family-07": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ከበዱ የከበዱ ወንጀሎች» ብለው የጠቀሱት የትኞቹን ናቸው?","options_am":["በአላህ ማጋራትና በወላጆች ላይ ማመፅ","መዋሸትና መስረቅ","መተኛትና መብላት","ሠላት ማዘግየትና መሳቅ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 5918)"},
+    {"type":"true_false","question_am":"ወላጆች ከሃዲያን ቢሆኑም ልጅ በቅርቢቱ ዓለም በመልካም ሊተዳደራቸው ይገባል፡፡","correct_index":0,"explanation_am":"(አል ሉቅማን 15)"},
+    {"type":"true_false","question_am":"ወላጆች በአላህ ላይ እንዲያምፅ ቢያዙ እነርሱን መታዘዝ ግዴታ ነው፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ በፈጣሪ ላይ እያመፁ ለፍጡራን መታዘዝ አይፈቀድም፡፡"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «አላህን ፍሩ ...» በልጆቻችሁ መካከል ምን ሁኑ አሉ?","options_am":["ፍትሃዊ ሁኑ","ጨካኝ ሁኑ","ሴቶቹን አስበልጡ","ወንዶቹን አስበልጡ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 2447 / ሙስሊም 1623)"}
+  ]
+}
