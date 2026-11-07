@@ -1,0 +1,32 @@
+{
+  "food-01": [
+    {"type":"choice","question_am":"በምግብና መጠጥ ዙሪያ ያለው መሰረታዊ መመሪያ ምንድነው?","options_am":["ለብቻቸው ተነጥለው የተከለከሉት ሲቀሩ ሁሉም የተፈቀዱ ናቸው","ሁሉም የተከለከሉ ናቸው","ስጋ ብቻ የተፈቀደ ነው","አትክልት ብቻ የተፈቀደ ነው"],"correct_index":0},
+    {"type":"true_false","question_am":"ሐላል ምግብ ዱዓ ተቀባይነት እንዲያገኝ የግድ ነው፡፡","correct_index":0},
+    {"type":"true_false","question_am":"አዕምሮን የሚያስቱና ጤናን የሚጎዱ ካልሆኑ በስተቀር ከምድር የሚበቅሉ ተክሎች ሁሉ ሊበሉ ይፈቀዳሉ፡፡","correct_index":0}
+  ],
+  "food-02": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ማንኛውም አስካሪ ነገር ምን ነው» አሉ?","options_am":["ኸምር ነው፤ ማንኛውም ኸምር ደግሞ ሐራም ነው","መድሃኒት ነው","በትንሹ ይፈቀዳል","ከፍራፍሬ ከሆነ ሐላል ነው"],"correct_index":0,"explanation_am":"(ሙስሊም 2003)"},
+    {"type":"true_false","question_am":"ከጭማቂ ወይም ከቸኮሌት ጋር ተቀላቅሎ የተዘጋጀ አስካሪ ነገር ኸምር አይደለም፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ማንኛውም አዕምሮን የጋረደ ነገር በየትኛውም መንገድ ቢዘጋጅም ኸምር ነው፡፡"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) በኸምር ዙሪያ ስንት ሰዎችን ረገሙ?","options_am":["አስር","ሁለት","አምስት","አንድ"],"correct_index":0,"explanation_am":"(አል ቲርሚዚ 1295)"},
+    {"type":"true_false","question_am":"አደንዛዥ እጽን መጠቀም ከታላላቅ ወንጀሎችና ሃጢአቶች መካከል ነው፡፡","correct_index":0}
+  ],
+  "food-03": [
+    {"type":"true_false","question_am":"ሞቶ የተገኘ አሳ መብላት ይፈቀዳል፡፡","correct_index":0,"explanation_am":"«ሁለት ሙት ነገሮች ተፈቅደውልናል፤ አሳና አንበጣ፡፡» (ኢብኑ ማጃህ 3228)"},
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ መብላት የተፈቀደው የትኛው ነው?","options_am":["አንበጣ","ቁራ","አንበሳ","የቤት አህያ"],"correct_index":0},
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ መብላት የተከለከለው የትኛው ነው?","options_am":["አሳማ","ፍየል","በግ","ዶሮ"],"correct_index":0},
+    {"type":"true_false","question_am":"ስጋ በሊታ የሆኑ አውሬዎችና አዕዋፍ መብላት ክልክል ነው፡፡","correct_index":0}
+  ],
+  "food-04": [
+    {"type":"order","question_am":"የኢስላማዊ አስተራረድ መስፈርቶችን በመጽሐፉ ቅደም ተከተል አስቀምጥ","options_am":["ለማረድ ብቃት ያለው አራጅ","የሚቆርጥና ደም የሚያፈስ መሳሪያ","«ቢስሚላህ» ማለት","የአየር ቧንቧን፣ ጉሮሮንና የደም ጋኖችን መቁረጥ"],"correct_index":0},
+    {"type":"true_false","question_am":"የመጽሐፍቱ ባለቤቶች (አይሁድና ክርስቲያኖች) ኢስላማዊውን አስተራረድ ተከትለው ያረዱትን መብላት ይፈቀዳል፡፡","correct_index":0},
+    {"type":"true_false","question_am":"እንስሳውን በኤሌክትሪክ ንዝረት በማቃጠል መግደል ይፈቀዳል፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ እርም ነው፤ አይፈቀድም፡፡"},
+    {"type":"choice","question_am":"ለመዝናናት ብቻ ያደኑትን ሳይበሉ እንስሳትን ማደን ምን ፍርድ አለው?","options_am":["ክልክል ነው","ሱና ነው","ይፈቀዳል","ግዴታ ነው"],"correct_index":0}
+  ],
+  "food-05": [
+    {"type":"choice","question_am":"መብላት ከመጀመር በፊት ምን ይባላል?","options_am":["«ቢስሚላህ»","«አልሐምዱሊላህ»","«አሚን»","«ሱብሓነላህ»"],"correct_index":0},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) በግራ እጅ እንዳንበላ የከለከሉት ለምንድነው?","options_am":["ሸይጣን የሚበላው በግራ እጁ ስለሆነ","ግራ እጅ ደካማ ስለሆነ","ልማድ ስለሆነ","ምክንያት የለም"],"correct_index":0,"explanation_am":"(ሙስሊም 2019)"},
+    {"type":"true_false","question_am":"ነብዩ (ሰ.ዐ.ወ) ያልወደዱትን ምግብ ነውሩን ይናገሩ ነበር፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ አንዴም ምግብን አነውረው አያውቁም፤ ከጠሉት ይተውታል፡፡"},
+    {"type":"choice","question_am":"ሆድን እንዴት መከፋፈል እንዳለበት ነብዩ (ሰ.ዐ.ወ) አስተማሩ?","options_am":["አንድ ሦስተኛ ለምግብ፣ አንድ ሦስተኛ ለመጠጥ፣ አንድ ሦስተኛ ለአየር","ሙሉውን ለምግብ","ግማሹን ለምግብ ግማሹን ለመጠጥ","ምንም ገደብ የለም"],"correct_index":0},
+    {"type":"true_false","question_am":"በወርቅና በብር ዕቃዎች መመገብ ክልክል ነው፡፡","correct_index":0}
+  ]
+}
