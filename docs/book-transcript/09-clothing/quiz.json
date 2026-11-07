@@ -1,0 +1,19 @@
+{
+  "clothing-01": [
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ ልብስ የሚፈጽመው የትኛው ነው?","options_am":["ሃፍረተ ገላን ይሸፍናል፤ ከሙቀትና ከውርጭ ይጠብቃል","ሰውን ሀብታም ያደርጋል","ሠላትን ይተካል","ምንም"],"correct_index":0},
+    {"type":"true_false","question_am":"ሙእሚን ለሠላትና ከሰዎች ጋር ለመደባለቅ የሚለብሰው ልብስ የሚያምርና ንጹህ መሆን አለበት፡፡","correct_index":0,"explanation_am":"(አል አዕራፍ 31)"},
+    {"type":"choice","question_am":"አላህ «የተሻለው ልብስ» ያለው የትኛውን ነው?","options_am":["አላህን የመፍራት ልብስ","የሐር ልብስ","ውድ ልብስ","ነጭ ልብስ"],"correct_index":0,"explanation_am":"(አል አዕራፍ 26)"}
+  ],
+  "clothing-02": [
+    {"type":"true_false","question_am":"ኢስላም ሙስሊሞች የሚለብሱትን የተወሰነ የልብስ ዓይነት ወስኗል፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ድንበር ማለፍ የሌለባቸው እስከሆኑ ድረስ ሁሉም የልብስ ዓይነቶች ሕጋዊ ናቸው፡፡"},
+    {"type":"match","question_am":"መሰረታዊውን መመሪያ አዛምድ","options_am":[["ልብስና ማህበራዊ ጉዳዮች","መሰረቱ የተፈቀደ ነው"],["አምልኮ","መሰረቱ የተከለከለ ነው፤ በማስረጃ ካልሆነ"]],"correct_index":0},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ብሉ፣ መጽውቱ፣ ልበሱ» ያሉት በምን ሁኔታ ነው?","options_am":["ያለማባከንና ያለኩራት","በፈለጋችሁት መጠን","በዓመት አንድ ጊዜ","በዒድ ቀን ብቻ"],"correct_index":0,"explanation_am":"(አል ነሳኢ 2559)"}
+  ],
+  "clothing-03": [
+    {"type":"match","question_am":"ሀፍረተ ገላን አዛምድ","options_am":[["ወንድ","ከእንብርቱ እስከ ጉልበቱ"],["ሴት (ለባዕድ ወንዶች ፊት)","ከመዳፎቿና ከፊቷ በስተቀር ሰውነቷ በጠቅላላ"]],"correct_index":0},
+    {"type":"true_false","question_am":"ወንዶች የሴቶችን ልብስ፣ ሴቶች የወንዶችን ልብስ መልበሳቸው ክልክል ነው፡፡","correct_index":0,"explanation_am":"(አቡ ዳዉድ 4098)"},
+    {"type":"choice","question_am":"በወንዶች ላይ እርም የተደረጉት ሁለቱ ነገሮች የትኞቹ ናቸው?","options_am":["የተፈጥሮ ሐርና ወርቅ","ጥጥና ሱፍ","ብርና መዳብ","ቆዳና ሐር ያልሆነ ጨርቅ"],"correct_index":0},
+    {"type":"true_false","question_am":"በሀገሩ ሰፊው ሕዝብ የሚለብሰውን ልብስ መልበስ ከከሃዲያን ጋር መመሳሰል ነው፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ነብዩ (ሰ.ዐ.ወ) ከተከለከለው ውጭ የቁረይሽ ሰዎች ይለብሱት የነበረውን ልብስ ይለብሱ ነበር፡፡"},
+    {"type":"choice","question_am":"በዱንያ የታዋቂነት ልብስ የለበሰ ሰውን አላህ በትንሳኤ ቀን ምን ያለብሰዋል?","options_am":["የውርደት ልብስ","የክብር ልብስ","ምንም","የሐር ልብስ"],"correct_index":0,"explanation_am":"(አህመድ 5664 ኢብኑ ማጃህ 3607)"}
+  ]
+}
