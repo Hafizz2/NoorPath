@@ -25,7 +25,8 @@ class ImportContent extends Command
             return self::FAILURE;
         }
 
-        $replace = ! $this->option('keep');
+        $data = json_decode((string) file_get_contents($file), true);
+        $replace = ! $this->option('keep') && isset($data['paths']); // guides-only files never wipe journeys
         if ($replace && ! $this->confirm('This deletes ALL current journeys, lessons, quizzes and learners\' lesson progress, then imports the file. Continue?')) {
             return self::FAILURE;
         }
@@ -33,7 +34,7 @@ class ImportContent extends Command
         $importer = ContentImporter::fromFile($file, $replace);
 
         $this->info(sprintf(
-            'Imported %d journeys, %d chapters, %d lessons, %d quiz questions.',
+            'Imported %d journeys, %d chapters, %d lessons, %d quiz questions, %d guides.',
             ...array_values($importer->counts),
         ));
 

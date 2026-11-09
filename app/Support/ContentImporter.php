@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Guide;
 use App\Models\Lesson;
 use App\Models\Path;
 use Illuminate\Support\Facades\DB;
@@ -35,13 +36,19 @@ class ContentImporter
     ];
 
     /** @var array<string, int> */
-    public array $counts = ['paths' => 0, 'levels' => 0, 'lessons' => 0, 'questions' => 0];
+    public array $counts = ['paths' => 0, 'levels' => 0, 'lessons' => 0, 'questions' => 0, 'guides' => 0];
 
     public static function fromFile(string $path, bool $replaceExisting = true): self
     {
         $data = json_decode((string) file_get_contents($path), true);
-        if (! is_array($data) || ! isset($data['paths'])) {
-            throw new InvalidArgumentException("{$path} is not a content file (no \"paths\").");
+        if (! is_array($data) || (! isset($data['paths']) && ! isset($data['guides']))) {
+            throw new InvalidArgumentException("{$path} is not a content file (no \"paths\" or \"guides\").");
+        }
+
+        // A guides-only file never wipes the journeys.
+        if (! isset($data['paths'])) {
+            $replaceExisting = false;
+            $data['paths'] = [];
         }
 
         return tap(new self)->import($data, $replaceExisting);
@@ -80,7 +87,30 @@ class ContentImporter
                     }
                 }
             }
+
+            foreach ($data['guides'] ?? [] as $g) {
+                $this->importGuide($g);
+            }
         });
+    }
+
+    /** Standalone guides (Guides tab), matched by slug so re-importing updates them. */
+    private function importGuide(array $g): void
+    {
+        if (! array_key_exists($g['category'] ?? '', config('cms.guide_categories'))) {
+            throw new InvalidArgumentException("Guide {$g['id']}: unknown category \"".($g['category'] ?? '').'".');
+        }
+
+        Guide::updateOrCreate(['slug' => $g['id']], $this->withoutEmpty([
+            'category' => $g['category'],
+            'title' => $this->translations($g, 'title'),
+            'summary' => $this->translations($g, 'summary'),
+            'content' => array_map(fn ($content) => $this->blocks($content), $this->translations($g, 'content')),
+            'order' => $g['order'] ?? 0,
+            'is_featured' => $g['is_featured'] ?? false,
+            'is_published' => $g['is_published'] ?? true,
+        ]));
+        $this->counts['guides']++;
     }
 
     private function importLesson(int $levelId, array $x): void
