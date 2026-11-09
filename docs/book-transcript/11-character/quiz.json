@@ -1,0 +1,27 @@
+{
+  "character-01": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «የተላኩት ... ላሟላ ዘንድ ነው» ያሉት ምንን ነው?","options_am":["መልካም ስነ-ምግባሮችን","ሀብትን","ስልጣንን","ቋንቋን"],"correct_index":0,"explanation_am":"(አል በይሃቂ 21301)"},
+    {"type":"choice","question_am":"በኢማኑ በላጩ አማኝ ማን ነው?","options_am":["በስነምግባሩ በላጫችሁ","ብዙ የሚጾመው","ሀብታሙ","በዕድሜ ትልቁ"],"correct_index":0,"explanation_am":"(አል ቲርሚዚ 1162 /አቡ ዳውድ 4682)"},
+    {"type":"choice","question_am":"የኢማን ዝቅተኛው ደረጃ ምንድነው?","options_am":["ከመንገድ ላይ ቆሻሻን ማስወገድ","መጾም","ሐጅ","ዘካ"],"correct_index":0,"explanation_am":"(ሙስሊም 35)"},
+    {"type":"true_false","question_am":"በትንሳኤ ቀን በሚዛን ላይ ከጥሩ ስነ-ምግባር የበለጠ የሚከብድ ነገር የለም፡፡","correct_index":0,"explanation_am":"(አል ቲርሚዚ 2003)"}
+  ],
+  "character-02": [
+    {"type":"true_false","question_am":"ከሃይማኖት ካልተጋደሉን ሙስሊም ካልሆኑ ሰዎች ጋር መልካም መዋልና ማስተካከል ይፈቀዳል፡፡","correct_index":0,"explanation_am":"(አል ሙምተሒና 8)"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) እንደነገሩን አንዲት ሴት ለምን እሳት ገባች?","options_am":["ድመትን አስራ በረሃብ በመግደሏ","ባለመጾሟ","ገንዘብ በማጣቷ","በመዋሸቷ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 3140/ ሙስሊም 2619)"},
+    {"type":"choice","question_am":"የተጠማ ውሻን ያጠጣው ሰው ምን አገኘ?","options_am":["አላህ ወንጀሉን ማረው","ምንም","ተቀጣ","ሀብት"],"correct_index":0,"explanation_am":"«ነፍስ ባለው ነገር ሁሉ ውስጥ ምንዳ አለ፡፡» (አል ቡኻሪ 5663 / ሙስሊም 2244)"},
+    {"type":"choice","question_am":"ሰዓቲቱ (ቂያማ) ስትከሰት በእጁ ችግኝ የያዘ ሰው ምን ያድርግ?","options_am":["ከቻለ ይትከላት","ይጣላት","ይሽሽ","ይሽጣት"],"correct_index":0,"explanation_am":"(አህመድ 12981)"}
+  ],
+  "character-03": [
+    {"type":"true_false","question_am":"ነብዩ (ሰ.ዐ.ወ) በቤት ውስጥ ስራ ቤተሰባቸውን ይረዱ ነበር፡፡","correct_index":0,"explanation_am":"(አል ቡኻሪ 5048)"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) አላህ ይዘንለት ያሉት ማንን ነው?","options_am":["ሲሸጥ፣ ሲገዛና ሲፋረድ ገር የሆነን ሰው","ብዙ ገንዘብ ያለውን","ዝምተኛውን","ብቻውን የሚኖረውን"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 1970)"},
+    {"type":"true_false","question_am":"በጦርነት ጊዜ ሕፃናትን፣ ሽማግሌዎችንና ሴቶችን መግደል ኢስላም ከልክሏል፡፡","correct_index":0},
+    {"type":"choice","question_am":"ኢስላም በጦርነት ጊዜ የጠላትን ሬሳ በተመለከተ ምን አዘዘ?","options_am":["አትቆራርጡ","ቆራርጡ","አቃጥሉ","ምንም"],"correct_index":0,"explanation_am":"(ሙስሊም 1731)"}
+  ],
+  "character-04": [
+    {"type":"true_false","question_am":"ነብዩ (ሰ.ዐ.ወ) ሲገቡ ሰዎች እንዲቆሙላቸው ይፈልጉ ነበር፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ አንድም ሰው እንዲቆምላቸው አይፈልጉም ነበር፡፡"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «እኔና ... በጀነት እንዲህና እንዲህ ነን» ያሉት ከማን ጋር ነው?","options_am":["ወላጅ አልባ ሕፃንን የሚንከባከብ ሰው","ሀብታም","ተዋጊ","ነጋዴ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 4998)"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ፋጢማ ብትሰርቅ እንኳ...» ምን አሉ?","options_am":["እጇን እቆርጠዋለሁ","እምራታለሁ","ዝም እላለሁ","እከፍልላታለሁ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 4053 / ሙስሊም 1688)"},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) እጅግ በጣም ለጋስ የሚሆኑት መቼ ነበር?","options_am":["በረመዳን ወር ጅብሪል ሲጎበኛቸው","በጦርነት","በክረምት","በጉዞ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 1803 / ሙስሊም 2308)"},
+    {"type":"true_false","question_am":"ነብዩ (ሰ.ዐ.ወ) የሕፃን ለቅሶ ሲሰሙ እናቱን እንዳያስጨንቁ ሠላታቸውን ያሳጥሩ ነበር፡፡","correct_index":0,"explanation_am":"(አል ቡኻሪ 675/ ሙስሊም 470)"}
+  ]
+}
