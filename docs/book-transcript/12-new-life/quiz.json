@@ -1,0 +1,41 @@
+{
+  "newlife-01": [
+    {"type":"order","question_am":"ወደ ኢስላም የሚያስገቡትን ሁለቱን የምስክርነት ቃሎች በቅደም ተከተል አስቀምጥ","options_am":["ከአላህ በስተቀር በእውነት የሚገዙት አምላክ አለመኖሩን እመሰክራለሁ","ሙሐመድ የአላህ መልክተኛ ናቸው ብዬ እመሰክራለሁ"],"correct_index":0},
+    {"type":"true_false","question_am":"አዲስ ሙስሊም ሲሰልም ገላውን በሙሉ ቢታጠብ ይወደድለታል፡፡","correct_index":0,"explanation_am":"(አል በይሃቂ 837)"},
+    {"type":"choice","question_am":"ሁለቱን ምስክርነቶች በምላስ መናዘዝ ብቻ በቂ ነውን?","options_am":["አይደለም፤ ትርጉማቸውን አውቆ በልቦናው እርግጠኛ ሆኖ መሆን አለበት","አዎ፣ መናገር ብቻ በቂ ነው","በጽሑፍ ብቻ ነው","ምስክር ያስፈልጋል"],"correct_index":0}
+  ],
+  "newlife-02": [
+    {"type":"order","question_am":"የትክክለኛ ንሠሐ መስፈርቶችን በቅደም ተከተል አስቀምጥ","options_am":["ወንጀሉን ማቆም","ላሳለፈው ወንጀል መጸጸት","ዳግም ላለመመለስ ቁርጠኛ ውሳኔ ማድረግ"],"correct_index":0},
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «ንሠሐ ማለት ...» ምን ነው አሉ?","options_am":["መጸጸት ነው","መጾም ነው","መስገድ ነው","ገንዘብ መስጠት ነው"],"correct_index":0,"explanation_am":"(ኢብኑ ማጃህ 4252)"},
+    {"type":"true_false","question_am":"ወንጀሎቹ ምን የበዙ ቢሆኑም በትክክል ንሠሐ የገባን ሰው አላህ ይምረዋል፡፡","correct_index":0,"explanation_am":"(አል ዙመር 53)"},
+    {"type":"true_false","question_am":"አላህ ተጸጽቶ ያመነውንና መልካም የሰራውን ሰው መጥፎ ሥራዎቹን በመልካም ይለውጥለታል፡፡","correct_index":0,"explanation_am":"(አል ፉርቃን 70)"}
+  ],
+  "newlife-03": [
+    {"type":"choice","question_am":"ነብዩ (ሰ.ዐ.ወ) «...ብትሆንም ከኔ የሰማችሁትን አስተላልፉ» ያሉት ምንን ነው?","options_am":["አንዲት አንቀጽ","አንድ ምዕራፍ","ሙሉ ቁርኣን","አንድ መጽሐፍ"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 3274)"},
+    {"type":"choice","question_am":"ወደ አላህ መንገድ እንዴት መጣራት ይገባል?","options_am":["በብልሃትና በመልካም ግሳጼ","በኃይል","በጭቅጭቅ","በማስፈራራት"],"correct_index":0,"explanation_am":"(አል ነሕል 125)"},
+    {"type":"choice","question_am":"አንድን ሰው አላህ በአንተ ሰበብ ቢመራልህ ከምን ይሻልሃል?","options_am":["ከቀያይ ግመሎች","ከወርቅ ቤት","ከሺህ ዲርሃም","ከንግስና"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 2847 / ሙስሊም 2406)"},
+    {"type":"true_false","question_am":"ወደ ኢስላም ለመጣራት ብዙ ነገሮችን ማወቅ ግዴታ ነው፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ አንድን ሸሪዓዊ ሕግ ካወቀ ወደርሱ የመጣራት ኃላፊነት ይኖርበታል፡፡"}
+  ],
+  "newlife-04": [
+    {"type":"true_false","question_am":"ባልና ሚስት አብረው ከሰለሙ የጋብቻ ውላቸውን እንደ አዲስ ማደስ አያስፈልጋቸውም፡፡","correct_index":0},
+    {"type":"choice","question_am":"ባል ሰልሞ ሚስቱ ክርስቲያን ወይም አይሁድ ሆና ብትቀጥል ምን ይሆናል?","options_am":["ጋብቻው በነበረበት ይቀጥላል","ወዲያው ይፈርሳል","አዲስ ውል ያስፈልጋል","ሦስት ወር ይጠብቃል"],"correct_index":0,"explanation_am":"(አል ማኢዳ 5)"},
+    {"type":"match","question_am":"የተፈታች (ወይም ባሏ የሰለመ) ሴትን የዒዳ ጊዜ አዛምድ","options_am":[["እርጉዝ ሴት","መውለዷ"],["የወር አበባ የምታይ ሴት","ሦስት ሙሉ የወር አበባ"],["የወር አበባ የማታይ ሴት","ሦስት ወር"]],"correct_index":0},
+    {"type":"true_false","question_am":"ሴቷ ሰልማ ባሏ ካልሰለመ ለግብረ ስጋ ግንኙነት እራሷን ለርሱ ማመቻቸት ይፈቀድላታል፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ እርም ነው፡፡ (አል ሙምተሒና 10)"},
+    {"type":"choice","question_am":"ነቢዩ (ሰ.ዐ.ወ) እንዳሉት ልጅ ሁሉ የሚወለደው በምን ላይ ነው?","options_am":["በተፈጥሯዊ እምነት (በኢስላም) ላይ","በወላጆቹ ሃይማኖት","ያለ ሃይማኖት","በክርስትና"],"correct_index":0,"explanation_am":"(አል ቡኻሪ 1292 / ሙስሊም 2658)"}
+  ],
+  "newlife-05": [
+    {"type":"true_false","question_am":"ሁሉም አዲስ ሙስሊም ስሙን መቀየር ግዴታ አለበት፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ በመሰረቱ የነበረውን ስም ሳይቀይር ይጠራል፤ መጥፎ መልዕክት ያለው ስም ግን ይቀየራል፡፡"},
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ መቀየር ግዴታ የሆነው ስም የቱ ነው?","options_am":["«የአላህ ልጅ» የሚል ትርጉም ያለው ስም","ዐረብኛ ያልሆነ መልካም ትርጉም ያለው ስም","የአያት ስም","ማንኛውም ስም"],"correct_index":0},
+    {"type":"choice","question_am":"አዲስ ሙስሊም ስሙን ቢቀይር የተወደዱ ስሞች የትኞቹ ናቸው?","options_am":["ዐብደላህና ዐብዱረሕማን","የንጉሥ ስሞች","የባዕድ ሃይማኖት ስሞች","ምንም"],"correct_index":0}
+  ],
+  "newlife-06": [
+    {"type":"choice","question_am":"ከሚከተሉት ውስጥ ከአምስቱ ተፈጥሯዊ ፈለጎች ያልሆነው የትኛው ነው?","options_am":["ጥፍርን መቁረጥ","ቀድሞ ቀመስን ማሳጠር","የብብትን ጸጉር መንጨት","ጸጉርን ማቅለም"],"correct_index":3,"explanation_am":"(አል ቡኻሪ 5552/ ሙስሊም 257)"},
+    {"type":"true_false","question_am":"ግርዛት ወደ ኢስላም ለመግባት መስፈርት ነው፡፡","correct_index":1,"explanation_am":"ሐሰት፡፡ ተወዳጅ ነው፤ ነገር ግን ወደ ኢስላም ለመግባት መስፈርት አይደለም፡፡"},
+    {"type":"choice","question_am":"ጺምን ማሳደግ ማለት ምን ማለት ነው?","options_am":["ባለበት መተውና አለመላጨት","በየቀኑ መላጨት","ማቅለም","መቁረጥ"],"correct_index":0}
+  ],
+  "newlife-07": [
+    {"type":"choice","question_am":"ሙስሊም በየቀኑ በፋቲሓ ውስጥ የሚለምነው ምንድነው?","options_am":["«ቀጥተኛውን መንገድ ምራን»","«ሀብት ስጠን»","«ረጅም ዕድሜ ስጠን»","«ዝና ስጠን»"],"correct_index":0,"explanation_am":"(አል- ፋቲሃ፡6)"},
+    {"type":"true_false","question_am":"ተግባር ያልታከለበት እውቀት በትንሳኤው ቀን በባለቤቱ ላይ ክስረት ነው፡፡","correct_index":0},
+    {"type":"choice","question_am":"ከሙስሊሞች መራቅ በምን ተመሰለ?","options_am":["ከመንጋ የወጣች ፍየልን ቀበሮ እንደሚበላት","ከዛፍ የወደቀ ቅጠል","ከባሕር የወጣ ዓሣ","ምንም"],"correct_index":0,"explanation_am":"(አል-ሙስተድሪክ 567)"}
+  ]
+}
