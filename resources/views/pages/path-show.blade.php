@@ -100,15 +100,13 @@
             {{-- Level nodes --}}
             <template x-for="(node, i) in nodes" :key="node.id">
                 <div>
-                    {{-- locked / chest / boss --}}
+                    {{-- not started yet (every lesson can be opened; the highlighted one is just the suggested next step) --}}
                     <template x-if="node.state === 'locked'">
-                        <div :aria-label="t('Level :number', { number: i+1 }) + ', ' + t('locked')" :style="'position: absolute; left: ' + edgeClamp(node.x, 60) + 'px; top: ' + node.y + 'px; width: 60px; height: 60px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--np-surface); border: 1.5px solid var(--np-border-strong); box-shadow: 0 0 0 5px var(--np-bg); color: var(--np-text-faint);'">
+                        <a :href="noorUrl('/lessons/' + node.id)" :aria-label="t('Level :number', { number: i+1 }) + ', ' + node.title + ', ' + t('not started yet')" :style="'position: absolute; left: ' + edgeClamp(node.x, 60) + 'px; top: ' + node.y + 'px; width: 60px; height: 60px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--np-surface); border: 1.5px solid var(--np-border-strong); box-shadow: 0 0 0 5px var(--np-bg); color: var(--np-text-faint);'">
                             <x-app-icon name="book-open" :size="22" x-show="node.node_type === 'lesson'" />
-                            <span style="position: absolute; right: -2px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--np-surface); border: 1.5px solid var(--np-border-strong); display: flex; align-items: center; justify-content: center; color: var(--np-text-muted);"><x-app-icon name="lock" :size="11" /></span>
                             <x-app-icon name="gift" :size="24" x-show="node.node_type === 'chest'" style="color: var(--np-accent)" />
                             <x-app-icon name="zap" :size="24" x-show="node.node_type === 'boss'" style="color: var(--np-accent)" />
-                            
-                        </div>
+                        </a>
                     </template>
 
                     <template x-if="node.state === 'locked'">

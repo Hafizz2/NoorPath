@@ -239,7 +239,7 @@
     "You've finished every journey so far. New journeys are coming soon, in shaa Allah.": "እስካሁን ያሉትን ጉዞዎች በሙሉ አጠናቀዋል። አዳዲስ ጉዞዎች በቅርቡ ይመጣሉ፣ ኢንሻአላህ።",
     "You finished :journey. Your next journey: :next.": "«:journey»ን አጠናቀዋል። ቀጣዩ ጉዞዎ፦ «:next»።",
     "You now know :lesson.": "አሁን «:lesson»ን ያውቃሉ።",
-    "You now know :lesson. :next is unlocked.": "አሁን «:lesson»ን ያውቃሉ። «:next» ተከፍቷል።",
+    "You now know :lesson. Up next: :next.": "አሁን «:lesson»ን ያውቃሉ። ቀጣዩ፦ «:next»።",
     "You now know :lesson. That's the whole journey so far!": "አሁን «:lesson»ን ያውቃሉ። እስካሁን ያለው ጉዞ ይህ ነው!",
     "Your courses": "ኮርሶችዎ",
     "Your full name": "ሙሉ ስምዎ",
@@ -419,5 +419,6 @@
     "passwords.token": "ይህ የይለፍ ቃል መቀየሪያ ሊንክ አያገለግልም። እባክዎ አዲስ ሊንክ ይጠይቁ።",
     "passwords.user": "በዚህ ኢሜይል የተመዘገበ ተጠቃሚ አላገኘንም።",
     "validation.confirmed": "ሁለቱ :attribute አይመሳሰሉም።",
-    "validation.attributes.confirm": "ማረጋገጫ"
+    "validation.attributes.confirm": "ማረጋገጫ",
+    "not started yet": "ገና ያልተጀመረ"
 }

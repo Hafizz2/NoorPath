@@ -161,7 +161,7 @@
                             // The next lesson lives in another journey (or there is none): this journey is finished.
                             this.journeyDone = !next || next.path_id !== this.pathId;
                             if (!this.journeyDone) {
-                                this.summary = t('You now know :lesson. :next is unlocked.', { lesson: lesson.title, next: next.title });
+                                this.summary = t('You now know :lesson. Up next: :next.', { lesson: lesson.title, next: next.title });
                             } else if (next) {
                                 this.eyebrow = lesson.level.path.title;
                                 this.summary = t('You finished :journey. Your next journey: :next.', { journey: lesson.level.path.title, next: next.path_title });
