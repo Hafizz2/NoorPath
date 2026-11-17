@@ -61,9 +61,11 @@ export type RegisterForm = {
   email: string;
   password: string;
   phone: string;
-  city_id: number;
-  islam_amount: number;
-  islam_unit: 'months' | 'years';
+  /** A city from the list, or city_other: the name they typed (the team reviews new cities). */
+  city_id?: number;
+  city_other?: string;
+  /** Y-m-d, possibly approximate. */
+  shahada_date: string;
 };
 
 export async function register(form: RegisterForm) {

@@ -10,7 +10,7 @@
 @section('content')
 @php
     $user = auth()->user();
-    $telegram = config('cms.support_telegram');
+    $telegram = \App\Models\Setting::support()['telegram'];
 @endphp
 <div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 20px 22px 32px; display: flex; flex-direction: column; gap: 18px;">
     <section class="noor-hero-panel" style="margin: -20px -22px 0; padding-bottom: 28px; padding-left: 22px; padding-right: 22px;">
@@ -44,8 +44,10 @@
 
         @if (! $user)
             <a href="{{ route('account.delete', ['login' => 1]) }}" class="noor-btn-primary">{{ __('Log in to delete your account') }}</a>
-            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--np-text-muted); text-align: center;">{{ __('Can\'t log in? Message us on Telegram from your phone number and we\'ll delete it for you.') }}</p>
-            <a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener" class="noor-btn-secondary"><x-app-icon name="send" :size="18" /><span>{{ __('Message @:handle on Telegram', ['handle' => $telegram]) }}</span></a>
+            @if ($telegram)
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--np-text-muted); text-align: center;">{{ __('Can\'t log in? Message us on Telegram from your phone number and we\'ll delete it for you.') }}</p>
+                <a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener" class="noor-btn-secondary"><x-app-icon name="send" :size="18" /><span>{{ __('Message @:handle on Telegram', ['handle' => $telegram]) }}</span></a>
+            @endif
         @elseif ($user->canWriteContent())
             <div class="noor-card" style="border-radius: 16px; padding: 14px 16px; font-size: 14px;">{{ __('Team accounts are removed by an admin in the admin panel.') }}</div>
         @else

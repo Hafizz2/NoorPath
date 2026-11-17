@@ -3,7 +3,7 @@
 @section('title', __('Forgot password?').' · Rihla')
 
 @section('content')
-@php $telegram = config('cms.support_telegram'); @endphp
+@php $telegram = \App\Models\Setting::support()['telegram']; @endphp
 <div style="position: relative; box-sizing: border-box; min-height: 100vh; padding: 20px 22px 32px; display: flex; flex-direction: column; gap: 18px;">
     <section class="noor-hero-panel" style="margin: -20px -22px 0; padding-bottom: 28px; padding-left: 22px; padding-right: 22px;">
         <header style="display: flex; align-items: center; gap: 12px;">
@@ -30,10 +30,12 @@
         <button type="submit" class="noor-btn-primary"><span>{{ __('Send me a link') }}</span></button>
     </form>
 
+    @if ($telegram)
     <p style="margin: 0; font-size: 14px; line-height: 1.5; text-align: center; color: var(--np-text-muted);">{{ __('No email arriving? Check your spam folder — or message our admin on Telegram and they\'ll help you.') }}</p>
     <a href="https://t.me/{{ $telegram }}" target="_blank" rel="noopener" class="noor-btn-secondary">
         <x-app-icon name="send" :size="18" />
         <span>{{ __('Message @:handle on Telegram', ['handle' => $telegram]) }}</span>
     </a>
+    @endif
 </div>
 @endsection

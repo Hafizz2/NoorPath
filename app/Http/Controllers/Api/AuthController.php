@@ -34,7 +34,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
-            'city_id' => $data['city_id'],
+            'city_id' => ProfileFields::cityId($data),
             'muslim_since' => ProfileFields::muslimSince($data),
             'password' => Hash::make($data['password']),
             'locale' => $data['locale'] ?? app()->getLocale(),

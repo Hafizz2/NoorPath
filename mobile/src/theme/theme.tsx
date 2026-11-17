@@ -39,5 +39,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Pop-ups (Modal) render outside the root view, so they don't inherit the colour
+ * variables: wrap their content in this, or Tailwind colours there are empty.
+ */
+export function Themed({ children, style, className }: { children: ReactNode; style?: object; className?: string }) {
+  const { isDark } = useTheme();
+  return (
+    <View className={className} style={[isDark ? darkVars : lightVars, style]}>
+      {children}
+    </View>
+  );
+}
+
 /** The current colours, for places that need a value rather than a class (icons, status bar). */
 export const useTheme = () => useContext(ThemeContext);

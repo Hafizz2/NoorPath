@@ -42,7 +42,10 @@ export function Text({ weight = 'regular', style, className, ...props }: TextPro
         : weight === 'bold'
           ? fonts.bodyBold
           : fonts.bodyExtra;
-  return <RNText {...props} className={`text-np-text ${className ?? ''}`} style={[{ fontFamily }, style]} />;
+  // The theme's text colour only when the caller didn't choose one: two colour classes on one
+  // element don't reliably let the later one win (white-on-white in dark mode).
+  const hasColour = /(^|\s)text-(np-|white|black|transparent|\[#)/.test(className ?? '');
+  return <RNText {...props} className={`${hasColour ? '' : 'text-np-text '}${className ?? ''}`} style={[{ fontFamily }, style]} />;
 }
 
 export function Screen({
@@ -88,13 +91,17 @@ export function Button({
   disabled,
   className,
   ...props
-}: { title: string; variant?: 'primary' | 'secondary' | 'danger' | 'ghost'; icon?: string; loading?: boolean; className?: string } & PressableProps) {
+}: { title: string; variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'onHero' | 'accent'; icon?: string; loading?: boolean; className?: string } & PressableProps) {
   const { c } = useTheme();
   const styles = {
     primary: { box: 'bg-np-primary', text: 'text-np-on-primary', color: c.onPrimary },
     secondary: { box: 'bg-np-surface border border-np-border-strong', text: 'text-np-text', color: c.text },
     danger: { box: 'bg-np-danger-soft', text: 'text-np-danger', color: c.danger },
     ghost: { box: 'bg-transparent', text: 'text-np-primary-text', color: c.primaryText },
+    // On the navy panels (welcome, setup, results): white, outlined.
+    // Gold, for the main action on the navy panels.
+    accent: { box: 'bg-np-hero-accent', text: 'text-[#0B1220]', color: '#0B1220' },
+    onHero: { box: 'bg-transparent border border-white/30', text: 'text-white', color: '#FFFFFF' },
   }[variant];
   const off = disabled || loading;
   return (

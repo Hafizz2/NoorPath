@@ -36,7 +36,7 @@ class AuthController extends Controller
             'name' => $data['name'],
             'email' => $data['email'],
             'phone' => $data['phone'],
-            'city_id' => $data['city_id'],
+            'city_id' => ProfileFields::cityId($data),
             'password' => Hash::make($data['password']),
             'locale' => app()->getLocale(),
             'journey_stage' => $data['journey_stage'] ?? 'new',
@@ -161,7 +161,7 @@ class AuthController extends Controller
         $request->user()->update([
             'name' => $data['name'],
             'phone' => $data['phone'],
-            'city_id' => $data['city_id'],
+            'city_id' => ProfileFields::cityId($data),
             'muslim_since' => ProfileFields::muslimSince($data),
         ]);
 
@@ -182,7 +182,7 @@ class AuthController extends Controller
         $user->update([
             'name' => $data['name'],
             'phone' => $data['phone'],
-            'city_id' => $data['city_id'],
+            'city_id' => ProfileFields::cityId($data),
             'journey_stage' => $data['journey_stage'] ?? $user->journey_stage ?? 'new',
             'muslim_since' => ProfileFields::muslimSince($data),
         ]);

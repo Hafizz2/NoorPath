@@ -207,20 +207,25 @@
                     </button>
                 </div>
                 <p style="margin: 0; font-size: 14px; color: var(--np-text-muted); line-height: 1.5; flex-shrink: 0;">{{ __('Reach out any time — we\'re happy to help.') }}</p>
-                <a href="https://t.me/{{ config('cms.support_telegram') }}" target="_blank" rel="noopener" class="noor-card" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; flex-shrink: 0;">
+                @php $support = \App\Models\Setting::support(); @endphp
+                @if ($support['telegram_url'])
+                <a href="{{ $support['telegram_url'] }}" target="_blank" rel="noopener" class="noor-card" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; flex-shrink: 0;">
                     <span style="width: 40px; height: 40px; border-radius: 12px; background: var(--np-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="send" :size="20" style="color: var(--np-gem)" /></span>
                     <span style="display: flex; flex-direction: column;">
                         <span style="font-weight: 700; font-size: 15px;">{{ __('Telegram') }}</span>
-                        <span style="font-size: 13px; color: var(--np-text-muted);">@hafiz_j3</span>
+                        <span style="font-size: 13px; color: var(--np-text-muted);">{{ '@'.$support['telegram'] }}</span>
                     </span>
                 </a>
-                <a href="tel:0932018486" class="noor-card" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; flex-shrink: 0;">
+                @endif
+                @if ($support['phone_url'])
+                <a href="{{ $support['phone_url'] }}" class="noor-card" style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; flex-shrink: 0;">
                     <span style="width: 40px; height: 40px; border-radius: 12px; background: var(--np-primary-soft); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="phone" :size="20" style="color: var(--np-primary-text)" /></span>
                     <span style="display: flex; flex-direction: column;">
                         <span style="font-weight: 700; font-size: 15px;">{{ __('Call us') }}</span>
-                        <span style="font-size: 13px; color: var(--np-text-muted);">0932018486</span>
+                        <span style="font-size: 13px; color: var(--np-text-muted);">{{ $support['phone'] }}</span>
                     </span>
                 </a>
+                @endif
             </div>
         </div>
     </template>

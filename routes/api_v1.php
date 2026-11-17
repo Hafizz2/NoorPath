@@ -16,6 +16,7 @@ use App\Http\Controllers\Web\AccountController;
 use App\Models\City;
 use App\Models\Page;
 use App\Models\SearchMiss;
+use App\Models\Setting;
 use App\Support\ArticleContent;
 use App\Support\SearchIndex;
 use Illuminate\Http\Request;
@@ -35,6 +36,8 @@ Route::get('/pages/{page}', fn (Page $page) => $page->is_published
     ? ['data' => ['slug' => $page->slug, 'title' => $page->getTranslation('title', app()->getLocale()), 'content' => ArticleContent::forApi($page->getTranslation('content', app()->getLocale()))]]
     : abort(404));
 Route::get('/guides', [GuideController::class, 'index']);
+// Help & support contacts (admin: Settings → Help & support).
+Route::get('/support', fn () => ['data' => Setting::support()]);
 // Smart search: the phone downloads the index and searches it itself (works offline).
 Route::get('/search/index', fn () => response()->json(SearchIndex::for(app()->getLocale()), 200, [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 Route::post('/search/misses', function (Request $request) {

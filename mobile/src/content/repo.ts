@@ -66,5 +66,8 @@ export const getCities = () => core<{ id: number; name: string }[]>('cities', []
 export const getPages = () => core<{ slug: string; title: string; content: any[] }[]>('pages', []);
 export const getAnnouncements = () => core<{ id: number; title: string; image: string | null; caption: string | null; published_at: string }[]>('announcements', []);
 export const getFeatures = () => core<{ community_replies?: boolean }>('features', {});
+/** Help & support contacts, edited by the team in the admin (Settings → Help & support). */
+export const getSupport = () =>
+  core<{ telegram: string | null; telegram_url: string | null; phone: string | null; phone_url: string | null }>('support', { telegram: null, telegram_url: null, phone: null, phone_url: null });
 export const getGuideCategories = () => core<{ key: string; label: string }[]>('guide_categories', []);
 export const getSearchIndex = () => core<SearchIndex>('search_index', { version: 0, synonyms: [], docs: [] });

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\City;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,39 @@ class ProfileFields
     {
         return [
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9\s\-()]{7,}$/'],
-            'city_id' => ['required', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
+            // A city from the list, or "Other" with the city typed in (city_other).
+            'city_id' => ['required_without:city_other', 'nullable', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
+            'city_other' => ['required_without:city_id', 'nullable', 'string', 'min:2', 'max:60'],
             'shahada_date' => ['required_without:islam_amount', 'nullable', 'date', 'before_or_equal:today', 'after_or_equal:1900-01-01'],
             // Older app versions send "how long have you been Muslim" instead of the date.
             'islam_amount' => ['required_without:shahada_date', 'nullable', 'integer', 'min:0', 'max:100'],
             'islam_unit' => ['required_with:islam_amount', 'nullable', 'in:months,years'],
         ];
+    }
+
+    /**
+     * The city to save: the one picked from the list, or — for "Other" — the
+     * typed name, matched to an existing city (any language, any case) or
+     * added as a new city that is hidden until an admin reviews it
+     * (Settings → Cities: correct the name, add the other language, publish).
+     */
+    public static function cityId(array $data): int
+    {
+        if (! empty($data['city_id'])) {
+            return (int) $data['city_id'];
+        }
+
+        $name = trim(preg_replace('/\s+/u', ' ', (string) $data['city_other']));
+        $key = mb_strtolower($name);
+
+        $existing = City::query()->get()->first(fn (City $city) => collect($city->getTranslations('name'))
+            ->contains(fn ($translated) => mb_strtolower(trim((string) $translated)) === $key));
+
+        return ($existing ?? City::create([
+            'name' => collect(config('cms.locales'))->mapWithKeys(fn ($locale) => [$locale => $name])->all(),
+            'order' => 999,
+            'is_active' => false,
+        ]))->id;
     }
 
     /** The day they became Muslim: the date they picked, or worked out from "10 years". */

@@ -118,7 +118,7 @@ export default function Setup() {
                   : t('Something went wrong while downloading. Your progress is saved.')}
             </Text>
           </View>
-          <Button title={t('Try again')} onPress={run} className="bg-np-hero-accent" />
+          <Button title={t('Try again')} onPress={run} variant="accent" />
         </View>
       ) : null}
     </View>

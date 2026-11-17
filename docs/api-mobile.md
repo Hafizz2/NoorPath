@@ -11,12 +11,13 @@ progress are shared.
 
 | Call | Body | Answer |
 |---|---|---|
-| `POST /auth/register` | `name, email, password (8+), phone, city_id, shahada_date (Y-m-d), locale?, device_name?` | `201 {token, user, state}` |
+| `POST /auth/register` | `name, email, password (8+), phone, city_id` **or** `city_other` (a typed town: matched to a city or added hidden for the team to review), `shahada_date (Y-m-d, approximate is fine), locale?, device_name?` | `201 {token, user, state}` |
 | `POST /auth/login` | `email, password, device_name?` | `{token, user, state}` · `401` wrong password |
 | `GET /auth/me` | — | `state` (see below) |
 | `POST /auth/logout` | — | deletes this device's token |
 | `DELETE /me` | — | deletes the account (Play requirement) |
 | `GET /cities` | — | for the sign-up form |
+| `GET /support` | — | `{telegram, telegram_url, phone, phone_url}` — Help & support contacts (admin: Settings → Help & support); also in the core package as `support` |
 
 Tokens last 90 days and are renewed by `/sync` (see below), so a learner who opens the
 app at least once a month while online is never logged out.
@@ -45,7 +46,7 @@ app at least once a month while online is never logged out.
 `checksum`; if not, fetch the manifest again (content changed meanwhile).
 
 - `core`: `guides`, `guide_categories`, `checklist_items`, `badges`, `features`
-  (`community_replies`), `cities`, `pages`, `announcements`.
+  (`community_replies`), `support` (Help & support contacts), `cities`, `pages`, `announcements`.
 - `search`: `search_index` (the same index the web app searches offline).
 - `path-{id}`: `path` (with `levels[].lessons[]` summaries) and `lessons` (full lessons:
   blocks, quiz with answers). No personal progress.

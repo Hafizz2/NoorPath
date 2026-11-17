@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
+
+/**
+ * A site-wide value edited in the admin (Settings → Help & support).
+ * Setting::get('support_phone') — cached; saving clears the cache.
+ */
+class Setting extends Model
+{
+    protected $primaryKey = 'key';
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = ['key', 'value'];
+
+    protected function casts(): array
+    {
+        return ['value' => 'json'];
+    }
+
+    protected static function booted(): void
+    {
+        static::saved(fn () => Cache::forget('settings'));
+        static::deleted(fn () => Cache::forget('settings'));
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $all = rescue(fn () => Cache::rememberForever('settings', fn () => static::query()->pluck('value', 'key')->all()), [], false);
+
+        return $all[$key] ?? $default;
+    }
+
+    public static function put(string $key, mixed $value): void
+    {
+        static::updateOrCreate(['key' => $key], ['value' => $value]);
+    }
+
+    /** Help & support contacts, as the apps show them. Telegram without "@"; phone as typed. */
+    public static function support(): array
+    {
+        $telegram = ltrim(trim((string) static::get('support_telegram', config('cms.support_telegram'))), '@');
+        $phone = trim((string) static::get('support_phone', ''));
+
+        return [
+            'telegram' => $telegram ?: null,
+            'telegram_url' => $telegram ? 'https://t.me/'.$telegram : null,
+            'phone' => $phone ?: null,
+            'phone_url' => $phone ? 'tel:'.preg_replace('/[^0-9+]/', '', $phone) : null,
+        ];
+    }
+}

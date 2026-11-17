@@ -171,7 +171,7 @@ async function savePackage(database: SQLiteDatabase, entry: PackageEntry, data: 
       for (const guide of data.guides) {
         await database.runAsync('INSERT OR REPLACE INTO guides (slug, id, ord, json) VALUES (?, ?, ?, ?)', guide.slug, guide.id, ord++, JSON.stringify(guide));
       }
-      for (const key of ['checklist_items', 'badges', 'cities', 'pages', 'announcements', 'features', 'guide_categories']) {
+      for (const key of ['checklist_items', 'badges', 'cities', 'pages', 'announcements', 'features', 'support', 'guide_categories']) {
         await database.runAsync('INSERT OR REPLACE INTO core (key, json) VALUES (?, ?)', key, JSON.stringify(data[key] ?? null));
       }
     } else if (entry.kind === 'search') {

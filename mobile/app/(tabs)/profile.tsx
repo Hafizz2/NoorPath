@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Card, Hero, Row, Screen, SectionTitle, Text } from '@/components/ui';
-import { getBadges, getLessonIndex } from '@/content/repo';
+import { getBadges, getLessonIndex, getSupport } from '@/content/repo';
 import { useT } from '@/i18n';
 import { currentStreak, getEarnedBadges, getProgress, statsStore, userStore } from '@/learner/local';
 import { useData } from '@/lib/useData';
@@ -20,6 +20,8 @@ export default function Profile() {
     const earnedIds = new Set(earned.map((b) => b.id));
     return { badges: badges.map((b) => ({ ...b, earned: earnedIds.has(b.id) })), lessonsDone: [...progress.values()].filter((p) => p.completed_at).length, lessonsTotal: index.length };
   });
+
+  const support = useData(getSupport);
 
   return (
     <Screen padded={false}>
@@ -54,6 +56,19 @@ export default function Profile() {
           <Row icon="settings" title={t('Settings')} subtitle={t('Language, downloads, reminders, account')} onPress={() => router.push('/settings')} />
           <Row icon="info" title={t('About us')} onPress={() => router.push('/page/about')} />
         </Card>
+
+        {support && (support.telegram_url || support.phone_url) ? (
+          <>
+            <SectionTitle>{t('Help & support')}</SectionTitle>
+            <Card className="gap-0 py-1">
+              <Text className="pb-1 pt-2 text-[13px] text-np-text-muted">{t("Reach out any time — we're happy to help.")}</Text>
+              {support.telegram_url ? (
+                <Row icon="send" title={t('Telegram')} subtitle={'@' + support.telegram} onPress={() => Linking.openURL(support.telegram_url!)} />
+              ) : null}
+              {support.phone_url ? <Row icon="phone" title={t('Call us')} subtitle={support.phone} onPress={() => Linking.openURL(support.phone_url!)} /> : null}
+            </Card>
+          </>
+        ) : null}
       </View>
     </Screen>
   );

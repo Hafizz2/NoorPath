@@ -39,7 +39,7 @@ export default function Community() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} colors={[c.primary]} />}
     >
       <Hero eyebrow={t('Community')} title={t('Stories from the community')} subtitle={t('Read how others are finding their way, and share your own.')}>
-        <Button title={t('Share your story')} icon="pencil" className="bg-np-hero-accent" onPress={() => router.push('/compose')} />
+        <Button title={t('Share your story')} icon="pencil" variant="accent" onPress={() => router.push('/compose')} />
       </Hero>
       <View className="gap-3 px-5 pt-4">
         <OfflineNote text={t('You are offline. These are the stories saved on your phone.')} />

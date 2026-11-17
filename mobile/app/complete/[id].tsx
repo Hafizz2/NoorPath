@@ -54,11 +54,11 @@ export default function Complete() {
       </View>
       <View className="gap-3">
         {passed && lesson.next_lesson ? (
-          <Button title={t('Next lesson')} icon="arrow-right" className="bg-np-hero-accent" onPress={() => router.replace(`/lesson/${lesson.next_lesson!.id}`)} />
+          <Button title={t('Next lesson')} icon="arrow-right" variant="accent" onPress={() => router.replace(`/lesson/${lesson.next_lesson!.id}`)} />
         ) : !passed ? (
-          <Button title={t('Try again')} icon="refresh" className="bg-np-hero-accent" onPress={() => router.replace(`/quiz/${lesson.id}`)} />
+          <Button title={t('Try again')} icon="refresh" variant="accent" onPress={() => router.replace(`/quiz/${lesson.id}`)} />
         ) : null}
-        <Button title={t('Back to journey')} variant="ghost" className="border border-white/30" onPress={() => router.replace(`/path/${lesson.level.path.id}`)} />
+        <Button title={t('Back to journey')} variant="onHero" onPress={() => router.replace(`/path/${lesson.level.path.id}`)} />
       </View>
     </View>
   );

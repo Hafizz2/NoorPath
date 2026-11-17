@@ -20,6 +20,7 @@ use App\Models\Path;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Models\SearchSynonym;
+use App\Models\Setting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
@@ -43,7 +44,7 @@ class ContentPackages
 
     /** Models whose changes start a new content version. */
     public const SOURCES = [Path::class, Level::class, Lesson::class, Quiz::class, Question::class, Guide::class,
-        ChecklistItem::class, Badge::class, Page::class, City::class, Announcement::class, SearchSynonym::class];
+        ChecklistItem::class, Badge::class, Page::class, City::class, Announcement::class, SearchSynonym::class, Setting::class];
 
     public const MEDIA_KINDS = [
         'image' => ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'],
@@ -243,6 +244,8 @@ class ContentPackages
             'badges' => $plain(BadgeResource::collection(Badge::orderBy('id')->get())),
             // Switches the app needs offline.
             'features' => ['community_replies' => (bool) config('cms.community_replies')],
+            // Help & support contacts (admin: Settings → Help & support).
+            'support' => Setting::support(),
             'cities' => collect(City::options())->map(fn ($name, $id) => ['id' => $id, 'name' => $name])->values()->all(),
             'pages' => Page::where('is_published', true)->get()->map(fn (Page $page) => [
                 'slug' => $page->slug,
