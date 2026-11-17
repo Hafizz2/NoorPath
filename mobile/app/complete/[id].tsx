@@ -37,11 +37,13 @@ export default function Complete() {
       : next
         ? t('You finished :journey. Your next journey: :next.', { journey: lesson.level.path.title, next: next.pathTitle })
         : t("You've finished every journey so far. New journeys are coming soon, in shaa Allah.");
+  // The Journey tab shows the journey the learner is on, with the nav bar.
+  const toJourney = () => router.dismissTo('/(tabs)/journey');
   const nextAction = journeyDone
     ? next
-      ? { label: t('Start next journey'), go: () => router.replace(`/path/${next.pathId}`) }
+      ? { label: t('Start next journey'), go: toJourney }
       : { label: t('Back to home'), go: () => router.replace('/(tabs)') }
-    : { label: t('Next level'), go: () => router.replace(`/path/${pathId}`) };
+    : { label: t('Next level'), go: toJourney };
 
   return (
     <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}>
