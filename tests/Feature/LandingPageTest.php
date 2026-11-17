@@ -1,0 +1,65 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** The public landing page at the site root, in front of the app at /app. */
+class LandingPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_the_landing_page_speaks_amharic_first(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('lang="am"', false)
+            ->assertSee(__('Download for Android', [], 'am'))
+            ->assertSee(__('Use the web app', [], 'am'))
+            ->assertSee(route('download.android'), false)
+            ->assertSee(route('home'), false)
+            ->assertSee('lp-device--ios', false)
+            ->assertSee('lp-device--android', false);
+    }
+
+    public function test_the_landing_page_in_english(): void
+    {
+        $this->withSession(['locale' => 'en'])->get('/')->assertOk()
+            ->assertSee('lang="en"', false)
+            ->assertSee('Download for Android')
+            ->assertSee('Frequently asked questions')
+            ->assertSee('lp-screen-empty', false); // no screenshot files yet: a placeholder, never a broken image
+    }
+
+    public function test_it_leads_with_the_right_button_and_explains_add_to_home_screen(): void
+    {
+        $this->withSession(['locale' => 'en'])->get('/')->assertOk()
+            ->assertSee('data-platform', false)
+            ->assertSee('.is-primary-android', false)
+            ->assertSee('On iPhone: add Rihla to your Home Screen')
+            // A home-screen icon from before the move opens the app, not the website.
+            ->assertSee('display-mode: standalone', false)
+            // It's a plain website: no service worker of its own, no app manifest.
+            ->assertDontSee('serviceWorker.register', false)
+            ->assertDontSee('rel="manifest"', false);
+    }
+
+    public function test_download_for_android_follows_the_configured_link(): void
+    {
+        $this->get('/download/android')->assertRedirect(route('landing').'#download');
+
+        config(['services.android.apk_url' => 'https://example.com/rihla.apk']);
+        $this->get('/download/android')->assertRedirect('https://example.com/rihla.apk');
+
+        // Once on Google Play, the Play link wins.
+        config(['services.android.play_url' => 'https://play.google.com/store/apps/details?id=com.yebirhandana.rihla']);
+        $this->get('/download/android')->assertRedirect('https://play.google.com/store/apps/details?id=com.yebirhandana.rihla');
+    }
+
+    public function test_the_footer_links_to_the_policy_pages(): void
+    {
+        $this->get('/')->assertSee(route('legal.privacy'), false)
+            ->assertSee(route('legal.terms'), false)
+            ->assertSee(route('account.delete'), false);
+    }
+}

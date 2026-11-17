@@ -4,8 +4,8 @@
     "short_name": "Rihla",
     "description": "A calm space for new Muslims to learn, practise and grow — step by step, in Amharic.",
     "lang": "am",
-    "start_url": "./",
-    "scope": "./",
+    "start_url": "./app",
+    "scope": "./app",
     "display": "standalone",
     "orientation": "portrait",
     "background_color": "#FFFFFF",
@@ -17,7 +17,7 @@
         { "src": "images/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
     ],
     "shortcuts": [
-        { "name": "Daily tasks", "short_name": "Daily", "url": "./checklist", "icons": [{ "src": "images/icons/icon-192.png", "sizes": "192x192" }] },
-        { "name": "Continue my journey", "short_name": "Journey", "url": "./journey", "icons": [{ "src": "images/icons/icon-192.png", "sizes": "192x192" }] }
+        { "name": "Daily tasks", "short_name": "Daily", "url": "./app/checklist", "icons": [{ "src": "images/icons/icon-192.png", "sizes": "192x192" }] },
+        { "name": "Continue my journey", "short_name": "Journey", "url": "./app/journey", "icons": [{ "src": "images/icons/icon-192.png", "sizes": "192x192" }] }
     ]
 }

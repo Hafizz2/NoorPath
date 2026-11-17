@@ -8,3 +8,6 @@ use Illuminate\Support\Facades\Route;
 Route::get('/assets/app.css', [AssetController::class, 'css'])->name('assets.app-css');
 Route::get('/assets/app.js', [AssetController::class, 'js'])->name('assets.app-js');
 Route::get('/assets/lang/{locale}.js', [AssetController::class, 'lang'])->name('assets.lang');
+
+// The learner app's service worker (resources/js/app-sw.js), controlling /app.
+Route::get('/app/sw.js', [AssetController::class, 'serviceWorker'])->name('assets.service-worker');

@@ -66,7 +66,7 @@ class SearchTest extends TestCase
 
     public function test_the_search_screen_opens_for_everyone(): void
     {
-        $this->get('/search')->assertOk()->assertSee(__('Popular topics'));
-        $this->get('/')->assertSee('rihla:open-chat', false)->assertSee(__('Ask Rihla'));
+        $this->get('/app/search')->assertOk()->assertSee(__('Popular topics'));
+        $this->get('/app')->assertSee('rihla:open-chat', false)->assertSee(__('Ask Rihla'));
     }
 }

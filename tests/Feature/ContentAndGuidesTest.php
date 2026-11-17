@@ -125,8 +125,8 @@ class ContentAndGuidesTest extends TestCase
 
         $this->getJson('/api/v1/guides/how-to-pray')->assertOk()->assertJsonPath('data.content.0.number', 1);
         $this->getJson('/api/v1/guides/draft')->assertNotFound();
-        $this->get('/guides')->assertOk();
-        $this->get('/guides/how-to-pray')->assertOk()->assertSee('How to pray');
+        $this->get('/app/guides')->assertOk();
+        $this->get('/app/guides/how-to-pray')->assertOk()->assertSee('How to pray');
     }
 
     public function test_api_signup_requires_profile_fields(): void

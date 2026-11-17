@@ -35,7 +35,7 @@ class AuthFlowTest extends TestCase
         $user = $this->completeUser(['password' => 'secret-password']);
         ChecklistItem::create(['slug' => 'fajr', 'type' => 'prayer', 'title' => ['en' => 'Fajr'], 'points' => 5, 'order' => 1, 'is_active' => true]);
 
-        $login = $this->post('https://noor.example.test/login', ['email' => $user->email, 'password' => 'secret-password']);
+        $login = $this->post('https://noor.example.test/app/login', ['email' => $user->email, 'password' => 'secret-password']);
         $login->assertRedirect();
         $sessionCookie = $login->getCookie(config('session.cookie'));
 
@@ -45,7 +45,7 @@ class AuthFlowTest extends TestCase
 
         $this->withCredentials()
             ->withCookie($sessionCookie->getName(), $sessionCookie->getValue())
-            ->withHeader('Referer', 'https://noor.example.test/checklist')
+            ->withHeader('Referer', 'https://noor.example.test/app/checklist')
             ->getJson('https://noor.example.test/api/v1/checklist/today?date='.today()->toDateString())
             ->assertOk()
             ->assertJsonPath('data.0.type', 'prayer');
@@ -53,7 +53,7 @@ class AuthFlowTest extends TestCase
 
     public function test_signup_stores_phone_city_and_time_in_islam(): void
     {
-        $this->post('/register', [
+        $this->post('/app/register', [
             'name' => 'Amina Yusuf',
             'email' => 'amina@example.com',
             'phone' => '+251 911 223 344',
@@ -72,13 +72,13 @@ class AuthFlowTest extends TestCase
 
     public function test_google_routes_are_off_until_enabled(): void
     {
-        $this->get('/login')->assertOk()->assertDontSee('auth/google/redirect');
+        $this->get('/app/login')->assertOk()->assertDontSee('auth/google/redirect');
         $this->get('/auth/google/redirect')->assertNotFound();
     }
 
     public function test_signup_requires_the_new_fields(): void
     {
-        $this->post('/register', [
+        $this->post('/app/register', [
             'name' => 'Amina',
             'email' => 'amina@example.com',
             'password' => 'password123',
@@ -98,9 +98,9 @@ class AuthFlowTest extends TestCase
         $this->assertNull($user->password);
 
         // Other pages bounce back until the details are filled in.
-        $this->get('/profile')->assertRedirect(route('profile.complete'));
+        $this->get('/app/profile')->assertRedirect(route('profile.complete'));
 
-        $this->post('/welcome/details', [
+        $this->post('/app/welcome/details', [
             'name' => 'New Person',
             'phone' => '0911223344',
             'city_id' => $this->cityId('Hawassa'),
@@ -110,7 +110,7 @@ class AuthFlowTest extends TestCase
         ])->assertRedirect();
 
         $this->assertTrue($user->fresh()->hasCompletedProfile());
-        $this->get('/profile')->assertOk();
+        $this->get('/app/profile')->assertOk();
     }
 
     public function test_google_sign_in_links_existing_email_account(): void

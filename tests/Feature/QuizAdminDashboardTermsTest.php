@@ -136,9 +136,9 @@ class QuizAdminDashboardTermsTest extends TestCase
 
     public function test_signup_links_to_the_terms_page(): void
     {
-        $this->get('/register')->assertSee(route('terms'), false)->assertSee('target="_blank"', false);
+        $this->get('/app/register')->assertSee(route('terms'), false)->assertSee('target="_blank"', false);
 
-        $this->get('/terms')->assertOk()->assertSee('የአጠቃቀም ውሎች እና የግላዊነት ፖሊሲ');
-        $this->get('/terms')->assertSee('የምንሰበስበው መረጃ');
+        $this->get('/app/terms')->assertOk()->assertSee('የአጠቃቀም ውሎች እና የግላዊነት ፖሊሲ');
+        $this->get('/app/terms')->assertSee('የምንሰበስበው መረጃ');
     }
 }

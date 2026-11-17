@@ -27,7 +27,7 @@ class ContentImportTest extends TestCase
         $importer = $this->importStarter();
 
         $this->assertNull(Path::find($old->id));
-        $this->assertSame(['paths' => 13, 'levels' => 13, 'lessons' => 72, 'questions' => 4], $importer->counts);
+        $this->assertSame(['paths' => 13, 'levels' => 13, 'lessons' => 72, 'questions' => 4, 'guides' => 0], $importer->counts);
         $this->assertSame('መግቢያ', Path::orderBy('order')->first()->getTranslation('title', 'am'));
         $this->assertSame('Foundations', Path::orderBy('order')->first()->getTranslation('title', 'en'));
     }
@@ -69,7 +69,7 @@ class ContentImportTest extends TestCase
         $this->actingAs($user)->getJson('/api/v1/me/continue')->assertJsonPath('data.id', Lesson::where('slug', 'found-01')->value('id'));
 
         // Outline-only lessons still open (with a "being prepared" note in the app).
-        $this->actingAs($user)->get('/lessons/'.Lesson::where('slug', 'found-01')->value('id'))->assertOk();
+        $this->actingAs($user)->get('/app/lessons/'.Lesson::where('slug', 'found-01')->value('id'))->assertOk();
     }
 
     public function test_importing_again_with_keep_updates_without_duplicates(): void

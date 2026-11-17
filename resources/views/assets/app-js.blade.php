@@ -15,14 +15,17 @@
     }
 
     /**
-     * The app may be served from a subdirectory (e.g. XAMPP's default
-     * htdocs/<project>/public mapping rather than a vhost rooted at
-     * /public), so absolute paths like '/api/v1/...' must be resolved
-     * against this base instead of assumed to start at the domain root.
+     * Turns an app path into a full address. Pages live under the app
+     * (NOOR_BASE, e.g. /app/lessons/5); the API, the cached app files and
+     * uploads live at the site root (NOOR_ROOT, e.g. /api/v1/...). Both may
+     * sit in a subdirectory (XAMPP's htdocs/<project>/public), so absolute
+     * paths are never assumed to start at the domain root.
      */
 
     function noorUrl(path) {
-        return path.startsWith('/') ? NOOR_BASE + path : path;
+        if (!path.startsWith('/')) return path;
+        if (/^\/(api|sanctum|assets|storage|images|vendor|build)(\/|\?|$)/.test(path)) return NOOR_ROOT + path;
+        return path === '/' ? NOOR_BASE : NOOR_BASE + path;
     }
 
     function getCookie(name) {
@@ -355,11 +358,11 @@
 
     /**
      * Service worker: keeps the app shell, pages and API answers on the phone
-     * so Rihla opens and works without a connection (public/sw.js).
+     * so Rihla opens and works without a connection (resources/js/app-sw.js, served as /app/sw.js).
      */
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register(noorUrl('/sw.js'), { scope: NOOR_BASE + '/' }).catch(() => {});
+            navigator.serviceWorker.register(noorUrl('/sw.js'), { scope: NOOR_BASE }).catch(() => {});
         });
     }
 

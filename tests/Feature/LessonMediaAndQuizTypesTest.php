@@ -235,7 +235,7 @@ class LessonMediaAndQuizTypesTest extends TestCase
         $this->assertSame('አዲስ ርዕስ', $payload['title']);
         $this->assertSame('ቀድሞ', $payload['blocks'][0]['text']);
 
-        $this->get('/admin-preview')->assertOk();
-        $this->actingAs($this->learner())->get('/admin-preview')->assertForbidden();
+        $this->get('/app/admin-preview')->assertOk();
+        $this->actingAs($this->learner())->get('/app/admin-preview')->assertForbidden();
     }
 }

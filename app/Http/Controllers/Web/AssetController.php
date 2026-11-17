@@ -31,6 +31,20 @@ class AssetController extends Controller
         return $this->respond($request, $body, 'application/javascript', AppAssets::version('lang', $locale));
     }
 
+    /**
+     * The service worker for the app at /app. It must be fetched fresh every
+     * time (browsers check it for updates), and it may control "/app" itself,
+     * not only "/app/..." (the server drops trailing slashes).
+     */
+    public function serviceWorker()
+    {
+        return response(file_get_contents(resource_path('js/app-sw.js')), 200, [
+            'Content-Type' => 'application/javascript; charset=UTF-8',
+            'Cache-Control' => 'no-cache',
+            'Service-Worker-Allowed' => rtrim(parse_url(url('app'), PHP_URL_PATH) ?: '/app', '/'),
+        ]);
+    }
+
     private function respond(Request $request, string $body, string $type, string $version)
     {
         $current = $request->query('v') === $version;

@@ -43,12 +43,15 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URI', '/auth/google/callback'),
     ],
 
-    // The Play Store app (a Trusted Web Activity wrapping this site). Served at
-    // /.well-known/assetlinks.json so Android opens the app without a browser bar.
+    // The Android app (mobile/, Expo). Its package and signing keys are served at
+    // /.well-known/assetlinks.json so Android can open rihla links in the app.
     'android' => [
         'package' => env('ANDROID_PACKAGE_NAME'),
         // SHA-256 of the signing key(s), comma separated (Play Console → App integrity).
         'sha256_fingerprints' => array_filter(array_map('trim', explode(',', (string) env('ANDROID_SHA256_FINGERPRINTS', '')))),
+        // Where "Download for Android" goes: the Play Store page once published, else the APK file.
+        'play_url' => env('ANDROID_PLAY_URL'),
+        'apk_url' => env('ANDROID_APK_URL'),
     ],
 
 ];

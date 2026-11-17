@@ -57,8 +57,8 @@
 {
     "prerender": [{
         "where": { "and": [
-            { "href_matches": "{{ parse_url(url('/'), PHP_URL_PATH) ?: '' }}/*" },
-            { "not": { "href_matches": "{{ parse_url(url('/'), PHP_URL_PATH) ?: '' }}/admin*" } },
+            { "href_matches": "{{ parse_url(url('app'), PHP_URL_PATH) }}{/*}?" },
+            { "not": { "href_matches": "{{ parse_url(url('app'), PHP_URL_PATH) }}/logout*" } },
             { "not": { "selector_matches": "[data-no-prerender]" } }
         ] },
         "eagerness": "moderate"

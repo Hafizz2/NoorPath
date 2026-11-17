@@ -13,15 +13,15 @@ class AboutAndPickersTest extends TestCase
 
     public function test_about_us_is_admin_content_linked_from_login_and_profile(): void
     {
-        $this->get('/login')->assertSee(route('about'), false)->assertSee('ስለ እኛ');
+        $this->get('/app/login')->assertSee(route('about'), false)->assertSee('ስለ እኛ');
 
-        $this->get('/about')->assertOk()->assertSee('ስለ እኛ')->assertSee('ኑር ፓዝ');
+        $this->get('/app/about')->assertOk()->assertSee('ስለ እኛ')->assertSee('ኑር ፓዝ');
 
         Page::where('slug', 'about')->first()->update(['content' => ['am' => [['type' => 'paragraph', 'text' => 'አዲስ ጽሑፍ']]]]);
-        $this->get('/about')->assertSee('አዲስ ጽሑፍ');
+        $this->get('/app/about')->assertSee('አዲስ ጽሑፍ');
 
         $user = User::factory()->create(['phone' => '0911', 'city_id' => $this->cityId('Adama'), 'muslim_since' => today()]);
-        $this->actingAs($user)->get('/profile')->assertSee(route('about'), false);
+        $this->actingAs($user)->get('/app/profile')->assertSee(route('about'), false);
 
         $this->getJson('/api/v1/pages/about?locale=en')->assertOk()->assertJsonPath('data.title', 'About us');
     }
@@ -30,17 +30,17 @@ class AboutAndPickersTest extends TestCase
     {
         $user = User::factory()->create(['phone' => '0911', 'city_id' => $this->cityId('Adama'), 'muslim_since' => today()]);
 
-        $this->get('/register')
+        $this->get('/app/register')
             ->assertSee('noor-picker-trigger', false)
             ->assertDontSee('<select', false)
             // Regression: the options JSON must be HTML-escaped, or its quotes end the x-data="…" attribute.
             ->assertSee('noorPicker({ options: [{&quot;value&quot;', false);
 
-        foreach (['/profile', '/mentors'] as $url) {
+        foreach (['/app/profile', '/app/mentors'] as $url) {
             $this->actingAs($user)->get($url)->assertSee('noor-picker-trigger', false)->assertDontSee('<select', false);
         }
 
         // The language picker still posts a normal form.
-        $this->actingAs($user)->get('/profile')->assertSee('name="locale"', false);
+        $this->actingAs($user)->get('/app/profile')->assertSee('name="locale"', false);
     }
 }

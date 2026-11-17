@@ -28,14 +28,15 @@ class ChecklistItemResource extends JsonResource
         ];
     }
 
+    /** A path inside the app ("/guides/wudu"), like the search index's: the web app puts /app in front (noorUrl), the phone app opens its own screen. */
     private function readUrl(): ?string
     {
         if ($this->relationLoaded('guide') && $this->guide?->is_published) {
-            return route('guides.show', $this->guide, absolute: false);
+            return '/guides/'.$this->guide->getRouteKey();
         }
 
         if ($this->relationLoaded('lesson') && $this->lesson?->is_published) {
-            return route('lessons.show', $this->lesson, absolute: false);
+            return '/lessons/'.$this->lesson->getRouteKey();
         }
 
         return null;

@@ -40,12 +40,12 @@ class MentorsChecklistCommunityTest extends TestCase
 
     public function test_mentors_page_is_linked_from_profile(): void
     {
-        $this->get('/mentors')->assertRedirect(route('login'));
+        $this->get('/app/mentors')->assertRedirect(route('login'));
 
         $user = $this->user();
 
-        $this->actingAs($user)->get('/profile')->assertOk()->assertSee(route('mentors'), false)->assertDontSee('Prayer reminders');
-        $this->actingAs($user)->get('/mentors')->assertOk();
+        $this->actingAs($user)->get('/app/profile')->assertOk()->assertSee(route('mentors'), false)->assertDontSee('Prayer reminders');
+        $this->actingAs($user)->get('/app/mentors')->assertOk();
     }
 
     public function test_a_daily_task_can_open_its_guide(): void

@@ -14,28 +14,28 @@ class LocalizationTest extends TestCase
 
     public function test_the_app_speaks_amharic_by_default(): void
     {
-        $this->get('/login')->assertOk()->assertSee('እንኳን ደህና መጡ')->assertSee('lang="am"', false);
+        $this->get('/app/login')->assertOk()->assertSee('እንኳን ደህና መጡ')->assertSee('lang="am"', false);
     }
 
     public function test_a_guest_can_switch_language(): void
     {
-        $this->from('/login')->post('/locale', ['locale' => 'en'])->assertRedirect('/login');
+        $this->from('/app/login')->post('/app/locale', ['locale' => 'en'])->assertRedirect('/app/login');
 
-        $this->get('/login')->assertSee('Welcome back')->assertSee('lang="en"', false);
+        $this->get('/app/login')->assertSee('Welcome back')->assertSee('lang="en"', false);
     }
 
     public function test_a_signed_in_user_keeps_their_language_on_the_account(): void
     {
         $user = User::factory()->create(['locale' => 'am', 'phone' => '0911000000', 'city_id' => $this->cityId('Jimma'), 'muslim_since' => today()]);
 
-        $this->actingAs($user)->from('/profile')->post('/locale', ['locale' => 'en'])->assertRedirect('/profile');
+        $this->actingAs($user)->from('/app/profile')->post('/app/locale', ['locale' => 'en'])->assertRedirect('/app/profile');
 
         $this->assertSame('en', $user->fresh()->locale);
     }
 
     public function test_unknown_languages_are_rejected(): void
     {
-        $this->post('/locale', ['locale' => 'xx'])->assertSessionHasErrors('locale');
+        $this->post('/app/locale', ['locale' => 'xx'])->assertSessionHasErrors('locale');
     }
 
     public function test_validation_errors_are_in_amharic_with_field_names(): void

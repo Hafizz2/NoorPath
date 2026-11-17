@@ -199,7 +199,7 @@ class EngagementTest extends TestCase
 
     public function test_shared_styles_scripts_and_text_are_cached_files_not_repeated_in_every_page(): void
     {
-        $page = $this->get('/login')->assertOk();
+        $page = $this->get('/app/login')->assertOk();
         $html = $page->getContent();
 
         $this->assertStringNotContainsString('--np-bg:', $html);   // the styles aren't inline any more
@@ -225,7 +225,7 @@ class EngagementTest extends TestCase
 
     public function test_pages_send_browser_security_headers(): void
     {
-        $this->get('/login')
+        $this->get('/app/login')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');

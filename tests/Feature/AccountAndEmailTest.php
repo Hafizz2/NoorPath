@@ -54,11 +54,11 @@ class AccountAndEmailTest extends TestCase
 
     public function test_profile_shows_delete_my_account_to_everyone(): void
     {
-        $this->actingAs($this->learner())->get('/profile')->assertOk()
+        $this->actingAs($this->learner())->get('/app/profile')->assertOk()
             ->assertSee(__('Delete my account'))->assertSee(route('account.delete'));
 
         // Team accounts see it too; the page then explains they're removed in the admin.
-        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/profile')->assertSee(__('Delete my account'));
+        $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/app/profile')->assertSee(__('Delete my account'));
         $this->get('/account/delete')->assertSee(__('Team accounts are removed by an admin in the admin panel.'));
     }
 
@@ -97,7 +97,7 @@ class AccountAndEmailTest extends TestCase
     {
         Notification::fake();
 
-        $this->post('/register', [
+        $this->post('/app/register', [
             'name' => 'Amina', 'email' => 'amina@example.com', 'password' => 'secret123',
             'phone' => '0911223344', 'city_id' => $this->cityId('Adama'), 'islam_amount' => 2, 'islam_unit' => 'months',
             'terms' => '1',
@@ -146,7 +146,7 @@ class AccountAndEmailTest extends TestCase
         Notification::fake();
         $user = $this->learner(['email' => 'amina@gmial.com', 'email_verified_at' => null]);
 
-        $this->actingAs($user)->post('/email/change', ['email' => 'amina@gmail.com'])->assertSessionHas('status');
+        $this->actingAs($user)->post('/app/email/change', ['email' => 'amina@gmail.com'])->assertSessionHas('status');
 
         $this->assertSame('amina@gmail.com', $user->fresh()->email);
         Notification::assertSentTo($user, VerifyEmailAddress::class);
@@ -156,11 +156,11 @@ class AccountAndEmailTest extends TestCase
     {
         $user = $this->learner(['email_verified_at' => null]);
 
-        $this->actingAs($user)->get('/')->assertOk()->assertSee(__('Confirm your email'));
+        $this->actingAs($user)->get('/app')->assertOk()->assertSee(__('Confirm your email'));
 
         config(['cms.require_verified_email' => true]);
-        $this->get('/')->assertRedirect(route('verification.notice'));
-        $this->get('/email/verify')->assertOk();
+        $this->get('/app')->assertRedirect(route('verification.notice'));
+        $this->get('/app/email/verify')->assertOk();
         $this->get('/account/delete')->assertOk(); // deleting is always possible
     }
 
@@ -172,8 +172,8 @@ class AccountAndEmailTest extends TestCase
         $user = $this->learner(['email' => 'amina@example.com', 'email_verified_at' => null]);
 
         // Same answer whether or not the email has an account.
-        $this->post('/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHas('status');
-        $this->post('/forgot-password', ['email' => 'amina@example.com'])->assertSessionHas('status');
+        $this->post('/app/forgot-password', ['email' => 'nobody@example.com'])->assertSessionHas('status');
+        $this->post('/app/forgot-password', ['email' => 'amina@example.com'])->assertSessionHas('status');
 
         $token = null;
         Notification::assertSentTo($user, ResetPasswordLink::class, function (ResetPasswordLink $notification) use (&$token) {
@@ -182,15 +182,15 @@ class AccountAndEmailTest extends TestCase
             return true;
         });
 
-        $this->get('/reset-password/'.$token.'?email=amina@example.com')->assertOk()->assertSee('amina@example.com');
-        $this->post('/reset-password', ['token' => $token, 'email' => 'amina@example.com', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
+        $this->get('/app/reset-password/'.$token.'?email=amina@example.com')->assertOk()->assertSee('amina@example.com');
+        $this->post('/app/reset-password', ['token' => $token, 'email' => 'amina@example.com', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])
             ->assertRedirect(route('login'));
 
         $this->assertTrue(Hash::check('newpass123', $user->fresh()->password));
         $this->assertTrue($user->fresh()->hasVerifiedEmail()); // the link proved they own the email
 
         // The link only works once.
-        $this->post('/reset-password', ['token' => $token, 'email' => 'amina@example.com', 'password' => 'again1234', 'password_confirmation' => 'again1234'])
+        $this->post('/app/reset-password', ['token' => $token, 'email' => 'amina@example.com', 'password' => 'again1234', 'password_confirmation' => 'again1234'])
             ->assertSessionHasErrors('email');
     }
 
@@ -198,7 +198,7 @@ class AccountAndEmailTest extends TestCase
     {
         config(['mail.default' => 'smtp', 'mail.mailers.smtp.host' => '127.0.0.1', 'mail.mailers.smtp.port' => 1, 'mail.mailers.smtp.timeout' => 1]);
 
-        $this->post('/register', [
+        $this->post('/app/register', [
             'name' => 'Bilal', 'email' => 'bilal@example.com', 'password' => 'secret123',
             'phone' => '0911223355', 'city_id' => $this->cityId('Adama'), 'islam_amount' => 1, 'islam_unit' => 'months',
             'terms' => '1',

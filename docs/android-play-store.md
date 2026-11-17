@@ -1,3 +1,8 @@
+> **Replaced (November 2026).** Rihla for Android is now a React Native (Expo) app in
+> [`mobile/`](../mobile/README.md), with its own offline database. This Trusted Web
+> Activity guide is kept for reference only — do not follow it for new releases. The
+> web app moved from the site root to `/app`; the root is now the landing page.
+
 # Rihla on Google Play (Trusted Web Activity)
 
 The Android app is a thin wrapper (a *Trusted Web Activity*, about 1 MB) around the

@@ -8,6 +8,7 @@ use App\Models\Path;
 use App\Models\User;
 use App\Models\UserChecklistLog;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Js;
 use Tests\TestCase;
 
 /** Installable app (PWA) and offline use: ticks and quizzes made offline are replayed later. */
@@ -67,22 +68,74 @@ class OfflineAppTest extends TestCase
             ->assertJsonPath('data.quiz.questions.0.explanation', 'Because B.');
     }
 
-    public function test_the_app_can_be_installed_and_has_an_offline_page(): void
+    public function test_the_app_can_be_installed_from_app_and_has_an_offline_page(): void
     {
-        $this->get('/')->assertOk()
+        $this->get('/app')->assertOk()
             ->assertSee('manifest.webmanifest', false)
             ->assertSee('apple-touch-icon', false)
+            ->assertSee('const NOOR_BASE = '.Js::from(url('app')), false)
+            ->assertSee('const NOOR_ROOT = '.Js::from(url('/')), false)
             ->assertDontSee('cdn.tailwindcss.com', false);
 
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
         $this->assertSame('Rihla', $manifest['name']);
         $this->assertSame('standalone', $manifest['display']);
+        $this->assertSame('./', $manifest['id']); // unchanged, so phones update the installed app instead of seeing a new one
+        $this->assertSame('./app', $manifest['start_url']);
+        $this->assertSame('./app', $manifest['scope']);
+        foreach ($manifest['shortcuts'] as $shortcut) {
+            $this->assertStringStartsWith('./app/', $shortcut['url']);
+        }
         foreach ($manifest['icons'] as $icon) {
             $this->assertFileExists(public_path($icon['src']));
         }
-        $this->assertFileExists(public_path('sw.js'));
 
-        $this->get('/offline')->assertOk()->assertSee(__('You are offline'));
+        $this->get('/app/offline')->assertOk()->assertSee(__('You are offline'));
+    }
+
+    public function test_the_service_worker_is_served_for_the_app_and_the_old_one_retires(): void
+    {
+        $this->get('/app/sw.js')->assertOk()
+            ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
+            ->assertHeader('Service-Worker-Allowed', '/app')
+            ->assertSee("const VERSION = 'v6'", false)
+            ->assertSee('movePagesUnderApp', false);
+        $this->assertStringContainsString('no-cache', $this->get('/app/sw.js')->headers->get('Cache-Control'));
+
+        // The worker the app used to register at the root now only removes itself.
+        $old = file_get_contents(public_path('sw.js'));
+        $this->assertStringContainsString('registration.unregister()', $old);
+        $this->assertStringNotContainsString("addEventListener('fetch'", $old);
+    }
+
+    public function test_old_app_addresses_redirect_to_app(): void
+    {
+        $lesson = $this->lesson();
+
+        $this->get('/journey')->assertStatus(301)->assertRedirect(url('app/journey'));
+        $this->get("/lessons/{$lesson->id}")->assertStatus(301)->assertRedirect(url("app/lessons/{$lesson->id}"));
+        $this->get("/lessons/{$lesson->id}/quiz")->assertRedirect(url("app/lessons/{$lesson->id}/quiz"));
+        $this->get('/checklist')->assertRedirect(url('app/checklist'));
+        $this->get('/login')->assertRedirect(url('app/login'));
+        $this->get('/search?q=wudu')->assertRedirect(url('app/search?q=wudu'));
+        $this->get('/reset-password/abc123?email=a%40b.c')->assertRedirect(url('app/reset-password/abc123?email=a%40b.c'));
+        $this->get('/email/verify')->assertRedirect(url('app/email/verify'));
+
+        // The pages that stay at the root.
+        $this->get('/')->assertOk()->assertSee(__('Download for Android'));
+        $this->get('/account/delete')->assertOk();
+        $this->get('/privacy')->assertOk();
+        $this->get('/legal/terms')->assertOk();
+    }
+
+    public function test_pages_link_inside_app(): void
+    {
+        $this->assertSame(url('app'), route('home'));
+        $this->assertSame(url('app/login'), route('login'));
+        $this->assertSame(url('app/checklist'), route('checklist'));
+        $this->assertSame(url('account/delete'), route('account.delete'));
+
+        $this->actingAs($this->user())->post('/app/logout')->assertRedirect(route('home'));
     }
 
     public function test_the_play_store_app_is_linked_to_the_site(): void
@@ -101,18 +154,18 @@ class OfflineAppTest extends TestCase
     {
         $user = $this->user();
 
-        $this->actingAs($user)->get('/profile/edit')->assertOk()->assertSee('shahada_date', false);
-        $this->actingAs($user)->post('/profile/edit', [
+        $this->actingAs($user)->get('/app/profile/edit')->assertOk()->assertSee('shahada_date', false);
+        $this->actingAs($user)->post('/app/profile/edit', [
             'name' => 'Amina Yusuf', 'phone' => '0911223344', 'city_id' => $this->cityId('Adama'), 'shahada_date' => '2025-03-12',
         ])->assertRedirect(route('profile'));
         $this->assertSame('2025-03-12', $user->fresh()->muslim_since->toDateString());
 
         // Amharic shows the Ethiopian calendar date; English the usual one. No made-up "@username".
         app()->setLocale('am');
-        $this->actingAs($user)->get('/profile')->assertOk()->assertSee('3 መጋቢት 2017 ዓ.ም')->assertDontSee('@aminayusuf');
-        $this->actingAs($user)->withSession(['locale' => 'en'])->get('/profile')->assertSee('12 March 2025');
+        $this->actingAs($user)->get('/app/profile')->assertOk()->assertSee('3 መጋቢት 2017 ዓ.ም')->assertDontSee('@aminayusuf');
+        $this->actingAs($user)->withSession(['locale' => 'en'])->get('/app/profile')->assertSee('12 March 2025');
 
-        $this->actingAs($user)->post('/profile/edit', ['name' => 'A', 'phone' => '0911223344', 'city_id' => $this->cityId('Adama'), 'shahada_date' => today()->addDay()->toDateString()])
+        $this->actingAs($user)->post('/app/profile/edit', ['name' => 'A', 'phone' => '0911223344', 'city_id' => $this->cityId('Adama'), 'shahada_date' => today()->addDay()->toDateString()])
             ->assertSessionHasErrors('shahada_date');
     }
 
