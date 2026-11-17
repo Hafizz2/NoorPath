@@ -126,6 +126,19 @@ async function markDone(row: MediaRow, uri: string) {
   mediaVersion.set((v) => v + 1);
 }
 
+/** What the phone knows about one file (size, whether it's downloaded), or null for files from elsewhere. */
+export async function mediaRow(ref: string): Promise<MediaRow | null> {
+  return (await db()).getFirstAsync<MediaRow>('SELECT * FROM media WHERE ref = ?', ref);
+}
+
+/** "Save for offline" on a big recording or video: download just this one file now. */
+export async function saveForOffline(ref: string, onBytes?: (delta: number) => void): Promise<void> {
+  const row = await mediaRow(ref);
+  if (!row) return;
+  await (await db()).runAsync('UPDATE media SET wanted = 1, attempts = 0 WHERE ref = ?', ref);
+  await downloadMedia({ ...row, wanted: 1 }, onBytes);
+}
+
 /** Wanted files not on the phone yet (failed ones get another go each run). */
 export async function pendingMedia(kinds?: MediaKind[]): Promise<MediaRow[]> {
   const rows = await (await db()).getAllAsync<MediaRow>("SELECT * FROM media WHERE wanted = 1 AND status != 'done' ORDER BY kind = 'image' DESC, package_id, level_id, ref");

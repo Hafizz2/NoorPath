@@ -1,17 +1,17 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Pressable, View } from 'react-native';
 
-import { localMedia, mediaVersion } from '@/content/media';
+import { localMedia, mediaRow, mediaVersion, saveForOffline, type MediaRow } from '@/content/media';
 import { SITE_URL } from '@/config';
 import { useT } from '@/i18n';
 import { useNetwork } from '@/net/network';
 import { useTheme } from '@/theme/theme';
 
 import { Icon } from './Icon';
-import { Text } from './ui';
+import { fileSize, Text } from './ui';
 
 /**
  * Where to load a picture or recording from: the copy on the phone if it was
@@ -40,6 +40,59 @@ export function Picture({ src, height, aspect, rounded = 16, alt }: { src: strin
     );
   }
   return <Image source={{ uri }} style={style} contentFit="cover" transition={150} accessibilityLabel={alt} accessible={!!alt} />;
+}
+
+/**
+ * For a recording or video that wasn't downloaded automatically (too big for setup):
+ * "Save for offline · 12 MB". Shown only online, and only until the file is on the phone.
+ */
+export function SaveForOffline({ src }: { src: string }) {
+  const t = useT();
+  const { c } = useTheme();
+  const { online } = useNetwork();
+  mediaVersion.use();
+  const [row, setRow] = useState<MediaRow | null>(null);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    mediaRow(src).then(setRow);
+  }, [src]);
+
+  if (!row || localMedia(src) || (!online && progress === null)) return null;
+
+  const save = async () => {
+    setFailed(false);
+    setProgress(0);
+    let done = 0;
+    try {
+      await saveForOffline(src, (delta) => {
+        done += delta;
+        setProgress(done / Math.max(1, row.bytes));
+      });
+    } catch {
+      setFailed(true);
+    }
+    setProgress(null);
+  };
+
+  return (
+    <Pressable
+      onPress={save}
+      disabled={progress !== null}
+      accessibilityRole="button"
+      className="flex-row items-center gap-2 self-start rounded-full bg-np-surface-2 px-3 py-2"
+    >
+      {progress !== null ? <ActivityIndicator size="small" color={c.textMuted} /> : <Icon name="download" size={15} color={c.primaryText} />}
+      <Text weight="bold" className="text-xs text-np-text-muted">
+        {progress !== null
+          ? `${Math.round(progress * 100)}%`
+          : failed
+            ? t('Download failed. Try again')
+            : t('Save for offline · :size', { size: fileSize(row.bytes) })}
+      </Text>
+    </Pressable>
+  );
 }
 
 const time = (seconds: number) => {
@@ -94,6 +147,7 @@ export function AudioPlayer({ src, title, compact }: { src: string; title?: stri
 
   const progress = status.duration ? status.currentTime / status.duration : 0;
   return (
+    <View className="gap-2">
     <View className="flex-row items-center gap-3 rounded-2xl border border-np-border bg-np-surface p-3">
       <Pressable
         onPress={toggle}
@@ -116,6 +170,8 @@ export function AudioPlayer({ src, title, compact }: { src: string; title?: stri
         </View>
       </View>
     </View>
+    <SaveForOffline src={src} />
+    </View>
   );
 }
 
@@ -136,5 +192,10 @@ export function VideoPlayer({ src, poster }: { src: string; poster?: string | nu
       </View>
     );
   }
-  return <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: '#000' }} nativeControls contentFit="contain" />;
+  return (
+    <View className="gap-2">
+      <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: '#000' }} nativeControls contentFit="contain" />
+      <SaveForOffline src={src} />
+    </View>
+  );
 }

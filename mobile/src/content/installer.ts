@@ -132,11 +132,19 @@ async function downloadPackage(entry: PackageEntry): Promise<string> {
   return body;
 }
 
+/**
+ * Files downloaded automatically are kept small so setup is quick on mobile data.
+ * Anything bigger streams when online and has a "Save for offline" button where it plays.
+ */
+export const AUTO_MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+export const AUTO_MAX_RECORDING_BYTES = 5 * 1024 * 1024;
+
 function wantedNow(item: MediaItem, packageId: string, manifest: Manifest, settings: Settings): boolean {
-  if (item.kind === 'image') return true;
+  if (item.kind === 'image') return item.bytes <= AUTO_MAX_IMAGE_BYTES;
   if (item.kind === 'file') return false; // PDFs open online
+  if (item.kind === 'audio' && settings.downloadAllAudio) return true; // the learner asked for all audio, size shown
   const firstUnit = manifest.first_unit && manifest.first_unit.package === packageId && manifest.first_unit.level_id === item.level_id;
-  return firstUnit || (item.kind === 'audio' && settings.downloadAllAudio);
+  return !!firstUnit && item.bytes <= AUTO_MAX_RECORDING_BYTES;
 }
 
 async function savePackage(database: SQLiteDatabase, entry: PackageEntry, data: any, manifest: Manifest, settings: Settings) {

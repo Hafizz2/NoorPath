@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Card, Hero, Row, Screen, SectionTitle, SyncChip, Text } from '@/components/ui';
+import { Card, Hero, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { getBadges, getLessonIndex } from '@/content/repo';
 import { useT } from '@/i18n';
 import { currentStreak, getEarnedBadges, getProgress, statsStore, userStore } from '@/learner/local';
@@ -25,7 +25,6 @@ export default function Profile() {
     <Screen padded={false}>
       <Hero eyebrow={t('Profile')} title={user?.name ?? ''} subtitle={user?.email} />
       <View className="gap-4 px-5">
-        <SyncChip />
         <View className="flex-row gap-2.5">
           <Tile icon="flame" color={c.flame} value={currentStreak(stats)} label={t('Day streak')} />
           <Tile icon="trophy" color={c.accent} value={stats.longest_streak_days} label={t('Longest streak')} />

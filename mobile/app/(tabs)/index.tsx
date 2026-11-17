@@ -2,9 +2,8 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Card, Hero, IconTile, ProgressBar, Screen, SectionTitle, SyncChip, Text } from '@/components/ui';
+import { Button, Card, Hero, IconTile, ProgressBar, Screen, SectionTitle, Text } from '@/components/ui';
 import { getGuides } from '@/content/repo';
-import { updating } from '@/content/updates';
 import { useT } from '@/i18n';
 import { currentStreak, statsStore, userStore } from '@/learner/local';
 import { nextLesson, tasksFor } from '@/learner/selectors';
@@ -17,7 +16,6 @@ export default function Home() {
   const { c } = useTheme();
   const user = userStore.use();
   const stats = statsStore.use();
-  const isUpdating = updating.use();
   const next = useData(nextLesson);
   const tasks = useData(() => tasksFor());
   const guides = useData(getGuides);
@@ -35,15 +33,6 @@ export default function Home() {
         </Hero>
 
         <View className="gap-4 px-5">
-          <View className="flex-row flex-wrap items-center gap-2">
-            <SyncChip />
-            {isUpdating ? (
-              <View className="flex-row items-center gap-1.5 rounded-full bg-np-surface-2 px-3 py-1.5">
-                <Icon name="download" size={14} color={c.textMuted} />
-                <Text weight="bold" className="text-xs text-np-text-muted">{t('Updating lessons…')}</Text>
-              </View>
-            ) : null}
-          </View>
 
           {next ? (
             <Card className="gap-3">

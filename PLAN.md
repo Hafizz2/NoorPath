@@ -145,6 +145,8 @@ Tests: feature tests for manifest/package checksums, every sync event type, dupl
 > - **Search** runs on the phone over the same index and synonyms as the web.
 > - **Community replies** UI appears only when the server switch `COMMUNITY_REPLIES` is on (Phase 2 note).
 > - **Prayer-time reminders**: skipped, as decided.
+> - **Setup size limits** (owner's request): setup downloads pictures ≤ 3 MB and first-unit recordings ≤ 5 MB; bigger files stream online with a per-file "Save for offline · size" button.
+> - **Server push to the app**: not built. Reminders are local. Push would need Firebase (FCM), a push-token table and a Data safety update — awaiting the owner's go-ahead.
 > - **Not verified here**: running on a real phone / emulator and EAS builds (need your Expo account). Verified: TypeScript clean, unit tests (quiz grading, learner day, search), full Android Metro bundle.
 
 ### Phase 3 — Expo app shell + auth (`/mobile`)
@@ -171,7 +173,7 @@ Tests: feature tests for manifest/package checksums, every sync event type, dupl
 - Screens rebuilt in RN to match the PWA: home, journey map, lesson (all block types: text, image, audio, video, quote, Quran/hadith note, etc.), quiz (all question types, graded locally), lesson complete, daily tasks (incl. own habits), progress/badges/streak, guides, search (local index), profile, settings (language, theme, downloads, reminders, delete account, log out).
 - Everything reads from SQLite; nothing on these screens needs the network.
 - All writes go to `sync_queue` first (`id` UUID, `type`, `payload`, `created_at`, `attempts`, `last_error`) and update local state immediately (optimistic), using the same points/streak rules as the server; the server's state from `/sync` is the final word.
-- Background sync on: app start, NetInfo reconnect, app foreground, after each action (debounced). Exponential backoff. "3 changes waiting to sync" chip in the header.
+- Background sync on: app start, NetInfo reconnect, app foreground, after each action (debounced). Exponential backoff. *(Changed 2026-11-17 at the owner's request: no sync indicator on screens — sync is silent; the count is only in Settings → Sync now and in the log-out warning.)*
 - Community: latest posts/comments cached in SQLite for offline reading; new posts/replies/likes/reports queued; "pending review" badge on own posts.
 - Logout with unsynced changes warns first.
 

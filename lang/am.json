@@ -610,5 +610,7 @@
     "Your phone needs :size more free space. Free some space and try again.": "ስልክዎ ተጨማሪ :size ነጻ ቦታ ያስፈልገዋል። ቦታ ያስለቅቁና እንደገና ይሞክሩ።",
     "Your story": "ታሪክዎ",
     "and the": "እና",
-    "e.g. Read one page of Quran": "ለምሳሌ፦ አንድ ገጽ ቁርኣን ማንበብ"
+    "e.g. Read one page of Quran": "ለምሳሌ፦ አንድ ገጽ ቁርኣን ማንበብ",
+    "Save for offline · :size": "ያለ ኢንተርኔት ለመጠቀም ያስቀምጡ · :size",
+    "Download failed. Try again": "ማውረድ አልተሳካም። እንደገና ይሞክሩ"
 }

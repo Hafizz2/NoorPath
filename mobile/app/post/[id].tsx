@@ -3,20 +3,18 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { loadPost, unsentReplies } from '@/community/posts';
-import { Icon } from '@/components/Icon';
 import { moderationMenu, PostCard } from '@/components/PostCard';
 import { Button, Empty, Field, Hero, OfflineNote, Screen, Text } from '@/components/ui';
 import { getFeatures } from '@/content/repo';
 import { useT } from '@/i18n';
 import { createComment } from '@/learner/actions';
-import { getBlockedUserIds } from '@/learner/local';
+import { getBlockedUserIds, userStore } from '@/learner/local';
 import { useData } from '@/lib/useData';
-import { useTheme } from '@/theme/theme';
 
 /** A story with its replies. Replying works offline (sent later) when replies are switched on. */
 export default function PostScreen() {
   const t = useT();
-  const { c } = useTheme();
+  const me = userStore.use();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
   const data = useData(
@@ -52,12 +50,10 @@ export default function PostScreen() {
                 </View>
               ))}
             {unsent.map((body, i) => (
-              <View key={`u${i}`} className="gap-1 rounded-2xl border border-dashed border-np-border p-3">
-                <View className="flex-row items-center gap-1.5">
-                  <Icon name="cloud-off" size={13} color={c.textMuted} />
-                  <Text weight="bold" className="text-xs text-np-text-muted">{t('Waiting to be sent')}</Text>
-                </View>
-                <Text className="text-[15px] text-np-text-muted">{body}</Text>
+              // Written offline: shown like any reply; it is sent quietly in the background.
+              <View key={`u${i}`} className="gap-1 rounded-2xl bg-np-surface p-3">
+                <Text weight="bold" className="text-sm">{me?.name ?? ''}</Text>
+                <Text className="text-[15px] leading-[22px] text-np-text-muted">{body}</Text>
               </View>
             ))}
             {features.community_replies ? (

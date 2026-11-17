@@ -23,8 +23,11 @@ and works offline after a first-run download.
 | UI text (same files as the web, Amharic first) | `../lang/*.json` → `src/i18n/lang` (`npm run lang`) |
 
 Lesson content is **not** in the app: it downloads after sign-in (about 0.2 MB of text plus
-pictures; the first unit's recordings too). "Download all audio" is in Settings (Wi-Fi only
-by default).
+pictures under 3 MB, and the first unit's recordings under 5 MB). Bigger files stream when
+online and have a "Save for offline" button where they play; "Download all audio" is in
+Settings (size shown, Wi-Fi only by default). Limits: `AUTO_MAX_*` in `src/content/installer.ts`.
+Syncing is silent: no indicators on screens; Settings → Sync now shows what is waiting, and
+logging out warns if unsent changes would be lost.
 
 ## Develop
 
@@ -124,7 +127,7 @@ in `.env`; the landing page then sends Android visitors to Play.
 
 - **Setup stuck at "Downloading…"**: the phone lost its connection; setup continues by
   itself when it comes back (or tap *Try again*). Files already downloaded are kept.
-- **"x changes waiting to sync" never goes down**: the phone is offline, or the session
+- **Settings → Sync now keeps showing changes waiting**: the phone is offline, or the session
   ended (the app then asks to sign in again; the queue is kept).
 - **Lessons didn't update**: content updates are checked when the app opens (at most every
   12 hours) and after a sync reports a new content version. Pull to refresh doesn't exist

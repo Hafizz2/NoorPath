@@ -26,14 +26,16 @@
 - [ ] Log in → "Setting up Rihla…" completes; turn airplane mode on halfway through, then off:
       setup continues where it stopped.
 - [ ] **Airplane mode on**, then: open lessons, play the first unit's audio, take a quiz,
-      tick daily tasks, add a habit, write a story → all work; the "changes waiting to sync"
-      chip counts up.
-- [ ] Airplane mode off → the chip clears within a minute; the same progress shows on the
+      tick daily tasks, add a habit, write a story → all work (no sync messages are shown;
+      Settings → Sync now shows how many changes are waiting).
+- [ ] Airplane mode off → within a minute Settings → Sync now says "Everything is saved"; the same progress shows on the
       website (`/app`) for the same account.
 - [ ] Force-close the app offline and reopen: still signed in, everything still there.
 - [ ] Settings → Reminders on → permission prompt → set a time 2 minutes ahead → the
       notification arrives (also offline).
 - [ ] Settings → Download all audio shows a size; Wi-Fi only blocks it on mobile data.
+- [ ] A recording or video over 5 MB is not downloaded in setup: it streams online and shows
+      "Save for offline · size"; after saving, it plays in airplane mode.
 - [ ] Community: report a story and block its author → they disappear; the report is in the
       admin under *Community → Reports*.
 - [ ] Dark mode (phone setting) looks right on every main screen.

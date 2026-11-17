@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Field, Hero, ProgressBar, Screen, SyncChip, Text } from '@/components/ui';
+import { Button, Field, Hero, ProgressBar, Screen, Text } from '@/components/ui';
 import { localeStore, useT } from '@/i18n';
 import { createHabit, setTask } from '@/learner/actions';
 import { addDays, today } from '@/learner/day';
@@ -53,7 +53,6 @@ export default function Daily() {
       </Hero>
 
       <View className="gap-3 px-5">
-        <SyncChip />
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
           {days.map((d) => (
             <Pressable

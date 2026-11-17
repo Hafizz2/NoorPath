@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { cachedPosts, myWaitingPosts, refreshPosts } from '@/community/posts';
 import { Icon } from '@/components/Icon';
 import { PostCard } from '@/components/PostCard';
-import { Button, Card, Empty, Hero, OfflineNote, SyncChip, Text } from '@/components/ui';
+import { Button, Card, Empty, Hero, OfflineNote, Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useData } from '@/lib/useData';
 import { useNetwork } from '@/net/network';
@@ -42,15 +42,14 @@ export default function Community() {
         <Button title={t('Share your story')} icon="pencil" className="bg-np-hero-accent" onPress={() => router.push('/compose')} />
       </Hero>
       <View className="gap-3 px-5 pt-4">
-        <SyncChip />
         <OfflineNote text={t('You are offline. These are the stories saved on your phone.')} />
 
         {waiting?.map((post, i) => (
           <Card key={`w${i}`} className="gap-2 border-dashed">
             <View className="flex-row items-center gap-1.5">
-              <Icon name={post.state === 'unsent' ? 'cloud-off' : post.state === 'rejected' ? 'x' : 'clock'} size={14} color={c.textMuted} />
+              <Icon name={post.state === 'rejected' ? 'x' : 'clock'} size={14} color={c.textMuted} />
               <Text weight="bold" className="text-xs text-np-text-muted">
-                {post.state === 'unsent' ? t('Waiting to be sent') : post.state === 'rejected' ? t('Not published') : t('Waiting for review')}
+                {post.state === 'rejected' ? t('Not published') : t('Waiting for review')}
               </Text>
             </View>
             {post.title ? <Text weight="extra">{post.title}</Text> : null}

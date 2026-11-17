@@ -16,8 +16,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localeStore, useT } from '@/i18n';
 import { useNetwork } from '@/net/network';
-import { pendingCount } from '@/sync/queue';
-import { syncStatus } from '@/sync/engine';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
 
@@ -227,24 +225,6 @@ export function Empty({ icon, title, text, action }: { icon: string; title: stri
       </Text>
       {text ? <Text className="text-center text-[15px] leading-[22px] text-np-text-muted">{text}</Text> : null}
       {action}
-    </View>
-  );
-}
-
-/** "3 changes waiting to sync" — quiet, only when something is waiting. */
-export function SyncChip() {
-  const t = useT();
-  const { c } = useTheme();
-  const count = pendingCount.use();
-  const { online } = useNetwork();
-  const { running } = syncStatus.use();
-  if (!count) return null;
-  return (
-    <View className="flex-row items-center gap-1.5 self-start rounded-full bg-np-surface-2 px-3 py-1.5" accessibilityLiveRegion="polite">
-      {running ? <ActivityIndicator size="small" color={c.textMuted} /> : <Icon name={online ? 'refresh' : 'cloud-off'} size={14} color={c.textMuted} />}
-      <Text weight="bold" className="text-xs text-np-text-muted">
-        {count === 1 ? t('1 change waiting to sync') : t(':count changes waiting to sync', { count })}
-      </Text>
     </View>
   );
 }
