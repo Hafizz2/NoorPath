@@ -1,3 +1,4 @@
+import { exclusive } from '@/lib/lock';
 import { syncSoon } from '@/sync/engine';
 import { enqueue, makeEvent, type EventType } from '@/sync/queue';
 
@@ -11,8 +12,10 @@ import { applyLocal } from './local';
  */
 async function act(type: EventType, payload: Record<string, any>) {
   const event = makeEvent(type, payload);
-  await applyLocal(event);
-  await enqueue(event);
+  await exclusive(async () => {
+    await applyLocal(event);
+    await enqueue(event);
+  });
   syncSoon();
   return event;
 }

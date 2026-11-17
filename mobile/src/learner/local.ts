@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { getChecklistItems, getLesson, getLessonIndex } from '@/content/repo';
 import type { ChecklistItem, Comment, LearnerState, Post, ServerUser, Stats } from '@/content/types';
 import { db, kvGet, kvSet } from '@/db/database';
+import { exclusive } from '@/lib/lock';
 import { bumpData, createStore } from '@/lib/store';
 import { listQueue, type QueuedEvent } from '@/sync/queue';
 
@@ -174,7 +175,11 @@ async function saveStats(stats: Stats) {
 
 // --- Taking the server's state ----------------------------------------------
 
-export async function replaceFromServer(state: LearnerState) {
+export function replaceFromServer(state: LearnerState) {
+  return exclusive(() => replaceNow(state));
+}
+
+async function replaceNow(state: LearnerState) {
   const database = await db();
   const fx: Effects = { stats: state.stats };
   const pending = await listQueue();
@@ -216,7 +221,11 @@ export async function replaceFromServer(state: LearnerState) {
 }
 
 /** Removes everything personal (signing out, or another person signing in). Content stays. */
-export async function clearLearner() {
+export function clearLearner() {
+  return exclusive(clearNow);
+}
+
+async function clearNow() {
   const database = await db();
   await database.withTransactionAsync(async () => {
     for (const table of ['progress', 'checklist_logs', 'habits', 'sync_queue', 'posts']) await database.runAsync(`DELETE FROM ${table}`);

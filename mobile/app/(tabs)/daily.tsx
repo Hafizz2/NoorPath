@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -26,14 +26,21 @@ export default function Daily() {
   const [day, setDay] = useState(todayStr);
   const isToday = day === todayStr;
   const loaded = useData(() => tasksFor(day), [day]);
-  // Ticks show at once; the save and reload happen behind them.
+  // A tap shows at once and stays as the learner set it while it is being
+  // saved; only after the last save for that task do we go back to the database.
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const saving = useRef<Record<string, number>>({});
+  const loadedRef = useRef(loaded);
+  loadedRef.current = loaded;
   const keyOf = (task: Task) => `${day}:${task.id}:${task.client_id ?? ''}`;
   useEffect(() => {
     if (!loaded) return;
     setTicked((prev) => {
       const next = { ...prev };
-      for (const task of loaded) if (next[keyOf(task)] === task.done) delete next[keyOf(task)];
+      for (const task of loaded) {
+        const key = keyOf(task);
+        if (!saving.current[key] && next[key] === task.done) delete next[key];
+      }
       return next;
     });
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -62,9 +69,28 @@ export default function Daily() {
 
   const toggle = (task: Task) => {
     if (!isToday) return;
-    const done = !task.done;
-    setTicked((prev) => ({ ...prev, [keyOf(task)]: done }));
-    setTask(task, day, done).catch(() => setTicked((prev) => { const next = { ...prev }; delete next[keyOf(task)]; return next; }));
+    const key = keyOf(task);
+    const done = !task.done; // tapping a ticked task again is the undo
+    setTicked((prev) => ({ ...prev, [key]: done }));
+    saving.current[key] = (saving.current[key] ?? 0) + 1;
+    setTask(task, day, done)
+      .catch(() => setTicked((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }))
+      .finally(() => {
+        saving.current[key] -= 1;
+        // Saved: once the screen has read the saved value, the database is the truth again.
+        if (!saving.current[key] && loadedRef.current?.some((x) => keyOf(x) === key && x.done === done)) {
+          setTicked((prev) => {
+            if (prev[key] !== done) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+        }
+      });
   };
 
   const add = async () => {
