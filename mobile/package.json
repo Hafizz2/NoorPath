@@ -1,0 +1,74 @@
+{
+  "name": "rihla-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "lang": "node scripts/sync-lang.mjs",
+    "prestart": "node scripts/sync-lang.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "test": "jest",
+    "check": "npm run lang && npm run typecheck && npm test -- --ci",
+    "bundle:check": "expo export --platform android --output-dir .expo-export-check",
+    "build:apk": "eas build --platform android --profile production-apk",
+    "build:aab": "eas build --platform android --profile production",
+    "build:preview": "eas build --platform android --profile preview"
+  },
+  "dependencies": {
+    "@expo-google-fonts/manrope": "0.4.3",
+    "@expo-google-fonts/noto-sans-ethiopic": "0.4.2",
+    "@react-native-community/netinfo": "12.0.1",
+    "expo": "~58.0.25",
+    "expo-application": "~58.1.2",
+    "expo-audio": "~58.0.12",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.8",
+    "expo-device": "~58.0.5",
+    "expo-file-system": "~58.0.13",
+    "expo-font": "~58.0.12",
+    "expo-image": "~58.0.18",
+    "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
+    "expo-notifications": "~58.1.9",
+    "expo-router": "~58.0.31",
+    "expo-secure-store": "~58.0.3",
+    "expo-splash-screen": "~58.0.14",
+    "expo-sqlite": "~58.0.17",
+    "expo-status-bar": "~58.0.5",
+    "expo-system-ui": "~58.0.7",
+    "expo-video": "~58.0.14",
+    "expo-web-browser": "~58.0.8",
+    "nativewind": "4.2.7",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.30.1",
+    "react-native-svg": "15.16.0",
+    "react-native-webview": "14.0.1",
+    "react-native-worklets": "0.13.0",
+    "tailwindcss": "3.4.19"
+  },
+  "devDependencies": {
+    "@types/jest": "30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "58.0.25",
+    "jest": "^30.0.0",
+    "jest-expo": "58.0.14",
+    "typescript": "~6.0.3"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "testMatch": [
+      "**/__tests__/**/*.test.ts"
+    ]
+  },
+  "overrides": {
+    "react-dom": "19.3.0"
+  }
+}

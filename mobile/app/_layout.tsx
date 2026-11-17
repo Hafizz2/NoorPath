@@ -1,0 +1,99 @@
+import '../global.css';
+
+import { Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import { NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold } from '@expo-google-fonts/noto-sans-ethiopic';
+import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { loadSession, sessionStore } from '@/auth/session';
+import { loadMediaIndex } from '@/content/media';
+import { startContentUpdates } from '@/content/updates';
+import { isSetupDone } from '@/content/installer';
+import { db, kvGet } from '@/db/database';
+import { isLocale, localeStore } from '@/i18n';
+import { reschedule } from '@/notifications/reminders';
+import { startSync } from '@/sync/engine';
+import { loadTheme, ThemeProvider, useTheme } from '@/theme/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/** Opens the screen a reminder points to when the learner taps it. */
+function useNotificationTaps() {
+  useEffect(() => {
+    const sub = Notifications.addNotificationResponseReceivedListener((response) => {
+      const url = response.notification.request.content.data?.url;
+      if (typeof url === 'string') router.push(url as never);
+    });
+    return () => sub.remove();
+  }, []);
+}
+
+export default function RootLayout() {
+  const [fontsLoaded] = useFonts({ Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold, NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold });
+  const [ready, setReady] = useState(false);
+  const session = sessionStore.use();
+
+  useEffect(() => {
+    (async () => {
+      try {
+        await db();
+        const locale = await kvGet<string | null>('locale', null);
+        if (isLocale(locale)) localeStore.set(locale);
+        await loadTheme();
+        await loadMediaIndex();
+        await loadSession();
+      } finally {
+        setReady(true);
+      }
+    })();
+  }, []);
+
+  // Signed in and set up: start syncing, keep lessons updated, keep reminders scheduled.
+  useEffect(() => {
+    if (!ready || session !== 'signedIn') return;
+    isSetupDone().then((done) => {
+      if (!done) return;
+      startSync();
+      startContentUpdates();
+      reschedule().catch(() => undefined);
+    });
+  }, [ready, session]);
+
+  useNotificationTaps();
+
+  useEffect(() => {
+    if (ready && fontsLoaded) SplashScreen.hideAsync().catch(() => undefined);
+  }, [ready, fontsLoaded]);
+
+  if (!ready || !fontsLoaded) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <Themed />
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+function Themed() {
+  const { c, isDark } = useTheme();
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
+        <Stack.Screen name="index" options={{ animation: 'none' }} />
+        <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
+        <Stack.Screen name="setup" options={{ gestureEnabled: false, animation: 'fade' }} />
+      </Stack>
+    </>
+  );
+}

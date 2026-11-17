@@ -1,0 +1,51 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "base": {
+      "node": "22.21.1",
+      "env": {
+        "RIHLA_SITE_URL": "https://rihla.yebirhandana.com"
+      }
+    },
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "RIHLA_DISTRIBUTION": "direct" }
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "RIHLA_DISTRIBUTION": "direct" }
+    },
+    "production-apk": {
+      "extends": "base",
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": { "buildType": "apk", "credentialsSource": "remote" },
+      "env": { "RIHLA_DISTRIBUTION": "direct" }
+    },
+    "production": {
+      "extends": "base",
+      "distribution": "store",
+      "autoIncrement": true,
+      "android": { "buildType": "app-bundle", "credentialsSource": "remote" },
+      "ios": { "resourceClass": "m-medium" },
+      "env": { "RIHLA_DISTRIBUTION": "play" }
+    }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./google-service-account.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}

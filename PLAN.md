@@ -137,6 +137,16 @@ Each phase ends with: tests green, a commit, and a summary to you. I stop and as
 
 Tests: feature tests for manifest/package checksums, every sync event type, duplicates, out-of-order and stale events, token refresh, report/block.
 
+### Phases 3–7 — the Android app  ✅ done 2026-11-17 (one commit; see `mobile/README.md`)
+
+> Built on Expo SDK 58 (React Native 0.88, minSdk 24 / targetSdk 36), NativeWind 4 with the web's `--np-*` tokens as CSS variables, the web's own icon set, and `lang/*.json` as the single source of UI text (121 new Amharic lines added). Notes against the plan below:
+> - **Resumable downloads** use SDK 58's `DownloadTask`: files resume byte-for-byte when the app is backgrounded; an interrupted setup restarts from the first unfinished file. Files are named by MD5 (stored once, verified before use).
+> - **YouTube videos** play inside the lesson (react-native-webview, YouTube's privacy-enhanced player, fullscreen allowed); uploaded videos play with the native player. Offline, both show "connect to watch".
+> - **Search** runs on the phone over the same index and synonyms as the web.
+> - **Community replies** UI appears only when the server switch `COMMUNITY_REPLIES` is on (Phase 2 note).
+> - **Prayer-time reminders**: skipped, as decided.
+> - **Not verified here**: running on a real phone / emulator and EAS builds (need your Expo account). Verified: TypeScript clean, unit tests (quiz grading, learner day, search), full Android Metro bundle.
+
 ### Phase 3 — Expo app shell + auth (`/mobile`)
 
 - Expo (managed, latest stable SDK at the time, versions pinned), TypeScript strict, Expo Router, NativeWind (Tailwind theme generated from the PWA's `--np-*` tokens, light + dark), fonts bundled with `expo-font` (Manrope, Noto Sans Ethiopic, Noto Serif Ethiopic, Amiri — subset where licences allow).

@@ -1,0 +1,140 @@
+import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
+import { Image } from 'expo-image';
+import { useVideoPlayer, VideoView } from 'expo-video';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { localMedia, mediaVersion } from '@/content/media';
+import { SITE_URL } from '@/config';
+import { useT } from '@/i18n';
+import { useNetwork } from '@/net/network';
+import { useTheme } from '@/theme/theme';
+
+import { Icon } from './Icon';
+import { Text } from './ui';
+
+/**
+ * Where to load a picture or recording from: the copy on the phone if it was
+ * downloaded, otherwise the server (only when online). null: not available
+ * offline.
+ */
+export function useMediaUri(ref: string | null | undefined): string | null {
+  mediaVersion.use();
+  const { online } = useNetwork();
+  if (!ref) return null;
+  const local = localMedia(ref);
+  if (local) return local;
+  if (!online) return null;
+  return ref.startsWith('http') ? ref : SITE_URL + (ref.startsWith('/') ? '' : '/') + ref;
+}
+
+export function Picture({ src, height, aspect, rounded = 16, alt }: { src: string | null | undefined; height?: number; aspect?: number; rounded?: number; alt?: string }) {
+  const uri = useMediaUri(src);
+  const { c } = useTheme();
+  const style = { width: '100%' as const, height, aspectRatio: height ? undefined : (aspect ?? 16 / 10), borderRadius: rounded, backgroundColor: c.surface2 };
+  if (!uri) {
+    return (
+      <View style={[style, { alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel={alt}>
+        <Icon name="cloud-off" size={22} color={c.textFaint} />
+      </View>
+    );
+  }
+  return <Image source={{ uri }} style={style} contentFit="cover" transition={150} accessibilityLabel={alt} accessible={!!alt} />;
+}
+
+const time = (seconds: number) => {
+  const s = Math.max(0, Math.floor(seconds || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+};
+
+const RATES = [1, 0.75, 0.5];
+
+/** A recording with play/pause, a progress bar and slower speeds (for memorising). */
+export function AudioPlayer({ src, title, compact }: { src: string; title?: string | null; compact?: boolean }) {
+  const t = useT();
+  const { c } = useTheme();
+  const uri = useMediaUri(src);
+  const player = useAudioPlayer(uri ? { uri } : null);
+  const status = useAudioPlayerStatus(player);
+  const [rate, setRate] = useState(1);
+
+  const toggle = () => (status.playing ? player.pause() : (status.currentTime >= status.duration - 0.2 && player.seekTo(0), player.play()));
+  const cycleRate = () => {
+    const next = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+    setRate(next);
+    player.setPlaybackRate(next);
+  };
+
+  if (!uri) {
+    return (
+      <View className="flex-row items-center gap-3 rounded-2xl bg-np-surface-2 p-4">
+        <Icon name="cloud-off" size={20} color={c.textMuted} />
+        <Text className="flex-1 text-sm text-np-text-muted">{t('This recording needs an internet connection.')}</Text>
+      </View>
+    );
+  }
+
+  const rateButton = (
+    <Pressable onPress={cycleRate} accessibilityRole="button" accessibilityLabel={t('Speed')} className="h-8 min-w-[44px] items-center justify-center rounded-full bg-np-surface-2 px-2">
+      <Text weight="extra" className="text-xs text-np-text-muted">{`${rate}×`}</Text>
+    </Pressable>
+  );
+
+  if (compact) {
+    return (
+      <View className="flex-row items-center gap-2.5">
+        <Pressable onPress={toggle} accessibilityRole="button" className="h-10 flex-row items-center gap-2 rounded-full bg-np-primary-soft px-4">
+          <Icon name={status.playing ? 'pause' : 'volume'} size={16} color={c.primaryText} />
+          <Text weight="extra" className="text-sm text-np-primary-text">{status.playing ? t('Pause') : t('Listen')}</Text>
+        </Pressable>
+        {rateButton}
+      </View>
+    );
+  }
+
+  const progress = status.duration ? status.currentTime / status.duration : 0;
+  return (
+    <View className="flex-row items-center gap-3 rounded-2xl border border-np-border bg-np-surface p-3">
+      <Pressable
+        onPress={toggle}
+        accessibilityRole="button"
+        accessibilityLabel={status.playing ? t('Pause') : t('Play')}
+        className="h-12 w-12 items-center justify-center rounded-full bg-np-primary"
+      >
+        <Icon name={status.playing ? 'pause' : 'play'} size={20} color={c.onPrimary} />
+      </Pressable>
+      <View className="flex-1 gap-2">
+        <Text weight="bold" numberOfLines={1} className="text-[15px]">
+          {title || t('Listen')}
+        </Text>
+        <View className="h-1.5 overflow-hidden rounded-full bg-np-surface-2">
+          <View className="h-full bg-np-primary" style={{ width: `${progress * 100}%` }} />
+        </View>
+        <View className="flex-row items-center justify-between">
+          <Text weight="bold" className="text-xs text-np-text-muted">{`${time(status.currentTime)} / ${time(status.duration)}`}</Text>
+          {rateButton}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** An uploaded video (from the phone once downloaded), with the poster before it plays. */
+export function VideoPlayer({ src, poster }: { src: string; poster?: string | null }) {
+  const t = useT();
+  const { c } = useTheme();
+  const uri = useMediaUri(src);
+  const player = useVideoPlayer(uri ? { uri } : null);
+  if (!uri) {
+    return (
+      <View className="gap-2">
+        {poster ? <Picture src={poster} aspect={16 / 9} /> : null}
+        <View className="flex-row items-center gap-2 rounded-2xl bg-np-surface-2 p-4">
+          <Icon name="wifi-off" size={18} color={c.textMuted} />
+          <Text className="flex-1 text-sm text-np-text-muted">{t('Connect to the internet to watch this video.')}</Text>
+        </View>
+      </View>
+    );
+  }
+  return <VideoView player={player} style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 16, backgroundColor: '#000' }} nativeControls contentFit="contain" />;
+}
