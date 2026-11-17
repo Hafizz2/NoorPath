@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -25,7 +25,19 @@ export default function Daily() {
   const todayStr = today();
   const [day, setDay] = useState(todayStr);
   const isToday = day === todayStr;
-  const tasks = useData(() => tasksFor(day), [day]);
+  const loaded = useData(() => tasksFor(day), [day]);
+  // Ticks show at once; the save and reload happen behind them.
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const keyOf = (task: Task) => `${day}:${task.id}:${task.client_id ?? ''}`;
+  useEffect(() => {
+    if (!loaded) return;
+    setTicked((prev) => {
+      const next = { ...prev };
+      for (const task of loaded) if (next[keyOf(task)] === task.done) delete next[keyOf(task)];
+      return next;
+    });
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tasks = loaded?.map((task) => (keyOf(task) in ticked ? { ...task, done: ticked[keyOf(task)] } : task));
   const habits = useData(getHabits);
 
   // Monday → Sunday of this week, and the days with at least one tick.
@@ -50,7 +62,9 @@ export default function Daily() {
 
   const toggle = (task: Task) => {
     if (!isToday) return;
-    setTask(task, day, !task.done);
+    const done = !task.done;
+    setTicked((prev) => ({ ...prev, [keyOf(task)]: done }));
+    setTask(task, day, done).catch(() => setTicked((prev) => { const next = { ...prev }; delete next[keyOf(task)]; return next; }));
   };
 
   const add = async () => {

@@ -58,16 +58,20 @@ function Quiz({ lesson, questions }: { lesson: Lesson; questions: Question[] }) 
   const [answers, setAnswers] = useState<Record<number, Answer>>({});
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const count = question.options?.length ?? 0;
+  // Reset in the same update that shows the question, so the last answer's
+  // colours never flash on the new one.
+  const setUp = (q: typeof question) => {
+    const count = q.options?.length ?? 0;
     setSelected(null);
     setArranged([]);
-    setActiveLeft(question.type === 'match' ? 0 : null);
-    setPool(question.type === 'order' ? shuffledPositions(count) : []);
-    setRightOrder(question.type === 'match' ? shuffledPositions(count) : []);
-    setMatches(question.type === 'match' ? Array(count).fill(null) : []);
+    setActiveLeft(q.type === 'match' ? 0 : null);
+    setPool(q.type === 'order' ? shuffledPositions(count) : []);
+    setRightOrder(q.type === 'match' ? shuffledPositions(count) : []);
+    setMatches(q.type === 'match' ? Array(count).fill(null) : []);
+    setCorrect(false);
     setChecked(false);
-  }, [question.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
+  useEffect(() => setUp(questions[0]), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer: Answer = question.type === 'order' ? arranged : question.type === 'match' ? (matches as number[]) : selected;
   const canCheck = question.type === 'order' ? pool.length === 0 && arranged.length > 0 : question.type === 'match' ? matches.length > 0 && matches.every((m) => m !== null) : selected !== null;
@@ -80,7 +84,10 @@ function Quiz({ lesson, questions }: { lesson: Lesson; questions: Question[] }) 
   };
 
   const next = async () => {
-    if (!isLast) return setIndex(index + 1);
+    if (!isLast) {
+      setUp(questions[index + 1]);
+      return setIndex(index + 1);
+    }
     setBusy(true);
     const before = (await getProgress()).get(lesson.id);
     const result = grade(lesson, answers);
