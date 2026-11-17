@@ -4,7 +4,7 @@
 #   cd ~/rihla && bash scripts/deploy.sh
 #
 # PHP: set PHP=/path/to/php if `php -v` in the Terminal is not 8.2/8.3, e.g.
-#   PHP=/opt/cpanel/ea-php83/root/usr/bin/php bash scripts/deploy.sh
+#   PHP=/opt/alt/php83/usr/bin/php bash scripts/deploy.sh
 #
 # Content edited in the admin is never touched. The Android app picks up new lessons by itself.
 set -euo pipefail
@@ -18,7 +18,18 @@ if ! $PHP -r 'exit(version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);'; then
   exit 1
 fi
 
-if command -v composer >/dev/null 2>&1; then COMPOSER="composer"; else COMPOSER="$PHP composer.phar"; fi
+if ! $PHP -m | grep -qx intl; then
+  echo "This PHP has no intl extension. Use one that does, e.g. PHP=/opt/alt/php83/usr/bin/php (see docs/deploy/README.md)." >&2
+  exit 1
+fi
+
+# Composer always runs with the same PHP: a system "composer" starts itself with the default
+# PHP (often an older one without intl), so use a local composer.phar instead.
+if [ ! -f composer.phar ]; then
+  echo "→ Getting composer.phar"
+  curl -sS https://getcomposer.org/installer | $PHP -- --quiet
+fi
+COMPOSER="$PHP composer.phar"
 
 echo "→ Maintenance mode on"
 $PHP artisan down --retry=15 || true

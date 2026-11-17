@@ -79,12 +79,24 @@ Open *Terminal*. First check which PHP the Terminal uses:
 php -v
 ```
 
-If it's not 8.2/8.3, find the right one and use its full path wherever this guide says `php`:
+The Terminal's `php` is often **not** the version the website uses (choosing PHP in cPanel
+changes the website only). Find a PHP 8.2+ that has the `intl` extension:
 
 ```bash
-ls /opt/cpanel/ea-php83/root/usr/bin/php /opt/alt/php83/usr/bin/php /usr/local/bin/php 2>/dev/null
-# then e.g.:  alias php=/opt/cpanel/ea-php83/root/usr/bin/php
+for p in /opt/cpanel/ea-php8*/root/usr/bin/php /opt/alt/php8*/usr/bin/php; do [ -x "$p" ] && echo "$p → $($p -r 'echo PHP_VERSION;') intl: $($p -m | grep -qx intl && echo YES || echo no)"; done
 ```
+
+Pick a line with version 8.2/8.3 and `intl: YES` (on CloudLinux servers usually
+`/opt/alt/php83/usr/bin/php`) and make `php` mean it, now and in future Terminal sessions:
+
+```bash
+alias php=/opt/alt/php83/usr/bin/php
+echo "alias php=/opt/alt/php83/usr/bin/php" >> ~/.bashrc
+```
+
+Use **the same version** for the website (step 2) and the full path in the cron job (step 10).
+If no line says `intl: YES`, ask your host to install the PHP `intl` extension (e.g.
+`ea-php83-php-intl` in EasyApache 4).
 
 Get the code. The repository (`github.com/Hafizz2/NoorPath`) is private. Make a GitHub token:
 GitHub → *Settings → Developer settings → Personal access tokens → Fine-grained* →
@@ -104,11 +116,13 @@ git config credential.helper store     # remembers the token for later updates
 > `composer install --no-dev` on your computer and upload the `vendor` folder. Ask the host
 > to enable Terminal/SSH if you can: updates are much easier.
 
-Install the PHP libraries:
+Install the PHP libraries. Use a local `composer.phar` run with **your** PHP: the server's
+own `composer` command starts itself with the default (older) PHP and fails with
+"requires ext-intl".
 
 ```bash
-composer -V || (curl -sS https://getcomposer.org/installer | php)
-composer install --no-dev --optimize-autoloader      # or: php composer.phar install --no-dev --optimize-autoloader
+curl -sS https://getcomposer.org/installer | php
+php composer.phar install --no-dev --optimize-autoloader
 ```
 
 ## 5. Settings (`.env`)
@@ -192,7 +206,7 @@ Then make the site HTTPS-only: *Domains* → `rihla.yebirhandana.com` → **Forc
 | Command | `cd /home/CPUSER/rihla && php artisan schedule:run >> /dev/null 2>&1` |
 
 Use the full PHP path from step 4 if `php` isn't 8.2/8.3, e.g.
-`cd /home/CPUSER/rihla && /opt/cpanel/ea-php83/root/usr/bin/php artisan schedule:run >> /dev/null 2>&1`.
+`cd /home/CPUSER/rihla && /opt/alt/php83/usr/bin/php artisan schedule:run >> /dev/null 2>&1`.
 
 Also set *Cron Email* (top of the page) to empty, or you'll get an email every minute.
 
@@ -247,7 +261,7 @@ On your computer: commit and `git push`. Then in the cPanel Terminal:
 cd ~/rihla && bash scripts/deploy.sh
 ```
 
-(If `php` isn't 8.2/8.3: `PHP=/opt/cpanel/ea-php83/root/usr/bin/php bash scripts/deploy.sh`.)
+(If `php` isn't 8.2/8.3 with intl: `PHP=/opt/alt/php83/usr/bin/php bash scripts/deploy.sh`.)
 
 It shows a short "back soon" page for a few seconds, pulls the code, installs libraries, applies
 database changes and rebuilds the caches. Lessons and settings edited in the admin are untouched.
@@ -288,5 +302,6 @@ second safety net. For automatic off-site copies, see "Off-site backups" in
 | No reminders | The cron job (step 10): check the PHP path; `php artisan schedule:list`. |
 | Emails don't arrive | The `MAIL_*` lines; check the spam folder; try port 587 with `MAIL_SCHEME=null`. |
 | `php artisan …` says "requires PHP >= 8.2" | Use the full PHP 8.3 path (step 4). |
-| Composer "memory exhausted" | `php -d memory_limit=-1 $(which composer) install --no-dev --optimize-autoloader` |
+| Composer: "requires ext-intl -> it is missing from your system", even after enabling intl in cPanel | The Terminal (and the system `composer`) use another PHP than the website. Step 4: `alias php=/opt/alt/php83/usr/bin/php`, then `php composer.phar install --no-dev --optimize-autoloader`. Don't use `--ignore-platform-req`: the admin needs intl. |
+| Composer "memory exhausted" | `php -d memory_limit=-1 composer.phar install --no-dev --optimize-autoloader` |
 | Site very slow on first visit after an update | Normal: lesson packages rebuild once after content changes. |
