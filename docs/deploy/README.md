@@ -137,16 +137,18 @@ Open `.env` in *File Manager* (`/home/CPUSER/rihla/.env`, enable *Show Hidden Fi
 Settings) → *Edit*, and fill every line marked `CHANGE`:
 
 - **Database**: `DB_DATABASE=CPUSER_rihla`, `DB_USERNAME=CPUSER_rihla`, `DB_PASSWORD=` from step 3.
-- **Email** (password resets, email confirmation): in cPanel *Email Accounts* create
-  `no-reply@yebirhandana.com` with a password. Then *Connect Devices* shows the settings,
-  usually:
+- **Email** (password resets, email confirmation): the cPanel email account
+  `rihla@yebirhandana.com` (*Email Accounts → Connect Devices* shows its settings):
   ```
   MAIL_HOST=mail.yebirhandana.com
   MAIL_PORT=465
   MAIL_SCHEME=smtps
-  MAIL_USERNAME=no-reply@yebirhandana.com
-  MAIL_PASSWORD=(that password)
+  MAIL_USERNAME=rihla@yebirhandana.com
+  MAIL_PASSWORD="the account password"
+  MAIL_FROM_ADDRESS=rihla@yebirhandana.com
   ```
+  Test it: `php artisan optimize`, then
+  `php artisan tinker --execute="Mail::raw('Rihla mail test', fn (\$m) => \$m->to('YOUR-OWN-EMAIL')->subject('Rihla test'));"`
 - **Web push keys**, once, ever:
   ```bash
   php artisan rihla:vapid
