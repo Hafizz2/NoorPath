@@ -27,13 +27,17 @@ import { Icon } from './Icon';
  * bound to the theme tokens (bg-np-surface, text-np-text-muted…).
  */
 
-type Weight = 'regular' | 'bold' | 'extra';
+type Weight = 'regular' | 'bold' | 'extra' | 'display';
 
 /** Text in the app's fonts: Noto Sans Ethiopic for Amharic, Manrope otherwise. */
 export function Text({ weight = 'regular', style, className, ...props }: TextProps & { weight?: Weight; className?: string }) {
   const locale = localeStore.use();
   const fontFamily =
-    locale === 'am'
+    weight === 'display'
+      ? locale === 'am'
+        ? fonts.displayEthiopic
+        : fonts.display
+      : locale === 'am'
       ? weight === 'regular'
         ? fonts.ethiopic
         : fonts.ethiopicBold

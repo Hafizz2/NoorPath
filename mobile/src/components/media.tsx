@@ -28,10 +28,25 @@ export function useMediaUri(ref: string | null | undefined): string | null {
   return ref.startsWith('http') ? ref : SITE_URL + (ref.startsWith('/') ? '' : '/') + ref;
 }
 
-export function Picture({ src, height, aspect, rounded = 16, alt }: { src: string | null | undefined; height?: number; aspect?: number; rounded?: number; alt?: string }) {
+export function Picture({
+  src,
+  height,
+  aspect,
+  rounded = 16,
+  alt,
+  fit = 'cover',
+}: {
+  src: string | null | undefined;
+  height?: number;
+  aspect?: number;
+  rounded?: number;
+  alt?: string;
+  /** contain: lesson photos and diagrams are never cropped (web: .noor-photo). */
+  fit?: 'cover' | 'contain';
+}) {
   const uri = useMediaUri(src);
   const { c } = useTheme();
-  const style = { width: '100%' as const, height, aspectRatio: height ? undefined : (aspect ?? 16 / 10), borderRadius: rounded, backgroundColor: c.surface2 };
+  const style = { width: '100%' as const, height, aspectRatio: height ? undefined : (aspect ?? 16 / 10), borderRadius: rounded, backgroundColor: fit === 'contain' ? c.surface : c.surface2 };
   if (!uri) {
     return (
       <View style={[style, { alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel={alt}>
@@ -39,7 +54,7 @@ export function Picture({ src, height, aspect, rounded = 16, alt }: { src: strin
       </View>
     );
   }
-  return <Image source={{ uri }} style={style} contentFit="cover" transition={150} accessibilityLabel={alt} accessible={!!alt} />;
+  return <Image source={{ uri }} style={style} contentFit={fit} transition={150} accessibilityLabel={alt} accessible={!!alt} />;
 }
 
 /**
@@ -128,8 +143,8 @@ export function AudioPlayer({ src, title, compact }: { src: string; title?: stri
   }
 
   const rateButton = (
-    <Pressable onPress={cycleRate} accessibilityRole="button" accessibilityLabel={t('Speed')} className="h-8 min-w-[44px] items-center justify-center rounded-full bg-np-surface-2 px-2">
-      <Text weight="extra" className="text-xs text-np-text-muted">{`${rate}×`}</Text>
+    <Pressable onPress={cycleRate} accessibilityRole="button" accessibilityLabel={t('Speed')} className="h-[30px] min-w-[46px] items-center justify-center rounded-full border border-np-border px-2">
+      <Text weight="extra" className="text-[13px]">{`${rate}×`}</Text>
     </Pressable>
   );
 
@@ -148,12 +163,12 @@ export function AudioPlayer({ src, title, compact }: { src: string; title?: stri
   const progress = status.duration ? status.currentTime / status.duration : 0;
   return (
     <View className="gap-2">
-    <View className="flex-row items-center gap-3 rounded-2xl border border-np-border bg-np-surface p-3">
+    <View className="flex-row items-center gap-3.5 rounded-2xl border border-np-border bg-np-surface px-4 py-3.5">
       <Pressable
         onPress={toggle}
         accessibilityRole="button"
         accessibilityLabel={status.playing ? t('Pause') : t('Play')}
-        className="h-12 w-12 items-center justify-center rounded-full bg-np-primary"
+        className="h-[52px] w-[52px] items-center justify-center rounded-full bg-np-primary"
       >
         <Icon name={status.playing ? 'pause' : 'play'} size={20} color={c.onPrimary} />
       </Pressable>
@@ -162,7 +177,7 @@ export function AudioPlayer({ src, title, compact }: { src: string; title?: stri
           {title || t('Listen')}
         </Text>
         <View className="h-1.5 overflow-hidden rounded-full bg-np-surface-2">
-          <View className="h-full bg-np-primary" style={{ width: `${progress * 100}%` }} />
+          <View className="h-full rounded-full bg-np-accent" style={{ width: `${progress * 100}%` }} />
         </View>
         <View className="flex-row items-center justify-between">
           <Text weight="bold" className="text-xs text-np-text-muted">{`${time(status.currentTime)} / ${time(status.duration)}`}</Text>

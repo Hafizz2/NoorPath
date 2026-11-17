@@ -1,19 +1,25 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadPost, unsentReplies } from '@/community/posts';
-import { moderationMenu, PostCard } from '@/components/PostCard';
-import { Button, Empty, Field, Hero, OfflineNote, Screen, Text } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { Display, NoorCard, PrimaryButton } from '@/components/noor';
+import { Avatar, moderationMenu, PostCard } from '@/components/PostCard';
+import { Empty, Field, OfflineNote, Text } from '@/components/ui';
 import { getFeatures } from '@/content/repo';
 import { useT } from '@/i18n';
 import { createComment } from '@/learner/actions';
 import { getBlockedUserIds, userStore } from '@/learner/local';
 import { useData } from '@/lib/useData';
+import { useTheme } from '@/theme/theme';
 
-/** A story with its replies. Replying works offline (sent later) when replies are switched on. */
+/** One story (web: pages/community-show), with replies when they're switched on. */
 export default function PostScreen() {
   const t = useT();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   const me = userStore.use();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
@@ -23,56 +29,63 @@ export default function PostScreen() {
   );
   const [reply, setReply] = useState('');
 
-  if (!data) return null;
-  const { post, features, unsent, blocked } = data;
-
   return (
-    <Screen padded={false}>
-      <Hero back title={t('Story')} />
-      <View className="gap-4 px-5">
-        <OfflineNote text={t('You are offline. This is the copy saved on your phone.')} />
-        {!post ? (
-          <Empty icon="cloud-off" title={t('This story is not saved on your phone.')} />
-        ) : (
-          <>
-            <PostCard post={post} full />
-            {(post.comments ?? [])
-              .filter((comment) => !comment.user || !blocked.has(comment.user.id))
-              .map((comment) => (
-                <View key={comment.id} className="flex-row gap-3 rounded-2xl bg-np-surface p-3">
-                  <View className="flex-1 gap-1">
-                    <Text weight="bold" className="text-sm">{comment.user?.name ?? ''}</Text>
-                    <Text className="text-[15px] leading-[22px] text-np-text-muted">{comment.body}</Text>
-                  </View>
-                  <Pressable onPress={() => moderationMenu('comment', comment.id, comment.user)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('More options')}>
-                    <Text weight="extra" className="text-np-text-faint">⋯</Text>
-                  </Pressable>
-                </View>
-              ))}
-            {unsent.map((body, i) => (
-              // Written offline: shown like any reply; it is sent quietly in the background.
-              <View key={`u${i}`} className="gap-1 rounded-2xl bg-np-surface p-3">
-                <Text weight="bold" className="text-sm">{me?.name ?? ''}</Text>
-                <Text className="text-[15px] leading-[22px] text-np-text-muted">{body}</Text>
-              </View>
-            ))}
-            {features.community_replies ? (
-              <View className="gap-2">
-                <Field label={t('Write a reply')} value={reply} onChangeText={setReply} multiline maxLength={2000} />
-                <Button
-                  title={t('Send')}
-                  icon="send"
-                  disabled={!reply.trim()}
-                  onPress={async () => {
-                    await createComment(post.id, reply);
-                    setReply('');
-                  }}
-                />
-              </View>
-            ) : null}
-          </>
-        )}
+    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: 40, gap: 18 }} keyboardShouldPersistTaps="handled">
+      <View className="flex-row items-center gap-3">
+        <NoorCard radius={12} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)/community'))} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="chevron-left" size={20} color={c.text} />
+        </NoorCard>
+        <Display size={22}>{t('Story')}</Display>
       </View>
-    </Screen>
+
+      <OfflineNote text={t('You are offline. This is the copy saved on your phone.')} />
+
+      {!data ? (
+        <View className="h-40 rounded-2xl bg-np-surface-2" />
+      ) : !data.post ? (
+        <Empty icon="cloud-off" title={t('This story is not saved on your phone.')} />
+      ) : (
+        <>
+          <PostCard post={data.post} full />
+          {(data.post.comments ?? [])
+            .filter((comment) => !comment.user || !data.blocked.has(comment.user.id))
+            .map((comment) => (
+              <NoorCard key={comment.id} style={{ padding: 14, flexDirection: 'row', gap: 12 }}>
+                <Avatar userId={comment.user?.id ?? 0} name={comment.user?.name ?? ''} size={36} />
+                <View className="min-w-0 flex-1 gap-1">
+                  <Text weight="extra" className="text-[14px]">{comment.user?.name ?? ''}</Text>
+                  <Text className="text-[15px] leading-[22px]">{comment.body}</Text>
+                </View>
+                <Pressable onPress={() => moderationMenu('comment', comment.id, comment.user)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('More options')}>
+                  <Text weight="extra" className="text-np-text-faint">⋯</Text>
+                </Pressable>
+              </NoorCard>
+            ))}
+          {data.unsent.map((body, i) => (
+            <NoorCard key={`u${i}`} style={{ padding: 14, flexDirection: 'row', gap: 12 }}>
+              <Avatar userId={me?.id ?? 0} name={me?.name ?? ''} size={36} />
+              <View className="min-w-0 flex-1 gap-1">
+                <Text weight="extra" className="text-[14px]">{me?.name ?? ''}</Text>
+                <Text className="text-[15px] leading-[22px]">{body}</Text>
+              </View>
+            </NoorCard>
+          ))}
+          {data.features.community_replies ? (
+            <View className="gap-2">
+              <Field label={t('Write a reply')} value={reply} onChangeText={setReply} multiline maxLength={2000} />
+              <PrimaryButton
+                title={t('Send')}
+                icon="send"
+                disabled={!reply.trim()}
+                onPress={async () => {
+                  await createComment(postId, reply);
+                  setReply('');
+                }}
+              />
+            </View>
+          ) : null}
+        </>
+      )}
+    </ScrollView>
   );
 }

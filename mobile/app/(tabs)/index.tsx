@@ -1,107 +1,189 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
-import { Button, Card, Hero, IconTile, ProgressBar, Screen, SectionTitle, Text } from '@/components/ui';
-import { getGuides } from '@/content/repo';
+import { Picture } from '@/components/media';
+import { Display, Eyebrow, HERO_OVERLAP, HeroButton, HeroChip, HeroPanel, NAV_SPACE, NoorCard, PillLink, Tile, Track, useCardShadow } from '@/components/noor';
+import { Text } from '@/components/ui';
+import { getAnnouncements, getGuides, getLesson } from '@/content/repo';
 import { useT } from '@/i18n';
 import { currentStreak, statsStore, userStore } from '@/learner/local';
-import { nextLesson, tasksFor } from '@/learner/selectors';
+import { nextLesson, pathsWithProgress } from '@/learner/selectors';
 import { useData } from '@/lib/useData';
 import { useTheme } from '@/theme/theme';
 
-/** Home: streak and points, continue the journey, today's tasks, guides. */
+/** Home — the web app's home page (resources/views/pages/home.blade.php). */
 export default function Home() {
   const t = useT();
   const { c } = useTheme();
+  const shadow = useCardShadow();
   const user = userStore.use();
   const stats = statsStore.use();
-  const next = useData(nextLesson);
-  const tasks = useData(() => tasksFor());
-  const guides = useData(getGuides);
-  const done = tasks?.filter((task) => task.done).length ?? 0;
+  const next = useData(async () => {
+    const lesson = await nextLesson();
+    return lesson ? { ...lesson, cover: (await getLesson(lesson.id))?.cover_image_url ?? null } : null;
+  });
+  const paths = useData(pathsWithProgress);
+  const guides = useData(async () => {
+    const all = await getGuides();
+    return [...all.filter((g) => g.is_featured), ...all.filter((g) => !g.is_featured)].slice(0, 8);
+  });
+  const announcements = useData(getAnnouncements);
+
+  const actions = [
+    { label: t('Courses'), icon: 'graduation-cap', go: () => router.push('/courses') },
+    { label: t('Daily'), icon: 'square-check', go: () => router.push('/(tabs)/daily') },
+    { label: t('Guides'), icon: 'book-open', go: () => router.push('/guides') },
+    { label: t('Search'), icon: 'search', go: () => router.push('/search') },
+  ];
 
   return (
-    <View className="flex-1 bg-np-bg">
-      <Screen padded={false}>
-        <Hero eyebrow={t('Assalamu alaikum')} title={user?.name ?? 'Rihla'}>
-          <View className="flex-row gap-2">
-            <Stat icon="flame" color={c.flame} value={currentStreak(stats)} label={t('Day streak')} />
-            <Stat icon="star" color={c.heroAccent} value={stats.points_total} label={t('Points')} />
-            <Stat icon="gem" color={c.gem} value={stats.gems_total} label={t('Gems')} />
-          </View>
-        </Hero>
-
-        <View className="gap-4 px-5">
-
-          {next ? (
-            <Card className="gap-3">
-              <Text weight="extra" className="text-[13px] uppercase tracking-wider text-np-primary-text">
-                {next.started ? t('Continue learning') : t('Start here')}
-              </Text>
-              <Text weight="extra" className="text-xl leading-7">{next.title}</Text>
-              <Text className="text-[13px] text-np-text-muted">{`${next.pathTitle} · ${next.position} / ${next.total}`}</Text>
-              <ProgressBar value={(next.position - 1) / Math.max(1, next.total)} />
-              <Button title={next.started ? t('Continue') : t('Start learning')} icon="arrow-right" onPress={() => router.push(`/lesson/${next.id}`)} />
-            </Card>
-          ) : next === null ? (
-            <Card className="items-center gap-2">
-              <IconTile name="trophy" tone="accent" />
-              <Text weight="extra" className="text-center text-lg">{t('Journey complete — MashaAllah!')}</Text>
-            </Card>
-          ) : null}
-
-          <SectionTitle
-            action={
-              <Pressable onPress={() => router.push('/(tabs)/daily')} accessibilityRole="link">
-                <Text weight="bold" className="text-np-primary-text">{t('See all')}</Text>
-              </Pressable>
-            }
+    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }}>
+      <HeroPanel>
+        <View className="flex-row items-center gap-3">
+          <Pressable
+            onPress={() => router.push('/(tabs)/profile')}
+            accessibilityRole="button"
+            accessibilityLabel={t('Profile')}
+            className="h-11 w-11 items-center justify-center rounded-full bg-np-hero-accent"
           >
-            {t('Daily tasks')}
-          </SectionTitle>
-          <Card onPress={() => router.push('/(tabs)/daily')} className="flex-row items-center gap-3">
-            <IconTile name="square-check" tone="success" />
-            <View className="flex-1 gap-1.5">
-              <Text weight="bold">{t(':done of :total done today', { done, total: tasks?.length ?? 0 })}</Text>
-              <ProgressBar value={tasks?.length ? done / tasks.length : 0} />
-            </View>
-          </Card>
-
-          {guides?.length ? (
-            <>
-              <SectionTitle>{t('Guides')}</SectionTitle>
-              {guides.slice(0, 4).map((guide) => (
-                <Card key={guide.slug} onPress={() => router.push(`/guide/${guide.slug}`)} className="flex-row items-center gap-3">
-                  <IconTile name="book-open" tone="accent" />
-                  <View className="flex-1 gap-0.5">
-                    <Text weight="bold">{guide.title}</Text>
-                    {guide.summary ? <Text numberOfLines={2} className="text-[13px] text-np-text-muted">{guide.summary}</Text> : null}
-                  </View>
-                  <Icon name="chevron-right" size={18} color={c.textFaint} />
-                </Card>
-              ))}
-            </>
-          ) : null}
-
-          <Pressable onPress={() => router.push('/search')} accessibilityRole="search" className="mt-1 min-h-[52px] flex-row items-center gap-3 rounded-2xl border border-np-border bg-np-surface px-4">
-            <Icon name="search" size={18} color={c.textFaint} />
-            <Text className="text-np-text-faint">{t('Search lessons and guides')}</Text>
+            <Text weight="extra" className="text-[17px] text-[#0B1220]">{(user?.name ?? '?').slice(0, 1).toUpperCase()}</Text>
           </Pressable>
+          <View className="min-w-0 flex-1">
+            <Text weight="bold" className="text-[13px] text-np-hero-accent">{t('Assalamu alaikum')}</Text>
+            <Display size={20} numberOfLines={1} className="text-np-on-hero">{user?.name ?? ''}</Display>
+          </View>
+          <HeroChip icon="flame">{currentStreak(stats)}</HeroChip>
+          <HeroButton icon="search" iconSize={20} label={t('Ask Rihla')} onPress={() => router.push('/chat')} />
         </View>
-      </Screen>
-    </View>
+        <Text weight="display" style={{ fontSize: 30, lineHeight: 36 }} className="text-np-on-hero">
+          {t('Your journey,')}
+          {'\n'}
+          <Text weight="display" style={{ fontSize: 30, lineHeight: 36 }} className="text-np-hero-accent">{t('one step at a time.')}</Text>
+        </Text>
+      </HeroPanel>
+
+      <View className="gap-[18px] px-5" style={{ marginTop: -HERO_OVERLAP }}>
+        {next ? (
+          <NoorCard onPress={() => router.push(`/lesson/${next.id}`)} style={{ padding: 14, gap: 14 }}>
+            <View className="flex-row items-center gap-3.5">
+              {next.cover ? (
+                <View style={{ width: 76, height: 76 }}>
+                  <Picture src={next.cover} height={76} rounded={12} />
+                </View>
+              ) : (
+                <Tile icon="book-open" size={76} radius={12} />
+              )}
+              <View className="min-w-0 flex-1 gap-1">
+                <Eyebrow size={12}>{next.started ? t('Last stopped') : t('Start here')}</Eyebrow>
+                <Display size={19}>{next.title}</Display>
+                <Text numberOfLines={1} className="text-[13px] text-np-text-muted">{`${next.pathTitle} · ${next.position} / ${next.total}`}</Text>
+              </View>
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-np-primary" accessibilityLabel={next.started ? t('Continue where you stopped') : t('Start your first lesson')}>
+                <Icon name="play" size={18} color={c.onPrimary} />
+              </View>
+            </View>
+            <Track value={next.position / Math.max(1, next.total)} height={6} />
+          </NoorCard>
+        ) : next === null ? (
+          <NoorCard style={{ padding: 20, alignItems: 'center' }}>
+            <View className="mb-2 h-10 w-10 items-center justify-center rounded-full bg-np-success-soft">
+              <Icon name="check-circle" size={20} color={c.success} />
+            </View>
+            <Text weight="bold">{t("You've completed every lesson!")}</Text>
+            <Text className="mt-1 text-[13px] text-np-text-muted">{t('Check back soon for new chapters.')}</Text>
+          </NoorCard>
+        ) : (
+          <View className="h-[128px] rounded-2xl bg-np-surface-2" />
+        )}
+
+        {/* Quick actions */}
+        <View className="flex-row" accessibilityLabel={t('Quick actions')}>
+          {actions.map((a) => (
+            <Pressable key={a.label} onPress={a.go} accessibilityRole="button" className="flex-1 items-center gap-1.5">
+              <View className="h-14 w-14 items-center justify-center border border-np-border bg-np-surface" style={[{ borderRadius: 16 }, shadow]}>
+                <Icon name={a.icon} size={24} color={c.accent} />
+              </View>
+              <Text weight="bold" numberOfLines={2} className="text-center text-[12.5px] leading-[15px]">{a.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <View className="flex-row items-center justify-between">
+          <Display size={20}>{t('Your courses')}</Display>
+          <PillLink label={t('See all')} onPress={() => router.push('/courses')} />
+        </View>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginRight: -20 }} contentContainerStyle={{ gap: 12, paddingRight: 20, paddingBottom: 6 }}>
+          {(paths ?? []).map(({ path, done, total }) => (
+            <NoorCard key={path.id} onPress={() => router.push(`/path/${path.id}`)} style={{ width: 156, overflow: 'hidden' }}>
+              <CoverOrPlaceholder src={path.cover_image_url} width={156} height={96} />
+              <View style={{ padding: 12, gap: 8 }}>
+                <Text weight="bold" numberOfLines={2} className="text-[15px] leading-[18px]">{path.title}</Text>
+                <Track value={total ? done / total : 0} height={6} />
+                <Text className="text-[12px] text-np-text-muted">{t(':done / :total lessons', { done, total })}</Text>
+              </View>
+            </NoorCard>
+          ))}
+        </ScrollView>
+
+        {guides?.length ? (
+          <>
+            <View className="flex-row items-center justify-between">
+              <Display size={20}>{t('Guides')}</Display>
+              <PillLink label={t('See all')} onPress={() => router.push('/guides')} />
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginRight: -20 }} contentContainerStyle={{ gap: 12, paddingRight: 20, paddingBottom: 6 }}>
+              {guides.map((g) => (
+                <NoorCard key={g.slug} onPress={() => router.push(`/guide/${g.slug}`)} style={{ width: 200, overflow: 'hidden' }}>
+                  <CoverOrPlaceholder src={g.cover_image_url} width={200} height={96} />
+                  <View style={{ padding: 12, gap: 4 }}>
+                    <Text weight="extra" numberOfLines={1} className="text-[10.5px] uppercase tracking-[0.8px] text-np-primary-text">
+                      {g.category_label + (g.step_count ? ' · ' + t(':count steps', { count: g.step_count }) : '')}
+                    </Text>
+                    <Text weight="extra" numberOfLines={2} className="text-[15px] leading-[19px]">{g.title}</Text>
+                  </View>
+                </NoorCard>
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+
+        {announcements?.length ? (
+          <>
+            <Display size={20}>{t('Announcements')}</Display>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginRight: -20 }} contentContainerStyle={{ gap: 12, paddingRight: 20, paddingBottom: 6 }}>
+              {announcements.map((a) => (
+                <NoorCard key={a.id} style={{ width: 240, overflow: 'hidden' }}>
+                  <View>
+                    <CoverOrPlaceholder src={a.image} width={240} height={110} />
+                    <View className="absolute left-2.5 top-2.5 h-6 flex-row items-center gap-1 rounded-full px-2.5" style={{ backgroundColor: 'rgba(11,18,32,0.55)' }}>
+                      <Icon name="megaphone" size={12} color="#FFFFFF" />
+                      <Text weight="extra" className="text-[10.5px] uppercase tracking-[0.5px] text-white">{t('Announcement')}</Text>
+                    </View>
+                  </View>
+                  <View style={{ padding: 12, gap: 6 }}>
+                    <Text weight="extra" className="text-[14px] leading-[18px]">{a.title}</Text>
+                    {a.caption ? <Text numberOfLines={3} className="text-[12.5px] leading-[18px] text-np-text-muted">{a.caption}</Text> : null}
+                  </View>
+                </NoorCard>
+              ))}
+            </ScrollView>
+          </>
+        ) : null}
+      </View>
+    </ScrollView>
   );
 }
 
-function Stat({ icon, color, value, label }: { icon: string; color: string; value: number; label: string }) {
-  return (
-    <View className="flex-1 gap-1 rounded-2xl bg-white/10 p-3" accessible accessibilityLabel={`${value} ${label}`}>
-      <View className="flex-row items-center gap-1.5">
-        <Icon name={icon} size={16} color={color} />
-        <Text weight="extra" className="text-lg text-white">{value}</Text>
+/** A cover picture, or the web's soft navy-to-gold placeholder. */
+export function CoverOrPlaceholder({ src, width, height }: { src: string | null | undefined; width: number; height: number }) {
+  const { c } = useTheme();
+  if (src) {
+    return (
+      <View style={{ width, height }}>
+        <Picture src={src} height={height} rounded={0} />
       </View>
-      <Text className="text-xs text-white/70">{label}</Text>
-    </View>
-  );
+    );
+  }
+  return <View style={{ width, height, backgroundColor: c.primarySoft, borderBottomWidth: 0 }}><View style={{ flex: 1, backgroundColor: c.accentSoft, opacity: 0.55 }} /></View>;
 }

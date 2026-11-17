@@ -33,6 +33,7 @@ export const light = {
   gem: '#2B7FA0',
   danger: '#B3423A',
   dangerSoft: '#F8E5E3',
+  heart: '#B3423A',
   telegram: '#229ED9',
 } as const;
 
@@ -66,6 +67,7 @@ export const dark: Tokens = {
   gem: '#6CC5D9',
   danger: '#E8847A',
   dangerSoft: '#33201F',
+  heart: '#E8847A',
   telegram: '#229ED9',
 };
 
@@ -84,4 +86,7 @@ export const fonts = {
   bodyExtra: 'Manrope_800ExtraBold',
   ethiopic: 'NotoSansEthiopic_400Regular',
   ethiopicBold: 'NotoSansEthiopic_700Bold',
+  /** Headings (the web's .noor-display): Newsreader, and Noto Serif Ethiopic for Ge'ez script. */
+  display: 'Newsreader_600SemiBold',
+  displayEthiopic: 'NotoSerifEthiopic_600SemiBold',
 } as const;

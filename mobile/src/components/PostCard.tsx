@@ -1,5 +1,6 @@
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, Pressable, Share, View } from 'react-native';
 
+import { SITE_URL } from '@/config';
 import type { Post } from '@/content/types';
 import { t, useT } from '@/i18n';
 import { blockUser, likePost, report, type ReportReason } from '@/learner/actions';
@@ -8,7 +9,8 @@ import { useTheme } from '@/theme/theme';
 
 import { Icon } from './Icon';
 import { Picture } from './media';
-import { Card, Text } from './ui';
+import { NoorCard } from './noor';
+import { Text } from './ui';
 
 const REASONS: { value: ReportReason; label: () => string }[] = [
   { value: 'spam', label: () => t('Spam') },
@@ -59,51 +61,78 @@ export function moderationMenu(kind: 'post' | 'comment', id: number, author?: { 
   ]);
 }
 
+/** "Muslim since 2024 · 3h" (web: postMeta). */
+export function postMeta(post: Post): string {
+  const since = post.user?.muslim_since ? new Date(post.user.muslim_since).getFullYear() : null;
+  const seconds = Math.floor((Date.now() - new Date(post.created_at).getTime()) / 1000);
+  const ago =
+    seconds < 60 ? t('now') : seconds < 3600 ? t(':countm', { count: Math.floor(seconds / 60) }) : seconds < 86400 ? t(':counth', { count: Math.floor(seconds / 3600) }) : t(':countd', { count: Math.floor(seconds / 86400) });
+  return since ? `${t('Muslim since :year', { year: since })} · ${ago}` : ago;
+}
+
+/** The round initial avatar, coloured by the person (web: avatarGradient). */
+export function Avatar({ userId, name, size = 44 }: { userId: number; name: string; size?: number }) {
+  const { c } = useTheme();
+  const palette = [
+    [c.primarySoft, c.primaryText],
+    [c.gem, '#FFFFFF'],
+    [c.accentText, '#FFFFFF'],
+    [c.primarySoft, c.primaryText],
+  ][userId % 4];
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: palette[0], alignItems: 'center', justifyContent: 'center' }}>
+      <Text weight="extra" style={{ fontSize: size * 0.39, color: palette[1] }}>{(name || '?').charAt(0)}</Text>
+    </View>
+  );
+}
+
+/** A story card (web: community-index article). */
 export function PostCard({ post, onPress, full }: { post: Post; onPress?: () => void; full?: boolean }) {
   const tr = useT();
   const { c } = useTheme();
-  const date = new Date(post.created_at).toLocaleDateString();
+  const share = () => Share.share({ message: `${SITE_URL}/app/community/${post.id}` }).catch(() => undefined);
+
   return (
-    <Card onPress={onPress} className="gap-3">
-      <View className="flex-row items-center gap-2.5">
-        <View className="h-9 w-9 items-center justify-center rounded-full bg-np-primary-soft">
-          <Text weight="extra" className="text-np-primary-text">{(post.user?.name ?? '?').slice(0, 1).toUpperCase()}</Text>
+    <NoorCard onPress={onPress} style={{ padding: 16, gap: 12 }}>
+      <View className="flex-row items-center gap-3">
+        <Avatar userId={post.user?.id ?? 0} name={post.user?.name ?? ''} />
+        <View className="min-w-0 flex-1">
+          <Text weight="extra" className="text-[15px]">{post.user?.name ?? ''}</Text>
+          <Text className="text-[12px] text-np-text-muted">{postMeta(post)}</Text>
         </View>
-        <View className="flex-1">
-          <Text weight="bold" className="text-[15px]">{post.user?.name ?? ''}</Text>
-          <Text className="text-xs text-np-text-muted">{post.tag ? `${tr(post.tag)} · ${date}` : date}</Text>
-        </View>
-        <Pressable
-          onPress={() => moderationMenu('post', post.id, post.user)}
-          accessibilityRole="button"
-          accessibilityLabel={tr('More options')}
-          hitSlop={10}
-          className="h-9 w-9 items-center justify-center"
-        >
-          <Text weight="extra" className="text-lg text-np-text-faint">⋯</Text>
-        </Pressable>
+        {post.tag ? (
+          <View className="h-[26px] justify-center rounded-full border border-np-accent bg-np-accent-soft px-2.5">
+            <Text weight="bold" className="text-[12px] text-np-primary-text">{tr(post.tag)}</Text>
+          </View>
+        ) : null}
       </View>
-      {post.title ? <Text weight="extra" className="text-[17px]">{post.title}</Text> : null}
-      <Text numberOfLines={full ? undefined : 5} className="text-[15px] leading-[23px] text-np-text-muted">{post.body}</Text>
-      {post.image ? <Picture src={post.image} aspect={4 / 3} /> : null}
-      <View className="flex-row items-center gap-4">
+      {post.title ? <Text weight="extra" className="text-[16px]">{post.title}</Text> : null}
+      <Text numberOfLines={full ? undefined : 6} className="text-[15px] leading-[22px]">{post.body}</Text>
+      {post.image ? <Picture src={post.image} height={full ? 180 : 150} rounded={16} /> : null}
+      <View className="flex-row items-center gap-2 border-t border-np-border pt-2.5">
         <Pressable
           onPress={() => likePost(post.id, !post.liked_by_me)}
           accessibilityRole="button"
           accessibilityState={{ selected: !!post.liked_by_me }}
           accessibilityLabel={tr('Like')}
-          className="flex-row items-center gap-1.5 py-1"
+          className="h-10 flex-row items-center gap-2 rounded-xl bg-np-surface-2 px-3.5"
         >
-          <Icon name={post.liked_by_me ? 'heart' : 'like-outline'} size={18} color={post.liked_by_me ? c.danger : c.textMuted} />
-          <Text weight="bold" className="text-[13px] text-np-text-muted">{post.likes_count ?? 0}</Text>
+          <Icon name="heart" size={20} color={post.liked_by_me ? c.heart : c.text} />
+          <Text weight="bold" className="text-[14px]">{String(post.likes_count ?? 0)}</Text>
         </Pressable>
-        {post.comments_count !== undefined ? (
-          <View className="flex-row items-center gap-1.5">
-            <Icon name="comment" size={18} color={c.textMuted} />
-            <Text weight="bold" className="text-[13px] text-np-text-muted">{post.comments_count}</Text>
-          </View>
-        ) : null}
+        <View className="flex-1" />
+        <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={tr('Share')} className="h-10 w-10 items-center justify-center rounded-xl bg-np-surface-2">
+          <Icon name="share" size={18} color={c.text} />
+        </Pressable>
+        <Pressable
+          onPress={() => moderationMenu('post', post.id, post.user)}
+          accessibilityRole="button"
+          accessibilityLabel={tr('More options')}
+          className="h-10 w-10 items-center justify-center rounded-xl bg-np-surface-2"
+        >
+          <Text weight="extra" className="text-[18px] leading-[20px] text-np-text-muted">⋯</Text>
+        </Pressable>
       </View>
-    </Card>
+    </NoorCard>
   );
 }

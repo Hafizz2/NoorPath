@@ -1,7 +1,9 @@
 import '../global.css';
 
 import { Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import { Newsreader_600SemiBold } from '@expo-google-fonts/newsreader';
 import { NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold } from '@expo-google-fonts/noto-sans-ethiopic';
+import { NotoSerifEthiopic_600SemiBold } from '@expo-google-fonts/noto-serif-ethiopic';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
@@ -35,7 +37,15 @@ function useNotificationTaps() {
 }
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold, NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold });
+  const [fontsLoaded] = useFonts({
+    Manrope_500Medium,
+    Manrope_700Bold,
+    Manrope_800ExtraBold,
+    NotoSansEthiopic_400Regular,
+    NotoSansEthiopic_700Bold,
+    Newsreader_600SemiBold,
+    NotoSerifEthiopic_600SemiBold,
+  });
   const [ready, setReady] = useState(false);
   const session = sessionStore.use();
 
@@ -93,6 +103,7 @@ function Themed() {
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         <Stack.Screen name="setup" options={{ gestureEnabled: false, animation: 'fade' }} />
+        <Stack.Screen name="chat" options={{ animation: 'slide_from_bottom', presentation: 'fullScreenModal' }} />
       </Stack>
     </>
   );

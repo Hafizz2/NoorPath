@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
-import { Fragment, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Fragment, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import type { Block } from '@/content/types';
 import { useT } from '@/i18n';
@@ -56,12 +56,13 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
   switch (block.type) {
     case 'hero':
       return (
-        <View className="gap-2.5 overflow-hidden rounded-[24px] bg-np-hero p-5 pt-24">
-          <View className="absolute inset-0 opacity-35">
-            <Picture src={block.image || cover} height={400} rounded={0} />
+        // Continues the navy header above it, edge to edge (web: margin -22px; radius 0 0 28 28).
+        <View className="gap-2.5 overflow-hidden bg-np-hero" style={{ marginHorizontal: -22, marginTop: -22, paddingHorizontal: 22, paddingTop: 120, paddingBottom: 26, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
+          <View className="absolute inset-0" style={{ opacity: 0.35 }}>
+            <Picture src={block.image || cover} height={420} rounded={0} />
           </View>
-          {block.eyebrow ? <Text weight="extra" className="text-[13px] uppercase tracking-wider text-np-hero-accent">{block.eyebrow}</Text> : null}
-          <Text weight="extra" className="text-[30px] leading-[36px] text-np-on-hero">{block.title}</Text>
+          {block.eyebrow ? <Text weight="extra" className="text-[13px] uppercase tracking-[1px] text-np-hero-accent">{block.eyebrow}</Text> : null}
+          <Text weight="display" className="text-np-on-hero" style={{ fontSize: 32, lineHeight: 36 }}>{block.title}</Text>
           <View className="flex-row flex-wrap gap-2">
             {block.read_time ? <Chip icon="clock" label={block.read_time} /> : null}
             {block.has_video ? <Chip icon="play" label={t('Video')} /> : null}
@@ -74,13 +75,13 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
       return <Rich text={block.text} lead={!!block.lead} />;
 
     case 'heading':
-      return <Text weight="extra" accessibilityRole="header" className="text-[24px] leading-[30px]">{block.text}</Text>;
+      return <Text weight="display" accessibilityRole="header" style={{ fontSize: 25, lineHeight: 29 }}>{block.text}</Text>;
 
     case 'quote':
       return (
         <View className="gap-2.5">
-          <Text weight="extra" className="text-[56px] leading-[40px] text-np-accent">“</Text>
-          <Text weight="bold" className="text-[21px] leading-[31px]">{block.text}</Text>
+          <Text weight="display" className="text-np-accent" style={{ fontSize: 56, lineHeight: 40 }}>“</Text>
+          <Text weight="display" style={{ fontSize: 22, lineHeight: 31 }}>{block.text}</Text>
           {block.citation ? <Text weight="bold" className="text-[13px] text-np-primary-text">{block.citation}</Text> : null}
         </View>
       );
@@ -92,12 +93,12 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
       return (
         <View className="gap-2.5">
           <View className="flex-row items-baseline gap-3">
-            <Text weight="extra" className="min-w-[30px] text-[32px] leading-[36px] text-np-accent">{block.number}</Text>
-            <Text weight="extra" className="flex-1 text-[19px] leading-[26px]">{block.title}</Text>
-            {block.badge ? <Text weight="extra" className="text-xs text-np-primary-text">{block.badge}</Text> : null}
+            <Text weight="display" className="min-w-[30px] text-np-accent" style={{ fontSize: 34, lineHeight: 36 }}>{block.number}</Text>
+            <Text weight="display" className="flex-1" style={{ fontSize: 20, lineHeight: 25 }}>{block.title}</Text>
+            {block.badge ? <Text weight="extra" className="text-xs tracking-[0.5px] text-np-primary-text">{block.badge}</Text> : null}
           </View>
           <Rich text={block.text} />
-          {block.image ? <Picture src={block.image} alt={block.title} aspect={4 / 3} /> : null}
+          {block.image ? <Picture src={block.image} alt={block.title} aspect={4 / 3} fit="contain" /> : null}
         </View>
       );
 
@@ -107,7 +108,7 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
     case 'image':
       return (
         <View className="gap-2.5">
-          <Picture src={block.url} alt={block.alt || block.caption} aspect={4 / 3} />
+          <Picture src={block.url} alt={block.alt || block.caption} aspect={4 / 3} fit="contain" />
           {block.caption ? <Text className="text-[13px] leading-[19px] text-np-text-muted">{block.caption}</Text> : null}
         </View>
       );
@@ -148,12 +149,12 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
     case 'flashcards':
       return (
         <View className="gap-2.5">
-          {block.title ? <Text weight="extra" className="text-[19px]">{block.title}</Text> : null}
+          {block.title ? <Text weight="display" style={{ fontSize: 20, lineHeight: 25 }}>{block.title}</Text> : null}
           <View className="flex-row items-center gap-1.5">
             <Icon name="rotate-ccw" size={14} color={c.textMuted} />
             <Text className="text-[13px] text-np-text-muted">{t('Tap a card to flip it')}</Text>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -22 }} contentContainerStyle={{ gap: 12, paddingHorizontal: 22, paddingVertical: 4 }}>
             {(block.cards ?? []).map((card: { front: string; back: string }, i: number) => (
               <FlipCard key={i} front={card.front} back={card.back} />
             ))}
@@ -164,7 +165,7 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
     case 'accordion':
       return (
         <View className="gap-2">
-          {block.title ? <Text weight="extra" className="text-[19px]">{block.title}</Text> : null}
+          {block.title ? <Text weight="display" style={{ fontSize: 20, lineHeight: 25, marginBottom: 2 }}>{block.title}</Text> : null}
           {(block.items ?? []).map((item: { title: string; text: string }, i: number) => (
             <Disclosure key={i} title={item.title} text={item.text} />
           ))}
@@ -208,16 +209,16 @@ function Disclosure({ title, text }: { title: string; text: string }) {
   const [open, setOpen] = useState(false);
   const { c } = useTheme();
   return (
-    <View className="rounded-2xl border border-np-border bg-np-surface px-4">
-      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} className="min-h-[52px] flex-row items-center gap-3 py-3">
-        <Text weight="bold" className="flex-1 text-[15px]">{title}</Text>
+    <View className="border border-np-border bg-np-surface" style={{ borderRadius: 14 }}>
+      <Pressable onPress={() => setOpen(!open)} accessibilityRole="button" accessibilityState={{ expanded: open }} className="flex-row items-center justify-between gap-2.5 px-4 py-3.5">
+        <Text weight="bold" className="flex-1 text-[16px]">{title}</Text>
         <View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}>
-          <Icon name="chevron-down" size={18} color={c.textFaint} />
+          <Icon name="chevron-down" size={18} color={c.textMuted} />
         </View>
       </Pressable>
       {open ? (
-        <View className="pb-4">
-          <Rich text={text} className="text-[15px] leading-[24px]" />
+        <View className="px-4 pb-4">
+          <Rich text={text} className="text-[16px] leading-[26px]" />
         </View>
       ) : null}
     </View>
@@ -225,18 +226,36 @@ function Disclosure({ title, text }: { title: string; text: string }) {
 }
 
 function FlipCard({ front, back }: { front: string; back: string }) {
+  // Navy front, white back with a gold border (web: .noor-flip), turning over on tap.
   const [flipped, setFlipped] = useState(false);
-  const text = flipped ? back : front;
+  const { width } = useWindowDimensions();
+  const turn = useRef(new Animated.Value(0)).current;
+  const flip = () => {
+    Animated.timing(turn, { toValue: flipped ? 0 : 1, duration: 450, useNativeDriver: true }).start();
+    setFlipped(!flipped);
+  };
+  const face = (side: 'front' | 'back') => {
+    const text = side === 'front' ? front : back;
+    const rotateY = turn.interpolate({ inputRange: [0, 1], outputRange: side === 'front' ? ['0deg', '180deg'] : ['180deg', '360deg'] });
+    return (
+      <Animated.View
+        className={`absolute inset-0 items-center justify-center ${side === 'front' ? 'bg-np-hero' : 'border-2 border-np-accent bg-np-surface'}`}
+        style={{ borderRadius: 18, padding: 18, backfaceVisibility: 'hidden', transform: [{ perspective: 900 }, { rotateY }] }}
+      >
+        <Text
+          weight={side === 'front' ? 'bold' : 'regular'}
+          className={`text-center ${side === 'front' ? 'text-np-on-hero' : 'text-np-text'}`}
+          style={isArabic(text) ? { fontSize: 28, lineHeight: 44, writingDirection: 'rtl' } : { fontSize: side === 'front' ? 20 : 17, lineHeight: side === 'front' ? 27 : 23 }}
+        >
+          {text}
+        </Text>
+      </Animated.View>
+    );
+  };
   return (
-    <Pressable
-      onPress={() => setFlipped(!flipped)}
-      accessibilityRole="button"
-      accessibilityState={{ selected: flipped }}
-      className={`h-[160px] w-[220px] items-center justify-center rounded-2xl border p-4 ${flipped ? 'border-np-primary bg-np-primary-soft' : 'border-np-border bg-np-surface'}`}
-    >
-      <Text weight="extra" className={`text-center ${isArabic(text) ? 'text-[28px] leading-[44px]' : 'text-[18px] leading-[26px]'}`}>
-        {text}
-      </Text>
+    <Pressable onPress={flip} accessibilityRole="button" accessibilityState={{ selected: flipped }} accessibilityLabel={flipped ? back : front} style={{ width: width * 0.76, height: 168 }}>
+      {face('front')}
+      {face('back')}
     </Pressable>
   );
 }
@@ -354,30 +373,62 @@ function QuickCheck({ block }: { block: Block }) {
   );
 }
 
-export function OptionButton({ letter, label, state, onPress, disabled }: { letter?: string; label: string; state: 'idle' | 'selected' | 'correct' | 'wrong' | 'muted'; onPress: () => void; disabled?: boolean }) {
-  const { c } = useTheme();
-  const box = {
-    idle: 'border-np-border bg-np-surface',
-    selected: 'border-np-primary bg-np-primary-soft',
-    correct: 'border-np-success bg-np-success-soft',
-    wrong: 'border-np-danger bg-np-danger-soft',
-    muted: 'border-np-border bg-np-surface opacity-60',
+/**
+ * A choice row (web: .noor-option): letter square, text, round mark. Chosen:
+ * 2 px navy border and tint; checked: green / red.
+ */
+export function OptionButton({
+  letter,
+  label,
+  state,
+  onPress,
+  disabled,
+}: {
+  letter?: string;
+  label: string;
+  state: 'idle' | 'selected' | 'correct' | 'wrong' | 'muted';
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  const { c, isDark } = useTheme();
+  const tone = {
+    idle: { border: c.border, bg: c.surface, fill: c.surface2, ink: c.textMuted, width: 1 },
+    selected: { border: c.primary, bg: c.primarySoft, fill: c.primary, ink: c.onPrimary, width: 2 },
+    correct: { border: c.success, bg: c.successSoft, fill: c.success, ink: '#FFFFFF', width: 2 },
+    wrong: { border: c.danger, bg: c.dangerSoft, fill: c.danger, ink: '#FFFFFF', width: 2 },
+    muted: { border: c.border, bg: c.surface, fill: c.surface2, ink: c.textMuted, width: 1 },
   }[state];
+  const mark = state === 'correct' ? 'check' : state === 'wrong' ? 'x' : state === 'selected' ? 'check' : null;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ selected: state === 'selected' || state === 'correct' }}
-      className={`min-h-[56px] flex-row items-center gap-3 rounded-2xl border-2 px-3 py-2 ${box}`}
+      style={{
+        minHeight: 62,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 12 - (tone.width - 1),
+        paddingHorizontal: 14 - (tone.width - 1),
+        borderRadius: 12,
+        borderWidth: tone.width,
+        borderColor: tone.border,
+        backgroundColor: tone.bg,
+        opacity: state === 'muted' ? 0.6 : 1,
+        ...(isDark ? {} : { shadowColor: '#0F1B2D', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+      }}
     >
       {letter ? (
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-np-surface-2">
-          <Text weight="extra" className="text-sm text-np-text-muted">{letter}</Text>
+        <View style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: tone.fill, alignItems: 'center', justifyContent: 'center' }}>
+          <Text weight="extra" style={{ fontSize: 14, color: tone.ink }}>{letter}</Text>
         </View>
       ) : null}
-      <Text weight="bold" className="flex-1 text-[16px] leading-[23px]">{label}</Text>
-      {state === 'correct' ? <Icon name="check-circle" size={20} color={c.success} /> : state === 'wrong' ? <Icon name="x" size={20} color={c.danger} /> : null}
+      <Text weight="bold" className="flex-1 text-[16px] leading-[22px]">{label}</Text>
+      <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: mark ? tone.fill : 'transparent' }}>
+        {mark ? <Icon name={mark} size={14} color={tone.ink} /> : null}
+      </View>
     </Pressable>
   );
 }

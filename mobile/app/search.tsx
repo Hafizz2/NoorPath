@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
@@ -16,7 +16,8 @@ export default function SearchScreen() {
   const t = useT();
   const { c } = useTheme();
   const index = useData(getSearchIndex);
-  const [query, setQuery] = useState('');
+  const params = useLocalSearchParams<{ q?: string }>();
+  const [query, setQuery] = useState(params.q ?? '');
   const results = useMemo(() => (index && query.trim().length >= 2 ? search(index, query) : []), [index, query]);
 
   const open = (url: string) => {

@@ -1,185 +1,338 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OptionButton } from '@/components/ArticleBlocks';
 import { Icon } from '@/components/Icon';
 import { AudioPlayer, Picture } from '@/components/media';
-import { Button, ProgressBar, Screen, Text } from '@/components/ui';
+import { Display, Eyebrow, HERO_OVERLAP, HeroButton, HeroPanel, NoorCard, PrimaryButton, useCardShadow } from '@/components/noor';
+import { Text } from '@/components/ui';
 import { getLesson } from '@/content/repo';
-import type { Question } from '@/content/types';
+import type { Lesson, Question } from '@/content/types';
 import { useT } from '@/i18n';
 import { submitQuiz } from '@/learner/actions';
-import { isCorrect, shuffledPositions, type Answer } from '@/learner/quiz';
+import { getProgress } from '@/learner/local';
+import { grade, isCorrect, shuffledPositions, type Answer } from '@/learner/quiz';
 import { useData } from '@/lib/useData';
 import { useTheme } from '@/theme/theme';
 
-/** The lesson quiz, one question at a time, checked on the phone (the server checks again when it syncs). */
+/** The lesson quiz (web: pages/lesson-quiz), one question at a time, checked on the phone. */
 export default function QuizScreen() {
   const t = useT();
-  const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const lesson = useData(() => getLesson(Number(id)), [id]);
-  const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, Answer>>({});
-  const [checked, setChecked] = useState(false);
-  const [busy, setBusy] = useState(false);
 
-  if (lesson === undefined) return null;
+  if (lesson === undefined) return <View className="flex-1 bg-np-bg" />;
   const questions = lesson?.quiz?.questions ?? [];
   if (!lesson || !questions.length) {
     return (
-      <Screen>
+      <View className="flex-1 items-center justify-center gap-4 bg-np-bg p-6">
         <Text weight="bold">{t('This lesson has no quiz.')}</Text>
-        <Button title={t('Back')} variant="secondary" onPress={() => router.back()} />
-      </Screen>
+        <PrimaryButton title={t('Back')} onPress={() => router.back()} style={{ alignSelf: 'stretch' }} />
+      </View>
     );
   }
+  return <Quiz lesson={lesson} questions={questions} />;
+}
 
+function Quiz({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {
+  const t = useT();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const startedAt = useRef(Date.now()).current;
+
+  const [index, setIndex] = useState(0);
   const question = questions[index];
-  const answer = answers[question.id] ?? null;
-  const correct = isCorrect(question, answer);
-  const answered = Array.isArray(answer) ? answer.length === question.options.length : answer !== null;
-  const last = index === questions.length - 1;
+  const isLast = index === questions.length - 1;
+
+  // Per-question state (as the web's setUpQuestion()).
+  const [selected, setSelected] = useState<number | null>(null);
+  const [arranged, setArranged] = useState<number[]>([]);
+  const [pool, setPool] = useState<number[]>([]);
+  const [rightOrder, setRightOrder] = useState<number[]>([]);
+  const [matches, setMatches] = useState<(number | null)[]>([]);
+  const [activeLeft, setActiveLeft] = useState<number | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [correct, setCorrect] = useState(false);
+  const [answers, setAnswers] = useState<Record<number, Answer>>({});
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const count = question.options?.length ?? 0;
+    setSelected(null);
+    setArranged([]);
+    setActiveLeft(question.type === 'match' ? 0 : null);
+    setPool(question.type === 'order' ? shuffledPositions(count) : []);
+    setRightOrder(question.type === 'match' ? shuffledPositions(count) : []);
+    setMatches(question.type === 'match' ? Array(count).fill(null) : []);
+    setChecked(false);
+  }, [question.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const answer: Answer = question.type === 'order' ? arranged : question.type === 'match' ? (matches as number[]) : selected;
+  const canCheck = question.type === 'order' ? pool.length === 0 && arranged.length > 0 : question.type === 'match' ? matches.length > 0 && matches.every((m) => m !== null) : selected !== null;
+
+  const check = () => {
+    if (!canCheck) return;
+    setChecked(true);
+    setCorrect(isCorrect(question, answer));
+    setAnswers((all) => ({ ...all, [question.id]: Array.isArray(answer) ? [...answer] : answer }));
+  };
 
   const next = async () => {
-    if (!checked) return setChecked(true);
-    if (!last) {
-      setChecked(false);
-      setIndex(index + 1);
-      return;
-    }
+    if (!isLast) return setIndex(index + 1);
     setBusy(true);
+    const before = (await getProgress()).get(lesson.id);
+    const result = grade(lesson, answers);
     await submitQuiz(lesson.id, answers);
-    router.replace({ pathname: '/complete/[id]', params: { id: String(lesson.id), quiz: '1' } });
+    const firstPass = result.passed && !before?.quiz_passed;
+    router.replace({
+      pathname: '/complete/[id]',
+      params: {
+        id: String(lesson.id),
+        quiz: '1',
+        passed: result.passed ? '1' : '0',
+        score: String(result.scorePercent),
+        points: String(firstPass ? result.earnedPoints : 0),
+        gems: String(firstPass ? Math.max(1, Math.floor(result.earnedPoints / 2)) : 0),
+        seconds: String(Math.round((Date.now() - startedAt) / 1000)),
+      },
+    });
+  };
+
+  const optionState = (oi: number) => (!checked ? (selected === oi ? 'selected' : 'idle') : oi === Number(question.correct_index) ? 'correct' : selected === oi ? 'wrong' : 'muted');
+
+  const tapRight = (ri: number) => {
+    if (checked) return;
+    const next = [...matches];
+    const owner = next.indexOf(ri);
+    if (owner !== -1) next[owner] = null;
+    if (activeLeft !== null) {
+      next[activeLeft] = ri;
+      const empty = next.indexOf(null);
+      setActiveLeft(empty === -1 ? null : empty);
+    }
+    setMatches(next);
+  };
+  const matchTone = (li: number, ri: number | null) => {
+    if (li === -1 || ri === null || ri === undefined) return activeLeft !== null && activeLeft === li ? 'selected' : 'idle';
+    if (checked) return li === ri ? 'correct' : 'wrong';
+    return activeLeft === li ? 'selected' : 'paired';
   };
 
   return (
-    <Screen>
-      <View className="flex-row items-center gap-3">
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel={t('Close')} className="h-11 w-11 items-center justify-center rounded-full bg-np-surface-2">
-          <Icon name="x" size={20} color={c.text} />
-        </Pressable>
-        <ProgressBar value={(index + (checked ? 1 : 0)) / questions.length} className="flex-1" tall />
-        <Text weight="bold" className="text-np-text-muted">{`${index + 1}/${questions.length}`}</Text>
-      </View>
+    <View className="flex-1 bg-np-bg">
+      <ScrollView contentContainerStyle={{ paddingBottom: checked ? 260 : 120 }} keyboardShouldPersistTaps="handled">
+        <HeroPanel style={{ gap: 14 }}>
+          <View className="flex-row items-center gap-3">
+            <HeroButton icon="x" iconSize={20} label={t('Close lesson')} onPress={() => router.back()} />
+            <View className="flex-1 flex-row gap-[5px]">
+              {questions.map((q, qi) => (
+                <View key={q.id} className="h-[5px] flex-1 rounded-full" style={{ backgroundColor: qi < index || (qi === index && checked) ? c.heroAccent : 'rgba(255,255,255,0.18)' }} />
+              ))}
+            </View>
+            <Text weight="bold" className="text-[13px] text-white/70">{t(':current of :total', { current: index + 1, total: questions.length })}</Text>
+          </View>
+          <Eyebrow onHero>{`${t('Level :number', { number: lesson.position_in_path ?? '' })} · ${lesson.title}`}</Eyebrow>
+          <Display size={25} className="text-np-on-hero">{question.question}</Display>
+        </HeroPanel>
 
-      {question.audio_url ? <AudioPlayer src={question.audio_url} compact /> : null}
-      {question.image_url ? <Picture src={question.image_url} aspect={16 / 10} /> : null}
-      <Text weight="extra" className="text-[22px] leading-[30px]" accessibilityRole="header">{question.question}</Text>
-      {question.note_text ? (
-        <View className="gap-1 rounded-2xl bg-np-surface-2 p-3">
-          <Text className="text-[15px] leading-[23px]">{question.note_text}</Text>
-          {question.note_citation ? <Text weight="bold" className="text-xs text-np-primary-text">{question.note_citation}</Text> : null}
+        <View className="gap-4 px-5" style={{ marginTop: -HERO_OVERLAP + 2 }}>
+          {question.note_text ? (
+            <NoorCard style={{ padding: 14, paddingHorizontal: 16, flexDirection: 'row', gap: 12 }}>
+              <View className="pt-0.5"><Icon name="book-open" size={20} color={c.accent} /></View>
+              <View className="flex-1 gap-1">
+                <Text weight="display" style={{ fontSize: 16, lineHeight: 23, fontStyle: 'italic' }}>{`“${question.note_text}”`}</Text>
+                {question.note_citation ? <Text weight="bold" className="text-[13px] text-np-primary-text">{question.note_citation}</Text> : null}
+              </View>
+            </NoorCard>
+          ) : null}
+
+          {question.image_url ? <Picture src={question.image_url} height={220} fit="contain" /> : null}
+          {question.audio_url ? <AudioPlayer src={question.audio_url} title={t('Listen first, then answer')} /> : null}
+
+          {question.type === 'choice' || question.type === 'true_false' ? (
+            <View className="gap-2.5">
+              {(question.options?.length ? question.options : [t('True'), t('False')]).map((option, oi) => (
+                <OptionButton key={oi} letter={'ABCDEFGH'[oi]} label={String(option)} state={optionState(oi)} disabled={checked} onPress={() => setSelected(oi)} />
+              ))}
+            </View>
+          ) : null}
+
+          {question.type === 'image_choice' ? <PictureChoice question={question} selected={selected} checked={checked} onPick={setSelected} /> : null}
+
+          {question.type === 'order' ? (
+            <View className="gap-3.5">
+              <Text weight="bold" className="text-[13px] text-np-text-muted">{t('Tap the items in the right order')}</Text>
+              <View className="min-h-[56px] gap-2 rounded-2xl p-2" style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: c.border }}>
+                {arranged.map((oi, pos) => (
+                  <OptionButton
+                    key={`a${oi}`}
+                    letter={String(pos + 1)}
+                    label={String(question.options[oi])}
+                    state={checked ? (oi === pos ? 'correct' : 'wrong') : 'selected'}
+                    disabled={checked}
+                    onPress={() => {
+                      setArranged(arranged.filter((_, p) => p !== pos));
+                      setPool([...pool, oi]);
+                    }}
+                  />
+                ))}
+                {!arranged.length ? <Text className="m-auto text-[14px] text-np-text-muted">{t('Your order appears here')}</Text> : null}
+              </View>
+              <View className="flex-row flex-wrap gap-2">
+                {pool.map((oi) => (
+                  <Pressable
+                    key={`p${oi}`}
+                    onPress={() => {
+                      setPool(pool.filter((p) => p !== oi));
+                      setArranged([...arranged, oi]);
+                    }}
+                    accessibilityRole="button"
+                    className="min-h-[44px] justify-center rounded-xl border border-np-border bg-np-surface px-4 py-2"
+                    style={{ borderBottomWidth: 3 }}
+                  >
+                    <Text weight="bold" className="text-[15px]">{String(question.options[oi])}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {checked && !correct ? (
+                <Text className="text-[14px] leading-[21px] text-np-text-muted">
+                  <Text weight="bold" className="text-np-text">{t('Correct order:')}</Text> {question.options.join(' → ')}
+                </Text>
+              ) : null}
+            </View>
+          ) : null}
+
+          {question.type === 'match' ? (
+            <View className="gap-3">
+              <Text weight="bold" className="text-[13px] text-np-text-muted">{t('Tap a word, then its match')}</Text>
+              <View className="flex-row gap-2.5">
+                <View className="flex-1 gap-2">
+                  {(question.options as [string, string][]).map((pair, li) => (
+                    <MatchButton key={`l${li}`} number={li + 1} label={pair[0]} tone={matchTone(li, matches[li])} disabled={checked} onPress={() => {
+                      if (checked) return;
+                      const next = [...matches];
+                      next[li] = null;
+                      setMatches(next);
+                      setActiveLeft(li);
+                    }} />
+                  ))}
+                </View>
+                <View className="flex-1 gap-2">
+                  {rightOrder.map((ri) => (
+                    <MatchButton
+                      key={`r${ri}`}
+                      number={matches.indexOf(ri) !== -1 ? matches.indexOf(ri) + 1 : null}
+                      label={(question.options as [string, string][])[ri][1]}
+                      tone={matchTone(matches.indexOf(ri), ri)}
+                      disabled={checked}
+                      onPress={() => tapRight(ri)}
+                    />
+                  ))}
+                </View>
+              </View>
+              {checked && !correct ? (
+                <Text className="text-[14px] leading-[21px] text-np-text-muted">{(question.options as [string, string][]).map((p) => `${p[0]} = ${p[1]}`).join(' · ')}</Text>
+              ) : null}
+            </View>
+          ) : null}
         </View>
-      ) : null}
+      </ScrollView>
 
-      <QuestionInput key={question.id} question={question} answer={answer} locked={checked} onChange={(a) => setAnswers((all) => ({ ...all, [question.id]: a }))} />
-
-      {checked ? (
-        <View className={`gap-1.5 rounded-2xl p-4 ${correct ? 'bg-np-success-soft' : 'bg-np-danger-soft'}`} accessibilityLiveRegion="polite">
-          <Text weight="extra" className={correct ? 'text-np-success' : 'text-np-danger'}>{correct ? t('Correct!') : t('Not quite.')}</Text>
-          {question.explanation ? <Text className="text-[15px] leading-[23px]">{question.explanation}</Text> : null}
+      {!checked ? (
+        <View className="absolute left-5 right-5" style={{ bottom: insets.bottom + 24 }}>
+          <PrimaryButton title={t('Check answer')} onPress={check} disabled={!canCheck} />
         </View>
-      ) : null}
-
-      <Button title={!checked ? t('Check') : last ? t('See my result') : t('Next question')} onPress={next} disabled={!answered} loading={busy} />
-    </Screen>
-  );
-}
-
-function QuestionInput({ question, answer, locked, onChange }: { question: Question; answer: Answer; locked: boolean; onChange: (a: Answer) => void }) {
-  const t = useT();
-  const correctIndex = Number(question.correct_index);
-  const stateOf = (i: number) =>
-    !locked ? (answer === i ? 'selected' : 'idle') : i === correctIndex ? 'correct' : answer === i ? 'wrong' : 'muted';
-
-  if (question.type === 'image_choice') {
-    return (
-      <View className="flex-row flex-wrap gap-2.5">
-        {question.option_images.map((src, i) => (
-          <Pressable
-            key={i}
-            disabled={locked}
-            onPress={() => onChange(i)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: answer === i }}
-            className={`w-[48%] gap-2 rounded-2xl border-2 p-1.5 ${stateOf(i) === 'correct' ? 'border-np-success' : stateOf(i) === 'wrong' ? 'border-np-danger' : answer === i ? 'border-np-primary' : 'border-np-border'}`}
-          >
-            <Picture src={src} aspect={1} rounded={12} alt={question.options[i]} />
-            {question.options[i] ? <Text weight="bold" className="px-1 pb-1 text-center">{question.options[i]}</Text> : null}
-          </Pressable>
-        ))}
-      </View>
-    );
-  }
-
-  if (question.type === 'order') return <OrderInput question={question} answer={answer} locked={locked} onChange={onChange} />;
-  if (question.type === 'match') return <MatchInput question={question} answer={answer} locked={locked} onChange={onChange} />;
-
-  // choice, true_false
-  const labels: string[] = question.type === 'true_false' && !question.options?.length ? [t('True'), t('False')] : question.options;
-  return (
-    <View className="gap-2.5">
-      {labels.map((label, i) => (
-        <OptionButton key={i} letter={question.type === 'true_false' ? undefined : 'ABCDEF'[i]} label={String(label)} state={stateOf(i)} disabled={locked} onPress={() => onChange(i)} />
-      ))}
+      ) : (
+        <ResultSheet correct={correct} explanation={question.explanation} last={isLast} busy={busy} onNext={next} />
+      )}
     </View>
   );
 }
 
-/** Put in order: tap the items in the right order (tap again to take one back). */
-function OrderInput({ question, answer, locked, onChange }: { question: Question; answer: Answer; locked: boolean; onChange: (a: Answer) => void }) {
+function PictureChoice({ question, selected, checked, onPick }: { question: Question; selected: number | null; checked: boolean; onPick: (i: number) => void }) {
   const t = useT();
-  const shuffled = useMemo(() => shuffledPositions(question.options.length), [question.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const picked = Array.isArray(answer) ? answer : [];
-  const toggle = (pos: number) => onChange(picked.includes(pos) ? picked.filter((p) => p !== pos) : [...picked, pos]);
+  const { c } = useTheme();
+  const shadow = useCardShadow();
   return (
-    <View className="gap-2.5">
-      <Text className="text-sm text-np-text-muted">{t('Tap the items in the right order.')}</Text>
-      {shuffled.map((pos) => {
-        const at = picked.indexOf(pos);
-        const state = !locked ? (at >= 0 ? 'selected' : 'idle') : at === pos ? 'correct' : 'wrong';
-        return <OptionButton key={pos} letter={at >= 0 ? String(at + 1) : '·'} label={String(question.options[pos])} state={state} disabled={locked} onPress={() => toggle(pos)} />;
+    <View className="flex-row flex-wrap" style={{ gap: 10 }}>
+      {question.option_images.map((src, oi) => {
+        const state = !checked ? (selected === oi ? 'selected' : 'idle') : oi === Number(question.correct_index) ? 'correct' : selected === oi ? 'wrong' : 'muted';
+        const border = { idle: c.border, selected: c.primary, correct: c.success, wrong: c.danger, muted: c.border }[state];
+        return (
+          <Pressable
+            key={oi}
+            disabled={checked}
+            onPress={() => onPick(oi)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: selected === oi }}
+            accessibilityLabel={question.options[oi] || t('Picture :number', { number: oi + 1 })}
+            className="gap-2 bg-np-surface"
+            style={[{ width: '48%', borderRadius: 16, borderWidth: state === 'idle' || state === 'muted' ? 1 : 3, borderColor: border, padding: state === 'idle' || state === 'muted' ? 6 : 4, opacity: state === 'muted' ? 0.5 : 1, backgroundColor: state === 'correct' ? c.successSoft : state === 'wrong' ? c.dangerSoft : c.surface }, shadow]}
+          >
+            <Picture src={src} aspect={1} rounded={12} />
+            {question.options[oi] ? <Text weight="bold" className="px-1 pb-1 text-[14px]">{question.options[oi]}</Text> : null}
+          </Pressable>
+        );
       })}
     </View>
   );
 }
 
-/** Match pairs: for each item on the left, pick its partner. */
-function MatchInput({ question, answer, locked, onChange }: { question: Question; answer: Answer; locked: boolean; onChange: (a: Answer) => void }) {
-  const t = useT();
-  const pairs = question.options as [string, string][];
-  const rights = useMemo(() => shuffledPositions(pairs.length), [question.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const picked = Array.isArray(answer) ? answer : [];
-  const current = picked.length;
+function MatchButton({ number, label, tone, disabled, onPress }: { number: number | null; label: string; tone: string; disabled: boolean; onPress: () => void }) {
+  const { c } = useTheme();
+  const style = {
+    idle: { border: c.border, bg: c.surface, width: 1 },
+    selected: { border: c.primary, bg: c.primarySoft, width: 2 },
+    paired: { border: c.accent, bg: c.accentSoft, width: 1 },
+    correct: { border: c.success, bg: c.successSoft, width: 2 },
+    wrong: { border: c.danger, bg: c.dangerSoft, width: 2 },
+  }[tone] ?? { border: c.border, bg: c.surface, width: 1 };
+  const filled = tone === 'paired' || tone === 'selected';
   return (
-    <View className="gap-3">
-      {pairs.map(([left], i) => (
-        <View key={i} className={`gap-1.5 rounded-2xl border p-3 ${i === current && !locked ? 'border-np-primary bg-np-primary-soft' : 'border-np-border bg-np-surface'}`}>
-          <Text weight="extra">{left}</Text>
-          <Text className={`text-[15px] ${picked[i] === undefined ? 'text-np-text-faint' : locked ? (picked[i] === i ? 'text-np-success' : 'text-np-danger') : 'text-np-text'}`}>
-            {picked[i] === undefined ? (i === current ? t('Choose its match below') : '—') : `→ ${pairs[picked[i]][1]}`}
-          </Text>
-          {locked && picked[i] !== i ? <Text weight="bold" className="text-sm text-np-success">{`✓ ${pairs[i][1]}`}</Text> : null}
-        </View>
-      ))}
-      {!locked && current < pairs.length ? (
-        <View className="flex-row flex-wrap gap-2">
-          {rights
-            .filter((pos) => !picked.includes(pos))
-            .map((pos) => (
-              <Pressable key={pos} onPress={() => onChange([...picked, pos])} accessibilityRole="button" className="min-h-[44px] justify-center rounded-xl border border-b-[3px] border-np-border bg-np-surface px-4">
-                <Text weight="bold">{pairs[pos][1]}</Text>
-              </Pressable>
-            ))}
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 9 - style.width, paddingHorizontal: 11 - style.width, borderRadius: 12, borderWidth: style.width, borderColor: style.border, backgroundColor: style.bg }}
+    >
+      {number !== null ? (
+        <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? c.primary : c.surface2 }}>
+          <Text weight="extra" style={{ fontSize: 12, color: filled ? c.onPrimary : c.textMuted }}>{String(number)}</Text>
         </View>
       ) : null}
-      {!locked && picked.length ? (
-        <Pressable onPress={() => onChange(picked.slice(0, -1))} className="self-start rounded-full bg-np-surface-2 px-4 py-2" accessibilityRole="button">
-          <Text weight="bold" className="text-sm">{t('Undo')}</Text>
-        </Pressable>
-      ) : null}
-    </View>
+      <Text weight="bold" className="flex-1 text-[15px] leading-[20px]">{label}</Text>
+    </Pressable>
+  );
+}
+
+/** "Correct!" / "Not quite." sheet rising from the bottom (web: .noor-quiz-sheet). */
+function ResultSheet({ correct, explanation, last, busy, onNext }: { correct: boolean; explanation: string | null; last: boolean; busy: boolean; onNext: () => void }) {
+  const t = useT();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const rise = useRef(new Animated.Value(300)).current;
+  useEffect(() => {
+    Animated.timing(rise, { toValue: 0, duration: 280, useNativeDriver: true }).start();
+  }, [rise]);
+  const tone = correct ? { line: c.success, soft: c.successSoft } : { line: c.danger, soft: c.dangerSoft };
+  return (
+    <Animated.View
+      accessibilityLiveRegion="polite"
+      className="absolute bottom-0 left-0 right-0 gap-4 bg-np-surface px-5 pt-5"
+      style={{ paddingBottom: insets.bottom + 20, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderTopWidth: 3, borderTopColor: tone.line, transform: [{ translateY: rise }], shadowColor: '#0F1B2D', shadowOpacity: 0.16, shadowRadius: 16, elevation: 16 }}
+    >
+      <View className="flex-row items-start gap-3">
+        <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: tone.soft }}>
+          <Icon name={correct ? 'check' : 'x'} size={18} color={tone.line} />
+        </View>
+        <View className="min-w-0 flex-1 gap-1">
+          <Text weight="display" style={{ fontSize: 21, lineHeight: 26, color: tone.line }}>{correct ? t('Correct!') : t('Not quite.')}</Text>
+          {explanation ? <Text className="text-[14.5px] leading-[21px] text-np-text-muted">{explanation}</Text> : null}
+        </View>
+      </View>
+      <PrimaryButton title={last ? t('See results') : t('Continue')} onPress={onNext} disabled={busy} />
+    </Animated.View>
   );
 }

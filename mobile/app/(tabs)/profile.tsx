@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Linking, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { NAV_SPACE } from '@/components/noor';
 import { Card, Hero, Row, Screen, SectionTitle, Text } from '@/components/ui';
 import { getBadges, getLessonIndex, getSupport } from '@/content/repo';
 import { useT } from '@/i18n';
@@ -24,7 +25,7 @@ export default function Profile() {
   const support = useData(getSupport);
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} contentContainerStyle={{ paddingBottom: NAV_SPACE }}>
       <Hero eyebrow={t('Profile')} title={user?.name ?? ''} subtitle={user?.email} />
       <View className="gap-4 px-5">
         <View className="flex-row gap-2.5">
