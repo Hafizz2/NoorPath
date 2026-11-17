@@ -30,6 +30,8 @@
 
 # Rihla PWA: install manifest type, and always check for a new service worker.
 AddType application/manifest+json .webmanifest
+# The Android app offered on the landing page (public/downloads/*.apk).
+AddType application/vnd.android.package-archive .apk
 <Files "sw.js">
     <IfModule mod_headers.c>
         Header set Cache-Control "no-cache"
