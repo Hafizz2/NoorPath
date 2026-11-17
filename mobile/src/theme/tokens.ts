@@ -81,7 +81,7 @@ export function rgbTriplet(hex: string): string {
 }
 
 export const fonts = {
-  body: 'Manrope_500Medium',
+  body: 'Manrope_400Regular',
   bodyBold: 'Manrope_700Bold',
   bodyExtra: 'Manrope_800ExtraBold',
   ethiopic: 'NotoSansEthiopic_400Regular',
@@ -89,4 +89,6 @@ export const fonts = {
   /** Headings (the web's .noor-display): Newsreader, and Noto Serif Ethiopic for Ge'ez script. */
   display: 'Newsreader_600SemiBold',
   displayEthiopic: 'NotoSerifEthiopic_600SemiBold',
+  /** Arabic (Quran, du'a): Amiri, as on the web (.noor-arabic). */
+  arabic: 'Amiri_400Regular',
 } as const;

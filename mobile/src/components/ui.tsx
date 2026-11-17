@@ -29,27 +29,42 @@ import { Icon } from './Icon';
 
 type Weight = 'regular' | 'bold' | 'extra' | 'display';
 
-/** Text in the app's fonts: Noto Sans Ethiopic for Amharic, Manrope otherwise. */
-export function Text({ weight = 'regular', style, className, ...props }: TextProps & { weight?: Weight; className?: string }) {
+const ETHIOPIC = /[ሀ-᎟ⶀ-⷟꬀-꬯]/;
+const ARABIC = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/;
+
+/** The plain text inside a Text (strings and numbers, one level of nesting). */
+function textOf(children: ReactNode): string {
+  if (typeof children === 'string' || typeof children === 'number') return String(children);
+  if (Array.isArray(children)) return children.map(textOf).join('');
+  return '';
+}
+
+/**
+ * The font for a piece of text, chosen by its script as the web's font
+ * stacks do: Arabic → Amiri; Ge'ez (Amharic) → Noto Sans / Serif Ethiopic;
+ * everything else (English, numbers) → Manrope / Newsreader. Text with no
+ * plain string inside (e.g. only nested Text) follows the app language.
+ */
+export function fontFor(weight: Weight, content: string, locale: string): string {
+  if (ARABIC.test(content)) return fonts.arabic;
+  const ethiopic = content ? ETHIOPIC.test(content) : locale === 'am';
+  if (weight === 'display') return ethiopic ? fonts.displayEthiopic : fonts.display;
+  if (ethiopic) return weight === 'regular' ? fonts.ethiopic : fonts.ethiopicBold;
+  return weight === 'regular' ? fonts.body : weight === 'bold' ? fonts.bodyBold : fonts.bodyExtra;
+}
+
+/** Text in the web app's fonts (see fontFor). */
+export function Text({ weight = 'regular', style, className, children, ...props }: TextProps & { weight?: Weight; className?: string }) {
   const locale = localeStore.use();
-  const fontFamily =
-    weight === 'display'
-      ? locale === 'am'
-        ? fonts.displayEthiopic
-        : fonts.display
-      : locale === 'am'
-      ? weight === 'regular'
-        ? fonts.ethiopic
-        : fonts.ethiopicBold
-      : weight === 'regular'
-        ? fonts.body
-        : weight === 'bold'
-          ? fonts.bodyBold
-          : fonts.bodyExtra;
+  const fontFamily = fontFor(weight, textOf(children), locale);
   // The theme's text colour only when the caller didn't choose one: two colour classes on one
   // element don't reliably let the later one win (white-on-white in dark mode).
   const hasColour = /(^|\s)text-(np-|white|black|transparent|\[#)/.test(className ?? '');
-  return <RNText {...props} className={`${hasColour ? '' : 'text-np-text '}${className ?? ''}`} style={[{ fontFamily }, style]} />;
+  return (
+    <RNText {...props} className={`${hasColour ? '' : 'text-np-text '}${className ?? ''}`} style={[{ fontFamily }, style]}>
+      {children}
+    </RNText>
+  );
 }
 
 export function Screen({

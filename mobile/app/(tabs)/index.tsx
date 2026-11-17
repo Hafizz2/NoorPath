@@ -34,7 +34,7 @@ export default function Home() {
     { label: t('Courses'), icon: 'graduation-cap', go: () => router.push('/courses') },
     { label: t('Daily'), icon: 'square-check', go: () => router.push('/(tabs)/daily') },
     { label: t('Guides'), icon: 'book-open', go: () => router.push('/guides') },
-    { label: t('Search'), icon: 'search', go: () => router.push('/search') },
+    { label: t('Mentors'), icon: 'message-circle', go: () => router.push('/mentors') },
   ];
 
   return (

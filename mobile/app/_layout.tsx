@@ -1,6 +1,7 @@
 import '../global.css';
 
-import { Manrope_500Medium, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
+import { Amiri_400Regular } from '@expo-google-fonts/amiri';
+import { Manrope_400Regular, Manrope_700Bold, Manrope_800ExtraBold } from '@expo-google-fonts/manrope';
 import { Newsreader_600SemiBold } from '@expo-google-fonts/newsreader';
 import { NotoSansEthiopic_400Regular, NotoSansEthiopic_700Bold } from '@expo-google-fonts/noto-sans-ethiopic';
 import { NotoSerifEthiopic_600SemiBold } from '@expo-google-fonts/noto-serif-ethiopic';
@@ -38,13 +39,14 @@ function useNotificationTaps() {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    Manrope_500Medium,
+    Manrope_400Regular,
     Manrope_700Bold,
     Manrope_800ExtraBold,
     NotoSansEthiopic_400Regular,
     NotoSansEthiopic_700Bold,
     Newsreader_600SemiBold,
     NotoSerifEthiopic_600SemiBold,
+    Amiri_400Regular,
   });
   const [ready, setReady] = useState(false);
   const session = sessionStore.use();

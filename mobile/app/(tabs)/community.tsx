@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { cachedPosts, myWaitingPosts, refreshPosts } from '@/community/posts';
 import { Icon } from '@/components/Icon';
-import { Display, Eyebrow, HeroButton, HeroPanel, NAV_SPACE, NoorCard, PrimaryButton } from '@/components/noor';
+import { Display, Eyebrow, HeroButton, HeroPanel, NAV_SPACE, NoorCard, Press, PrimaryButton } from '@/components/noor';
 import { PostCard } from '@/components/PostCard';
 import { OfflineNote, Text } from '@/components/ui';
 import type { Post } from '@/content/types';
@@ -146,11 +146,11 @@ export default function Community() {
       </ScrollView>
 
       {/* New post (.noor-fab) */}
-      <Pressable
+      <Press
         onPress={() => setComposing(true)}
         accessibilityRole="button"
         accessibilityLabel={t('New post')}
-        style={({ pressed }) => ({
+        style={{
           position: 'absolute',
           right: 20,
           bottom: insets.bottom + 104,
@@ -160,16 +160,16 @@ export default function Community() {
           backgroundColor: c.primary,
           alignItems: 'center',
           justifyContent: 'center',
-          transform: [{ scale: pressed ? 0.95 : 1 }],
           shadowColor: '#0F1B2D',
           shadowOpacity: isDark ? 0.55 : 0.16,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 12 },
           elevation: 10,
-        })}
+        }}
+        pressedStyle={{ transform: [{ scale: 0.95 }] }}
       >
         <Icon name="plus" size={30} color={c.onPrimary} />
-      </Pressable>
+      </Press>
 
       <ComposeSheet visible={composing} onClose={() => setComposing(false)} />
     </View>

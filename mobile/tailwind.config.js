@@ -17,7 +17,7 @@ module.exports = {
         np: Object.fromEntries(names.map((n) => [n, `rgb(var(--np-${n}) / <alpha-value>)`])),
       },
       fontFamily: {
-        body: ['Manrope_500Medium'],
+        body: ['Manrope_400Regular'],
         bold: ['Manrope_700Bold'],
         extra: ['Manrope_800ExtraBold'],
         ethiopic: ['NotoSansEthiopic_400Regular'],

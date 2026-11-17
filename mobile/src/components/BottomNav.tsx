@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme/theme';
 
 import { Icon } from './Icon';
+import { Press } from './noor';
 import { Text } from './ui';
 
 /**
@@ -98,11 +99,11 @@ export function ChatFab({ raised }: { raised?: boolean }) {
   const { c, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <Pressable
+    <Press
       onPress={() => router.push('/chat')}
       accessibilityRole="button"
       accessibilityLabel={t('Ask Rihla')}
-      style={({ pressed }) => ({
+      style={{
         position: 'absolute',
         right: 16,
         bottom: insets.bottom + (raised ? 176 : 104),
@@ -112,18 +113,18 @@ export function ChatFab({ raised }: { raised?: boolean }) {
         backgroundColor: c.primary,
         alignItems: 'center',
         justifyContent: 'center',
-        transform: [{ scale: pressed ? 0.95 : 1 }],
         shadowColor: '#0F1B2D',
         shadowOpacity: isDark ? 0.55 : 0.16,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 12 },
         elevation: 10,
-      })}
+      }}
+      pressedStyle={{ transform: [{ scale: 0.95 }] }}
     >
       <Icon name="message-circle" size={24} color={c.onPrimary} />
       <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="sparkles" size={10} color="#0B1220" />
       </View>
-    </Pressable>
+    </Press>
   );
 }

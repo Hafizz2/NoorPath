@@ -20,7 +20,7 @@ import { useTheme } from '@/theme/theme';
  * "Ask Rihla" (web: partials/noor-chat): answers from the lessons, guides and
  * daily tasks on the phone, so it works offline. Kept while the app is open.
  */
-type Message = { from: 'me' | 'bot'; text: string; results?: SearchResult[]; total?: number; query?: string };
+type Message = { from: 'me' | 'bot'; text: string; results?: SearchResult[]; total?: number; query?: string; mentor?: boolean };
 
 const greeting = (): Message => ({ from: 'bot', text: t('Assalamu alaikum! Ask me anything about Islam — I will look through our lessons and guides for you.') });
 const chatStore = createStore<Message[]>([]);
@@ -61,7 +61,7 @@ export default function Chat() {
       reply = { from: 'bot', text: t('Here is what I found in our lessons:'), results: results.slice(0, 4), total: results.length, query: question };
     } else {
       if (isOnline()) api('/search/misses', { method: 'POST', body: { q: question } }).catch(() => undefined);
-      reply = { from: 'bot', text: t("I couldn't find that in our lessons yet. I've passed your question on so our teachers can add it. A mentor near you can also help.") };
+      reply = { from: 'bot', text: t("I couldn't find that in our lessons yet. I've passed your question on so our teachers can add it. A mentor near you can also help."), mentor: true };
     }
     setThinking(false);
     chatStore.set([...asked, reply]);
@@ -119,6 +119,7 @@ export default function Chat() {
                 {m.total && m.results && m.total > m.results.length ? (
                   <PillLink label={tr('See all :count results', { count: m.total })} onPress={() => router.push({ pathname: '/search', params: { q: m.query } })} />
                 ) : null}
+                {m.mentor ? <PillLink icon="users" label={tr('Find a mentor')} onPress={() => router.push('/mentors')} /> : null}
               </View>
             </View>
           ),

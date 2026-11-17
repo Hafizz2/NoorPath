@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useState, type ReactNode } from 'react';
+import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -119,9 +119,9 @@ export function NoorCard({ children, onPress, style, className, radius = 16 }: {
     </View>
   );
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+    <Press onPress={onPress} accessibilityRole="button" pressedStyle={{ opacity: 0.85 }}>
       {body}
-    </Pressable>
+    </Press>
   ) : (
     body
   );
@@ -182,18 +182,51 @@ export function Tile({ icon, size = 44, radius = 14, color, background }: { icon
 export function PrimaryButton({ title, icon, onPress, disabled, height = 52, style }: { title: string; icon?: string; onPress?: () => void; disabled?: boolean; height?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   return (
-    <Pressable
+    <Press
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled: !!disabled }}
-      style={({ pressed }) => [
-        { height, borderRadius: 12, backgroundColor: pressed ? c.primaryPress : c.primary, opacity: disabled ? 0.5 : 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16, transform: [{ scale: pressed ? 0.98 : 1 }] },
+      style={[
+        { height, borderRadius: 12, backgroundColor: c.primary, opacity: disabled ? 0.5 : 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 16 },
         style,
       ]}
+      pressedStyle={{ backgroundColor: c.primaryPress, transform: [{ scale: 0.98 }] }}
     >
       {icon ? <Icon name={icon} size={18} color={c.onPrimary} /> : null}
-      <Text weight="bold" className="text-[16px] text-np-on-primary">{title}</Text>
+      <Text weight="bold" style={{ fontSize: 16, color: c.onPrimary }}>{title}</Text>
+    </Press>
+  );
+}
+
+/**
+ * A Pressable whose look changes while pressed. NativeWind drops a style
+ * written as a function ({ pressed }) => …, so the pressed state is tracked
+ * here and every style stays a plain value.
+ */
+export function Press({
+  style,
+  pressedStyle,
+  onPressIn,
+  onPressOut,
+  children,
+  ...props
+}: Omit<PressableProps, 'style' | 'children'> & { style?: StyleProp<ViewStyle>; pressedStyle?: StyleProp<ViewStyle>; children?: ReactNode }) {
+  const [pressed, setPressed] = useState(false);
+  return (
+    <Pressable
+      {...props}
+      onPressIn={(e) => {
+        setPressed(true);
+        onPressIn?.(e);
+      }}
+      onPressOut={(e) => {
+        setPressed(false);
+        onPressOut?.(e);
+      }}
+      style={[style, pressed ? pressedStyle : null]}
+    >
+      {children}
     </Pressable>
   );
 }
@@ -202,14 +235,14 @@ export function PrimaryButton({ title, icon, onPress, disabled, height = 52, sty
 export function SecondaryButton({ title, icon, onPress, height = 52, style }: { title: string; icon?: string; onPress?: () => void; height?: number; style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
   return (
-    <Pressable
+    <Press
       onPress={onPress}
       accessibilityRole="button"
-      className="border border-np-border-strong bg-np-surface"
-      style={({ pressed }) => [{ height, borderRadius: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}
+      style={[{ height, borderRadius: 12, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 16 }, style]}
+      pressedStyle={{ transform: [{ scale: 0.98 }] }}
     >
       {icon ? <Icon name={icon} size={18} color={c.text} /> : null}
-      <Text weight="bold" className="text-[15px]">{title}</Text>
-    </Pressable>
+      <Text weight="bold" style={{ fontSize: 15, color: c.text }}>{title}</Text>
+    </Press>
   );
 }

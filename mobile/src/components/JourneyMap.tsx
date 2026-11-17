@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Easing, Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -169,8 +169,6 @@ export function JourneyMap({
         : { eyebrow: t('Journey complete — MashaAllah!'), title: t("You've finished every journey so far."), action: t('Home'), go: () => router.push('/(tabs)') }
       : null;
 
-  const savedNote = () => Alert.alert(t('Saved on this phone'), t('This journey is on your phone: it works without internet.'));
-
   return (
     <View className="flex-1 bg-np-bg">
       <ScrollView
@@ -186,7 +184,6 @@ export function JourneyMap({
               <View className="flex-1">
                 <Eyebrow onHero>{t('Your journey')}</Eyebrow>
               </View>
-              <HeroButton icon="check-circle" iconSize={20} color={c.heroAccent} label={t('Saved on this phone')} onPress={savedNote} />
               <HeroButton icon="search" iconSize={20} label={t('Ask Rihla')} onPress={() => router.push('/chat')} />
             </View>
             <View className="flex-row items-center gap-4">

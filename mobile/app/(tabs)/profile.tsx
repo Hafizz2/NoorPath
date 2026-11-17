@@ -53,6 +53,7 @@ export default function Profile() {
 
         <Card className="gap-0 py-1">
           <Row icon="book-open" title={t('Guides')} onPress={() => router.push('/guides')} />
+          <Row icon="users" title={t('Mentors')} onPress={() => router.push('/mentors')} />
           <Row icon="search" title={t('Search')} onPress={() => router.push('/search')} />
           <Row icon="settings" title={t('Settings')} subtitle={t('Language, downloads, reminders, account')} onPress={() => router.push('/settings')} />
           <Row icon="info" title={t('About us')} onPress={() => router.push('/page/about')} />

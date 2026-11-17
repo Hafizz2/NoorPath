@@ -124,7 +124,7 @@ function BlockView({ block, cover }: { block: Block; cover?: string | null }) {
     case 'arabic':
       return (
         <View className="gap-2.5">
-          <Text className="text-right text-[28px] leading-[52px] text-np-primary-text" style={{ writingDirection: 'rtl' }}>{block.arabic}</Text>
+          <Text className="text-right text-np-primary-text" style={{ fontSize: 27, lineHeight: 51, writingDirection: 'rtl' }}>{block.arabic}</Text>
           {block.transliteration ? <Text className="text-[17px] italic leading-[27px] text-np-text-muted">{block.transliteration}</Text> : null}
           {block.translation ? <Text className="text-[17px] leading-[27px] text-np-text-muted">{`“${block.translation}”`}</Text> : null}
           {block.citation ? <Text weight="bold" className="text-[13px] text-np-primary-text">{block.citation}</Text> : null}
@@ -245,7 +245,7 @@ function FlipCard({ front, back }: { front: string; back: string }) {
         <Text
           weight={side === 'front' ? 'bold' : 'regular'}
           className={`text-center ${side === 'front' ? 'text-np-on-hero' : 'text-np-text'}`}
-          style={isArabic(text) ? { fontSize: 28, lineHeight: 44, writingDirection: 'rtl' } : { fontSize: side === 'front' ? 20 : 17, lineHeight: side === 'front' ? 27 : 23 }}
+          style={isArabic(text) ? { fontSize: 27, lineHeight: 51, writingDirection: 'rtl' } : { fontSize: side === 'front' ? 20 : 17, lineHeight: side === 'front' ? 27 : 23 }}
         >
           {text}
         </Text>
