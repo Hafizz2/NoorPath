@@ -14,6 +14,7 @@ const siteUrl = (process.env.RIHLA_SITE_URL ?? 'https://rihla.yebirhandana.com')
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Rihla',
+  owner: 'hafiz_j3',
   slug: 'rihla',
   scheme: 'rihla',
   version: '1.0.0',
@@ -107,6 +108,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     siteUrl,
     apiUrl: `${siteUrl}/api/v1`,
     distribution,
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    eas: { projectId: process.env.EAS_PROJECT_ID ?? '8a68c4fa-b2db-43f6-a4f5-79c0c46469c1' },
   },
 });
