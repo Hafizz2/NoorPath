@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\LearnerState;
 use App\Support\ProfileFields;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
@@ -11,6 +12,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
+/**
+ * Token sign-in for the phone app (Sanctum). The web app signs in with its
+ * session instead; both use the same accounts, so progress is shared.
+ * Login and sign-up answer with the token and the learner's whole state.
+ */
 class AuthController extends Controller
 {
     public function register(Request $request)
@@ -21,6 +27,7 @@ class AuthController extends Controller
             ...ProfileFields::rules(),
             'password' => ['required', 'string', 'min:8'],
             'locale' => ['nullable', Rule::in(config('cms.locales'))],
+            'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
         $user = User::create([
@@ -35,11 +42,12 @@ class AuthController extends Controller
 
         rescue(fn () => event(new Registered($user))); // "confirm your email"; never blocks signing up
 
-        $token = $user->createToken('mobile')->plainTextToken;
+        $token = $user->createToken($data['device_name'] ?? 'mobile')->plainTextToken;
 
         return response()->json([
             'user' => $user,
             'token' => $token,
+            'state' => LearnerState::for($user),
         ], 201);
     }
 
@@ -48,18 +56,20 @@ class AuthController extends Controller
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'device_name' => ['nullable', 'string', 'max:100'],
         ]);
 
-        if (! Auth::attempt($data)) {
+        if (! Auth::attempt(['email' => $data['email'], 'password' => $data['password']])) {
             return response()->json(['message' => __('These credentials do not match our records.')], 401);
         }
 
         $user = User::where('email', $data['email'])->firstOrFail();
-        $token = $user->createToken('mobile')->plainTextToken;
+        $token = $user->createToken($data['device_name'] ?? 'mobile')->plainTextToken;
 
         return response()->json([
             'user' => $user,
             'token' => $token,
+            'state' => LearnerState::for($user),
         ]);
     }
 
@@ -70,8 +80,9 @@ class AuthController extends Controller
         return response()->json(['message' => __('Logged out.')]);
     }
 
+    /** The signed-in learner and everything the phone keeps about them (see LearnerState). */
     public function me(Request $request)
     {
-        return response()->json($request->user());
+        return response()->json(LearnerState::for($request->user()));
     }
 }

@@ -11,6 +11,7 @@ class CommentResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'post_id' => $this->community_post_id,
             'body' => $this->body,
             'user' => new UserSummaryResource($this->whenLoaded('user')),
             'created_at' => $this->created_at,

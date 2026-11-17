@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Badge;
 use App\Models\User;
 use App\Support\LocalDay;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 
 class GamificationService
@@ -13,7 +14,7 @@ class GamificationService
      * Award points to a user, log the ledger entry, refresh their streak,
      * and check whether any new badges have been earned as a result.
      */
-    public function awardPoints(User $user, int $points, string $sourceType, ?int $sourceId = null, ?string $description = null): void
+    public function awardPoints(User $user, int $points, string $sourceType, ?int $sourceId = null, ?string $description = null, ?CarbonInterface $day = null): void
     {
         DB::transaction(function () use ($user, $points, $sourceType, $sourceId, $description) {
             $user->pointsLedger()->create([
@@ -27,7 +28,7 @@ class GamificationService
             $user->increment('gems_total', max(1, intdiv($points, 2)));
         });
 
-        $this->recordActivity($user);
+        $this->recordActivity($user, $day);
         $this->checkBadges($user->refresh());
     }
 
@@ -78,13 +79,17 @@ class GamificationService
      * a lesson, quiz, or checklist item is completed. A streak continues
      * if the user was also active yesterday, resets to 1 if there was a
      * gap, and is left untouched if they already logged activity today.
+     *
+     * $day: the learner's day the action happened on, for actions made offline
+     * and synced later (in order, oldest first). An action from a day before
+     * the last recorded one doesn't change the streak.
      */
-    public function recordActivity(User $user): void
+    public function recordActivity(User $user, ?CarbonInterface $day = null): void
     {
-        $today = LocalDay::today();
+        $today = $day ? LocalDay::parse($day->toDateString()) : LocalDay::today();
         $last = $user->last_activity_date?->toDateString();
 
-        if ($last === $today->toDateString()) {
+        if ($last !== null && $last >= $today->toDateString()) {
             return;
         }
 

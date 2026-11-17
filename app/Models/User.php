@@ -192,4 +192,16 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     {
         return $this->hasMany(Comment::class);
     }
+
+    /** People this learner has blocked in the community. */
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(UserBlock::class);
+    }
+
+    /** Ids of people whose posts and replies this learner doesn't want to see. */
+    public function blockedUserIds(): array
+    {
+        return $this->blocks()->pluck('blocked_user_id')->all();
+    }
 }

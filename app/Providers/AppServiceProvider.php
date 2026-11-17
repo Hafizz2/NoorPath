@@ -2,8 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\ChecklistItem;
+use App\Models\Comment;
+use App\Models\CommunityPost;
+use App\Support\ContentPackages;
 use App\Support\JsonGroupTranslationLoader;
 use App\Support\SearchIndex;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
 
@@ -23,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Short names for what can be reported (content_reports.reportable_type).
+        Relation::morphMap(['post' => CommunityPost::class, 'comment' => Comment::class]);
+
         // Uploads link from wherever the site is served (a domain root, or XAMPP's
         // htdocs/<project>/public), not a fixed "/storage" that only works at the root.
         if (! app()->runningInConsole()) {
@@ -48,6 +56,14 @@ class AppServiceProvider extends ServiceProvider
         foreach (SearchIndex::SOURCES as $model) {
             $model::saved(fn () => SearchIndex::flush());
             $model::deleted(fn () => SearchIndex::flush());
+        }
+
+        // The phone app's offline content packages: a new version whenever shared content changes
+        // (a learner's own daily habit is personal, not content).
+        foreach (ContentPackages::SOURCES as $model) {
+            $flush = fn ($record) => $record instanceof ChecklistItem && $record->user_id !== null ? null : ContentPackages::flush();
+            $model::saved($flush);
+            $model::deleted($flush);
         }
     }
 }

@@ -483,5 +483,11 @@
     "It takes a minute to sign up. Your first lesson is waiting.": "ለመመዝገብ አንድ ደቂቃ ብቻ ይወስዳል። የመጀመሪያው ትምህርትዎ እየጠበቀዎት ነው።",
     "Legal": "ሕጋዊ",
     "Privacy Policy": "የግላዊነት ፖሊሲ",
-    "Terms of use": "የአጠቃቀም ውሎች"
+    "Terms of use": "የአጠቃቀም ውሎች",
+    "Guides and daily tasks": "መመሪያዎች እና ዕለታዊ ተግባራት",
+    "Not found.": "አልተገኘም።",
+    "You cannot report your own post.": "የራስዎን ልጥፍ ሪፖርት ማድረግ አይችሉም።",
+    "You cannot block yourself.": "ራስዎን ማገድ አይችሉም።",
+    "Thank you. Our moderators will look at it.": "እናመሰግናለን። አወያዮቻችን ይመለከቱታል።",
+    "This app version sent something the server does not understand. Please update the app.": "ይህ የመተግበሪያ ስሪት አገልጋዩ የማይረዳውን ነገር ልኳል። እባክዎ መተግበሪያውን ያዘምኑ።"
 }

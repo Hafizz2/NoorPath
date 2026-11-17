@@ -22,6 +22,14 @@ return [
     // Learners' calendar day: when streaks, daily tasks and reminders roll over.
     'timezone' => env('LEARNER_TIMEZONE', 'Africa/Addis_Ababa'),
 
+    // Replies under community posts. Off: the community is stories only (the product's
+    // choice so far); the API refuses replies and the apps hide the reply box.
+    'community_replies' => (bool) env('COMMUNITY_REPLIES', false),
+
+    // Where the phone app's offline content packages are kept (App\Support\ContentPackages).
+    // Empty: storage/app/content-packages. They are rebuilt by themselves when content changes.
+    'content_packages_path' => env('CONTENT_PACKAGES_PATH'),
+
     /*
     |--------------------------------------------------------------------------
     | Lesson media

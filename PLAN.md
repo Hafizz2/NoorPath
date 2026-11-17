@@ -99,7 +99,9 @@ Each phase ends with: tests green, a commit, and a summary to you. I stop and as
 - Update existing feature tests for the new URLs. New tests: every old URL 301s to `/app/...`; `/app/sw.js` headers; manifest values; landing page renders in `am` and `en`; API still works with session auth from `/app` pages.
 - Manual check (I'll run the server locally and walk through it, and give you a short phone checklist): log in, open a lesson, quiz, tick a daily task, download a journey, go offline, reload, everything opens; outbox replays when back online.
 
-### Phase 2 — API: Sanctum, content manifest/packages, `/sync`
+### Phase 2 — API: Sanctum, content manifest/packages, `/sync`  ✅ done 2026-11-17
+
+> Done; reference for the app in `docs/api-mobile.md`. Notes: the search index is its own `search` package (it changes with every lesson edit; `core` rarely does). Package files live in `storage/app/content-packages`, with the version counter in a file there (survives `cache:clear`). **Community replies were switched off in the product before this work**, so the reply endpoint and `comment.create` exist but stay off until `COMMUNITY_REPLIES=true`; the app reads `features.community_replies` from the core package. Reports are handled in the admin under Community → Reports.
 
 **Auth** (existing endpoints kept as they are; the PWA and the app share accounts and progress because it is the same `users` table)
 - `POST /auth/register`, `POST /auth/login` (with a `device_name`; token named after the device), `POST /auth/logout`, `GET /auth/me`.

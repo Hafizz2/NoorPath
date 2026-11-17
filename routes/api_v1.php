@@ -4,12 +4,14 @@ use App\Http\Controllers\Api\AnnouncementController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ChecklistController;
 use App\Http\Controllers\Api\CommunityPostController;
+use App\Http\Controllers\Api\ContentController;
 use App\Http\Controllers\Api\GuideController;
 use App\Http\Controllers\Api\LessonController;
 use App\Http\Controllers\Api\MentorController;
 use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\PathController;
 use App\Http\Controllers\Api\ProgressController;
+use App\Http\Controllers\Api\SyncController;
 use App\Http\Controllers\Web\AccountController;
 use App\Models\City;
 use App\Models\Page;
@@ -46,6 +48,12 @@ Route::get('/guides/{guide}', [GuideController::class, 'show']);
 Route::get('/community/posts', [CommunityPostController::class, 'index']);
 Route::get('/community/posts/{post}', [CommunityPostController::class, 'show']);
 
+// Offline content for the phone app: which packages exist (with checksums), and each package.
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/content/manifest', [ContentController::class, 'manifest']);
+    Route::get('/content/package/{id}', [ContentController::class, 'package'])->where('id', 'core|search|path-\d+');
+});
+
 // Signed-in calls: generous for real use (offline replays included), but stops scripted abuse.
 Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
@@ -75,4 +83,12 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
 
     Route::post('/community/posts', [CommunityPostController::class, 'store']);
     Route::post('/community/posts/{post}/like', [CommunityPostController::class, 'toggleLike']);
+    Route::post('/community/posts/{post}/comments', [CommunityPostController::class, 'storeComment'])->middleware('throttle:20,1');
+    Route::post('/community/posts/{post}/report', [CommunityPostController::class, 'reportPost'])->middleware('throttle:20,1');
+    Route::post('/community/comments/{comment}/report', [CommunityPostController::class, 'reportComment'])->middleware('throttle:20,1');
+    Route::post('/users/{user}/block', [CommunityPostController::class, 'block']);
+    Route::delete('/users/{user}/block', [CommunityPostController::class, 'unblock']);
+
+    // The phone app's offline actions, applied once each (see SyncController).
+    Route::post('/sync', [SyncController::class, 'store']);
 });
