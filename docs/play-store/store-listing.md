@@ -13,15 +13,15 @@ Rihla — ሪሕላ
 
 **Short description** (≤ 80):
 ```
-ለአዲስ ሙስሊሞች፦ አጫጭር ትምህርቶች፣ ፈተናዎች እና ዕለታዊ ተግባራት በአማርኛ። ያለ ኢንተርኔት ይሰራል።
+ለአዲስ ሰለምቴዎች፦ እስልምናን ደረጃ በደረጃ በአማርኛ ይማሩ። ያለ ኢንተርኔት ይሰራል።
 ```
 
 **Full description**:
 ```
-ሪሕላ ለአዲስ ሙስሊሞች የተዘጋጀ ነጻ የትምህርት መተግበሪያ ነው። የእስልምናን መሰረታዊ ነገሮች በአጫጭርና ግልጽ የአማርኛ ትምህርቶች፣ በእርጋታ ደረጃ በደረጃ ይማሩ።
+ሪሕላ ለአዲስ ሰለምቴዎች — በቅርቡ እስልምናን ለተቀበሉ — የተዘጋጀ ነጻ የትምህርት መተግበሪያ ነው። ከመጀመሪያው ቀንዎ ጀምሮ አዲሱን እምነትዎን በአጫጭርና ግልጽ የአማርኛ ትምህርቶች ደረጃ በደረጃ ያስተምርዎታል፦ መጀመሪያ ምን እንደሚማሩ፣ ቀጥሎ ምን እንደሚመጣ።
 
 የሚያገኙት፦
-• ደረጃ በደረጃ ጉዞዎች — ከእምነት መሰረታዊ ነገሮች እስከ ሰላት፣ ቤተሰብ እና የዕለት ተዕለት ሕይወት።
+• ከመጀመሪያው ቀን ጀምሮ ግልጽ መንገድ — 13 ጉዞዎች በቅደም ተከተል፦ ከመግቢያ፣ እምነት፣ ጦሃራ እና ሰላት እስከ ጾም፣ ዘካ፣ ሐጅ፣ ንግድ፣ ምግብ፣ አለባበስ፣ ቤተሰብ፣ ሥነ ምግባር እና አዲሱ ሕይወትዎ።
 • ለማስታወስ የሚረዱ ፈተናዎች — ከእያንዳንዱ ትምህርት በኋላ ቀላል ጥያቄዎች፣ ከማብራሪያ ጋር።
 • ዕለታዊ ተግባራት እና ተከታታይ ቀናት — ሰላቶች፣ አዝካር እና መልካም ልማዶች በአንድ ዝርዝር።
 • ተግባራዊ መመሪያዎች — ውዱእ፣ ሰላት፣ የጠዋትና የማታ አዝካር በምስልና በድምጽ።
@@ -43,15 +43,15 @@ Rihla — ሪሕላ
 
 **Short description** (≤ 80):
 ```
-For new Muslims: short lessons, quizzes and daily tasks in Amharic. Works offline.
+For new reverts: learn Islam step by step in Amharic. Works offline.
 ```
 
 **Full description**:
 ```
-Rihla is a free learning app for new Muslims. Learn the essentials of Islam in short, clear lessons in Amharic — one calm step at a time.
+Rihla is a free learning app for new reverts — people who have recently accepted Islam. It takes you through your new faith from your very first day, step by step, in short and clear Amharic lessons: what to learn first, and what comes next.
 
 What you get:
-• Step-by-step journeys — from the basics of faith to prayer, family and everyday life.
+• A clear path from your first day — 13 journeys in order: from the foundations, faith, purity and prayer to fasting, zakat, hajj, business, food, clothing, family, character and your new life.
 • Quizzes that help you remember — a few gentle questions after each lesson, with explanations.
 • Daily tasks and streaks — prayers, adhkar and good habits in one simple list.
 • Practical guides — wudu, salat, morning and evening adhkar, with pictures and audio.

@@ -19,7 +19,10 @@ class LandingPageTest extends TestCase
             ->assertSee(route('download.android'), false)
             ->assertSee(route('home'), false)
             ->assertSee('lp-device--ios', false)
-            ->assertSee('lp-device--android', false);
+            ->assertSee('lp-device--android', false)
+            ->assertSee('images/landing/am/home.webp', false)
+            // The journeys, in order, from the real content.
+            ->assertSee('lp-steps', false);
     }
 
     public function test_the_landing_page_in_english(): void
@@ -28,7 +31,8 @@ class LandingPageTest extends TestCase
             ->assertSee('lang="en"', false)
             ->assertSee('Download for Android')
             ->assertSee('Frequently asked questions')
-            ->assertSee('lp-screen-empty', false); // no screenshot files yet: a placeholder, never a broken image
+            ->assertSee('images/landing/en/home.webp', false)
+            ->assertSee('Who is Rihla for?');
     }
 
     public function test_it_leads_with_the_right_button_and_explains_add_to_home_screen(): void
@@ -54,6 +58,14 @@ class LandingPageTest extends TestCase
         // Once on Google Play, the Play link wins.
         config(['services.android.play_url' => 'https://play.google.com/store/apps/details?id=com.yebirhandana.rihla']);
         $this->get('/download/android')->assertRedirect('https://play.google.com/store/apps/details?id=com.yebirhandana.rihla');
+    }
+
+    public function test_a_missing_screenshot_shows_a_placeholder_not_a_broken_image(): void
+    {
+        $html = view('partials.landing-device', ['src' => null, 'kind' => 'ios', 'alt' => 'Home'])->render();
+
+        $this->assertStringContainsString('lp-screen-empty', $html);
+        $this->assertStringNotContainsString('images/landing/', $html); // the logo, never a missing screenshot
     }
 
     public function test_the_footer_links_to_the_policy_pages(): void

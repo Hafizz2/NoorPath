@@ -12,7 +12,7 @@ export default function Welcome() {
   const t = useT();
   const insets = useSafeAreaInsets();
   const points = [
-    ['map', t('Step-by-step journeys'), t('Short lessons that take you from the basics of faith to prayer, family and everyday life — one calm step at a time.')],
+    ['map', t('A clear path from your first day'), t('No need to know where to start. Rihla begins with what a new revert needs first, then builds lesson by lesson: faith, purity, prayer, fasting and the rest.')],
     ['calendar', t('Daily tasks and streaks'), t('Prayers, adhkar and good habits in one simple list. Tick them off each day and watch your streak grow.')],
     ['cloud-off', t('Works without internet'), t('Download your lessons once, then keep learning anywhere — no data needed.')],
   ];
@@ -28,8 +28,8 @@ export default function Welcome() {
       </View>
 
       <View className="flex-1 justify-center gap-6 px-6">
-        <Text weight="extra" className="text-[13px] uppercase tracking-wider text-np-hero-accent">{t('For new Muslims · in Amharic')}</Text>
-        <Text weight="extra" className="text-[32px] leading-[40px] text-white">{t('Start your journey today')}</Text>
+        <Text weight="extra" className="text-[13px] uppercase tracking-wider text-np-hero-accent">{t('For new reverts · in Amharic')}</Text>
+        <Text weight="extra" className="text-[32px] leading-[40px] text-white">{t('Learn Islam step by step, from your first day')}</Text>
         <View className="gap-4">
           {points.map(([icon, title, text]) => (
             <View key={title} className="flex-row gap-3.5">

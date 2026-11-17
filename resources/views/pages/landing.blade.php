@@ -26,13 +26,22 @@
     $appUrl = route('home');
 
     $features = [
-        ['map', __('Step-by-step journeys'), __('Short lessons that take you from the basics of faith to prayer, family and everyday life — one calm step at a time.')],
+        ['map', __('A clear path from your first day'), __('No need to know where to start. Rihla begins with what a new revert needs first, then builds lesson by lesson: faith, purity, prayer, fasting and the rest.')],
+        ['book-open', __('Short lessons in Amharic'), __('Each lesson is a few minutes long, in simple Amharic, taken from a trusted guide written for new Muslims.')],
         ['square-check', __('Quizzes that help you remember'), __('A few gentle questions after each lesson show what you have learned, and explain the answer when you miss one.')],
-        ['calendar', __('Daily tasks and streaks'), __('Prayers, adhkar and good habits in one simple list. Tick them off each day and watch your streak grow.')],
-        ['cloud-off', __('Works without internet'), __('Download your lessons once, then keep learning anywhere — no data needed.')],
-        ['book-open', __('Practical guides'), __('Wudu, salat, morning and evening adhkar, explained step by step with pictures and audio.')],
-        ['users', __('A caring community'), __('Read stories from other new Muslims, share your own, and find a mentor near you.')],
+        ['droplet', __('Wudu and salat, step by step'), __('Practical guides with pictures show you exactly how to make wudu, pray, and say the morning and evening adhkar.')],
+        ['calendar', __('Daily tasks and streaks'), __('Your five prayers, adhkar and good habits in one simple list. Small daily steps that become your new life.')],
+        ['cloud-off', __('Learn anywhere, even offline'), __('Download your lessons once, then keep learning with no internet. Your progress syncs by itself later.')],
     ];
+
+    // The journeys, in the order a revert takes them (published content, in the visitor's language).
+    // Cached for 10 minutes; if the database can't be reached the section is simply left out.
+    $journeys = collect(rescue(fn () => \Illuminate\Support\Facades\Cache::remember("landing-journeys:{$locale}", 600, fn () => \App\Models\Path::where('is_published', true)->orderBy('order')
+        ->withCount(['levels as lesson_count' => fn ($q) => $q->join('lessons', 'lessons.level_id', '=', 'levels.id')
+            ->where('levels.is_published', true)->where('lessons.is_published', true)])
+        ->get()
+        ->map(fn ($path) => ['title' => $path->getTranslation('title', $locale), 'lessons' => (int) $path->lesson_count])
+        ->all()), [], false));
 
     $screens = [
         ['home', 'ios', __('Your day at a glance')],
@@ -44,6 +53,8 @@
     ];
 
     $faqs = [
+        [__('Who is Rihla for?'), __('For people who have recently accepted Islam — new reverts — who want to learn their new faith properly, from the very beginning. It is also helpful for anyone who wants to learn the basics of Islam well.')],
+        [__('I just took my shahada. Where do I start?'), __('Open Rihla and start the first journey. Lessons are in order, so each one builds on the last: you always know what to learn next. Go at your own pace — a few minutes a day is enough.')],
         [__('Is Rihla free?'), __('Yes. Rihla is completely free, with no ads.')],
         [__('Do I need internet?'), __('Only to create your account and download the lessons the first time. After that, lessons, quizzes, daily tasks and your progress work without internet. Your progress is sent to your account when you are back online.')],
         [__('Which languages does Rihla speak?'), __('Rihla is made in Amharic first. You can switch to English at any time.')],
@@ -58,11 +69,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ __('Rihla — learn Islam step by step, in Amharic') }}</title>
-    <meta name="description" content="{{ __('A free app for new Muslims: short lessons, quizzes, daily tasks and guides in Amharic. Works offline.') }}">
+    <meta name="description" content="{{ __('For new reverts: learn Islam step by step from your first day, in short Amharic lessons with quizzes, daily tasks and guides. Free, works offline.') }}">
     <meta name="theme-color" content="#13294B">
     <link rel="canonical" href="{{ route('landing') }}">
     <meta property="og:title" content="{{ __('Rihla — learn Islam step by step, in Amharic') }}">
-    <meta property="og:description" content="{{ __('A free app for new Muslims: short lessons, quizzes, daily tasks and guides in Amharic. Works offline.') }}">
+    <meta property="og:description" content="{{ __('For new reverts: learn Islam step by step from your first day, in short Amharic lessons with quizzes, daily tasks and guides. Free, works offline.') }}">
     <meta property="og:image" content="{{ asset('images/brand/play-feature-graphic.png') }}">
     <meta property="og:type" content="website">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
@@ -101,7 +112,7 @@
         /* Header */
         .lp-top { position: absolute; inset: 0 0 auto; z-index: 5; padding-top: env(safe-area-inset-top); }
         .lp-top .lp-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 72px; }
-        .lp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 20px; }
+        .lp .lp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; font-weight: 800; font-size: 20px; }
         .lp-top-right { display: flex; align-items: center; gap: 10px; }
         .lp-top .noor-lang-switch { background: rgba(255,255,255,0.1); }
         .lp-top .noor-lang-switch button { background: transparent; color: rgba(255,255,255,0.78); }
@@ -183,6 +194,14 @@
         .lp-feature h3 { margin: 14px 0 6px; font-size: 18px; font-weight: 800; }
         .lp-feature p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--np-text-muted); }
 
+        .lp-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: 1fr; counter-reset: none; }
+        @media (min-width: 720px) { .lp-steps { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1040px) { .lp-steps { grid-template-columns: repeat(3, 1fr); } }
+        .lp-steps li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--np-surface); border: 1px solid var(--np-border); }
+        .lp-step-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--np-primary-soft); color: var(--np-primary-text); font-weight: 800; font-size: 15px; }
+        .lp-steps li:first-child .lp-step-num { background: #D4A646; color: #0B1220; }
+        .lp-step-title { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; }
+        .lp-step-meta { flex-shrink: 0; font-size: 13px; color: var(--np-text-muted); font-weight: 700; }
         .lp-gallery { display: flex; gap: 28px; overflow-x: auto; padding: 8px 20px 36px; margin: 0 -20px; scroll-snap-type: x mandatory; scrollbar-width: none; }
         .lp-gallery::-webkit-scrollbar { display: none; }
         .lp-gallery figure { margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; }
@@ -245,9 +264,9 @@
     <section class="lp-hero">
         <div class="lp-wrap lp-hero-grid">
             <div>
-                <span class="lp-eyebrow"><x-app-icon name="sparkles" :size="16" />{{ __('For new Muslims · in Amharic') }}</span>
-                <h1 class="lp-h1">{!! __('Your journey into Islam, <em>one calm step</em> at a time.') !!}</h1>
-                <p class="lp-lead">{{ __('Rihla teaches the essentials of Islam in short Amharic lessons, with quizzes, daily tasks and practical guides — and it keeps working when you have no internet.') }}</p>
+                <span class="lp-eyebrow"><x-app-icon name="sparkles" :size="16" />{{ __('For new reverts · in Amharic') }}</span>
+                <h1 class="lp-h1">{!! __('Welcome to Islam. <em>Now learn it, step by step.</em>') !!}</h1>
+                <p class="lp-lead">{{ __('Rihla is made for new reverts. It walks you through Islam from your very first day — faith, wudu, prayer, fasting and everyday life — in short Amharic lessons, one step at a time. With quizzes, daily tasks and guides, and it works without internet.') }}</p>
 
                 <div class="lp-ctas" id="download">
                     <a class="lp-btn lp-cta-android is-primary-android" href="{{ route('download.android') }}">
@@ -287,9 +306,9 @@
     <section class="lp-section">
         <div class="lp-wrap">
             <div class="lp-section-head">
-                <span class="lp-kicker">{{ __('What you get') }}</span>
-                <h2 class="lp-h2">{{ __('Everything a new Muslim needs, in one calm place') }}</h2>
-                <p class="lp-sub">{{ __('Made with teachers for people who have just said the shahada — and for anyone who wants to learn the basics well.') }}</p>
+                <span class="lp-kicker">{{ __('Made for reverts') }}</span>
+                <h2 class="lp-h2">{{ __('Everything a new revert needs, in the right order') }}</h2>
+                <p class="lp-sub">{{ __('Starting a new faith can feel like a lot. Rihla gives you one clear path, so you always know your next step — and never have to learn it all at once.') }}</p>
             </div>
             <div class="lp-features">
                 @foreach ($features as [$icon, $title, $text])
@@ -302,6 +321,27 @@
             </div>
         </div>
     </section>
+
+    @if ($journeys->isNotEmpty())
+    <section class="lp-section" style="padding-top: 24px;">
+        <div class="lp-wrap">
+            <div class="lp-section-head">
+                <span class="lp-kicker">{{ __('Your path') }}</span>
+                <h2 class="lp-h2">{{ __('From your shahada to everyday life, step by step') }}</h2>
+                <p class="lp-sub">{{ __(':count journeys and :lessons short lessons, in the order you need them.', ['count' => $journeys->count(), 'lessons' => $journeys->sum('lessons')]) }}</p>
+            </div>
+            <ol class="lp-steps">
+                @foreach ($journeys as $i => $journey)
+                    <li>
+                        <span class="lp-step-num">{{ $i + 1 }}</span>
+                        <span class="lp-step-title">{{ $journey['title'] }}</span>
+                        <span class="lp-step-meta">{{ trans_choice(':count lesson|:count lessons', $journey['lessons'], ['count' => $journey['lessons']]) }}</span>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </section>
+    @endif
 
     <section class="lp-section" style="padding-top: 24px;">
         <div class="lp-wrap">
