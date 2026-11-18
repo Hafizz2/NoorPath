@@ -41,12 +41,16 @@ export function shahadaDate(mode: Mode | null, month: string, year: string): str
   }
 }
 
-export function ShahadaChooser({ onChange }: { onChange: (date: string | null) => void }) {
+/**
+ * `initial` (editing): the saved date shows as its month and year. Until they
+ * change something, onChange isn't called, so the exact saved day is kept.
+ */
+export function ShahadaChooser({ onChange, initial }: { onChange: (date: string | null) => void; initial?: string | null }) {
   const t = useT();
   const locale = localeStore.use();
-  const [mode, setMode] = useState<Mode | null>(null);
-  const [month, setMonth] = useState('');
-  const [year, setYear] = useState('');
+  const [mode, setMode] = useState<Mode | null>(initial ? 'exact' : null);
+  const [month, setMonth] = useState(initial ? String(Number(initial.slice(5, 7))) : '');
+  const [year, setYear] = useState(initial ? initial.slice(0, 4) : '');
 
   const months = useMemo(() => {
     const format = new Intl.DateTimeFormat(locale === 'am' ? 'am-ET' : 'en-GB', { month: 'long', timeZone: 'UTC' });
@@ -104,7 +108,7 @@ export function ShahadaChooser({ onChange }: { onChange: (date: string | null) =
           </View>
         </View>
       ) : null}
-      <Text className="text-[13px] text-np-text-muted">{t('An approximate answer is fine — you can change it later on your profile.')}</Text>
+      {initial === undefined ? <Text className="text-[13px] text-np-text-muted">{t('An approximate answer is fine — you can change it later on your profile.')}</Text> : null}
     </View>
   );
 }

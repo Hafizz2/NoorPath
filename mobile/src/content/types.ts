@@ -150,6 +150,8 @@ export type ServerUser = {
   email_verified: boolean;
   phone: string | null;
   city_id: number | null;
+  /** In the language of the last sync; for a city typed under "Other" that the app's list doesn't have yet. */
+  city_name?: string | null;
   muslim_since: string | null;
   locale: string;
   role: string;

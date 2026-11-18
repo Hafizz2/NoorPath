@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, Switch, View } from 'react-native';
 
 import { api, OfflineError } from '@/api/client';
-import { forgetAccount, signOut } from '@/auth/session';
+import { confirmSignOut } from '@/auth/confirmSignOut';
+import { forgetAccount } from '@/auth/session';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Button, Card, fileSize, Hero, ProgressBar, Row, Screen, SectionTitle, Segmented, Text } from '@/components/ui';
 import { APP_VERSION, DISTRIBUTION, LINKS } from '@/config';
@@ -63,21 +64,6 @@ export default function Settings() {
         </View>
       </View>
     </Screen>
-  );
-}
-
-function confirmSignOut(pending: number) {
-  const go = async () => {
-    await signOut();
-    router.replace('/welcome');
-  };
-  Alert.alert(
-    t('Log out?'),
-    pending ? t('You have :count changes that are not sent yet. If you log out now, they will be lost. Connect to the internet first to keep them.', { count: pending }) : undefined,
-    [
-      { text: t('Cancel'), style: 'cancel' },
-      { text: t('Log out'), style: 'destructive', onPress: go },
-    ],
   );
 }
 

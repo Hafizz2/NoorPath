@@ -5,7 +5,7 @@ import { api, setApiToken, setUnauthorizedHandler } from '@/api/client';
 import type { LearnerState, ServerUser } from '@/content/types';
 import { kvGet, kvSet } from '@/db/database';
 import { localeStore } from '@/i18n';
-import { clearLearner, loadLearner, replaceFromServer } from '@/learner/local';
+import { clearLearner, loadLearner, replaceFromServer, saveUser } from '@/learner/local';
 import { createStore } from '@/lib/store';
 import { clearQueue, pendingCount } from '@/sync/queue';
 
@@ -76,6 +76,14 @@ export async function register(form: RegisterForm) {
       body: { ...form, email: form.email.trim(), locale: localeStore.get(), device_name: deviceName() },
     }),
   );
+}
+
+export type ProfileForm = Omit<RegisterForm, 'email' | 'password'>;
+
+/** "Edit my details" (needs internet): the server checks it like the web form, then the phone keeps the answer. */
+export async function updateProfile(form: ProfileForm) {
+  const answer = await api<{ user: ServerUser }>('/me/profile', { method: 'POST', body: { ...form, name: form.name.trim(), phone: form.phone.trim() } });
+  await saveUser(answer.user);
 }
 
 /** Signs out on this phone. Unsent actions would be lost, so the screen asks first (pendingCount). */

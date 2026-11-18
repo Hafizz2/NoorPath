@@ -80,6 +80,25 @@ class AuthController extends Controller
         return response()->json(['message' => __('Logged out.')]);
     }
 
+    /** "Edit my details" in the app: the same fields and rules as the web form. */
+    public function updateProfile(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            ...ProfileFields::rules(),
+        ]);
+
+        $user = $request->user();
+        $user->update([
+            'name' => $data['name'],
+            'phone' => $data['phone'],
+            'city_id' => ProfileFields::cityId($data),
+            'muslim_since' => ProfileFields::muslimSince($data),
+        ]);
+
+        return response()->json(['user' => LearnerState::user($user->refresh())]);
+    }
+
     /** The signed-in learner and everything the phone keeps about them (see LearnerState). */
     public function me(Request $request)
     {

@@ -47,6 +47,34 @@ class MobileApiTest extends TestCase
         $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'nope'])->assertUnauthorized();
     }
 
+    public function test_the_app_can_edit_the_learners_details(): void
+    {
+        $user = $this->user();
+        $city = \App\Models\City::create(['name' => ['en' => 'Adama', 'am' => 'አዳማ'], 'order' => 1, 'is_active' => true]);
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/me/profile?locale=en', [
+            'name' => 'Amina Yusuf',
+            'phone' => '+251 911 000 000',
+            'city_id' => $city->id,
+            'shahada_date' => '2024-03-15',
+        ])->assertOk()
+            ->assertJsonPath('user.name', 'Amina Yusuf')
+            ->assertJsonPath('user.city_id', $city->id)
+            ->assertJsonPath('user.city_name', 'Adama')
+            ->assertJsonPath('user.muslim_since', '2024-03-15');
+
+        // "Other": a typed city is saved for the team to review, and its name still shows.
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/me/profile?locale=en', [
+            'name' => 'Amina Yusuf',
+            'phone' => '+251 911 000 000',
+            'city_other' => 'Bishoftu',
+            'shahada_date' => '2024-03-15',
+        ])->assertOk()->assertJsonPath('user.city_name', 'Bishoftu');
+
+        $this->actingAs($user, 'sanctum')->postJson('/api/v1/me/profile?locale=en', ['name' => '', 'phone' => 'abc'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'phone']);
+    }
+
     // --- Content packages ----------------------------------------------------
 
     public function test_the_manifest_lists_core_and_each_journey_with_checksums(): void

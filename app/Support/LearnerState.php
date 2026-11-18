@@ -21,24 +21,32 @@ class LearnerState
     /** Daily-task days sent back: today and the days before it that sync may still change. */
     public const CHECKLIST_DAYS = 31;
 
+    /** The account details the phone shows on the profile (and edits there). */
+    public static function user(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'email_verified' => $user->hasVerifiedEmail(),
+            'phone' => $user->phone,
+            'city_id' => $user->city_id,
+            // A city typed in under "Other" stays hidden until reviewed, so it isn't in the app's list.
+            'city_name' => $user->city?->getTranslation('name', app()->getLocale()),
+            'muslim_since' => $user->muslim_since?->toDateString(),
+            'locale' => $user->locale,
+            'role' => $user->role,
+            'profile_complete' => $user->hasCompletedProfile(),
+        ];
+    }
+
     public static function for(User $user): array
     {
         $user->refresh();
         $since = LocalDay::today()->subDays(self::CHECKLIST_DAYS - 1)->toDateString();
 
         return [
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'email_verified' => $user->hasVerifiedEmail(),
-                'phone' => $user->phone,
-                'city_id' => $user->city_id,
-                'muslim_since' => $user->muslim_since?->toDateString(),
-                'locale' => $user->locale,
-                'role' => $user->role,
-                'profile_complete' => $user->hasCompletedProfile(),
-            ],
+            'user' => self::user($user),
             'stats' => [
                 'points_total' => (int) $user->points_total,
                 'gems_total' => (int) $user->gems_total,

@@ -220,6 +220,12 @@ async function replaceNow(state: LearnerState) {
   bumpData();
 }
 
+/** The account details after "Edit my details" was saved on the server. */
+export async function saveUser(user: ServerUser) {
+  await kvSet('user', user);
+  userStore.set(user);
+}
+
 /** Removes everything personal (signing out, or another person signing in). Content stays. */
 export function clearLearner() {
   return exclusive(clearNow);
