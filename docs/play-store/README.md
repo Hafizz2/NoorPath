@@ -21,10 +21,11 @@ Files in this folder:
 
 - [ ] The site is live on **HTTPS** at `https://rihla.yebirhandana.com`, with these pages
       opening without logging in:
-  - `https://rihla.yebirhandana.com/privacy` — **must show a real privacy policy**. Put the
-    text from `privacy-policy.md` into the admin: *Settings → Pages → New page*, slug
-    `privacy`, title "Privacy Policy" / "የግላዊነት ፖሊሲ", published. Until then `/privacy` shows the
-    combined Terms page, which is **not enough** for Play's review.
+  - `https://rihla.yebirhandana.com/privacy` — **must show a real privacy policy**. Fill in
+    the `fill` values at the top of `database/data/legal-pages.json`, deploy, then run
+    `php artisan rihla:import-pages database/data/legal-pages.json`. It publishes the Privacy
+    Policy (`privacy`) and replaces the old sample Terms page (`terms`) with the Terms of Use,
+    in Amharic and English. Edit them later in the admin (*Settings → Pages*) or re-run it.
   - `https://rihla.yebirhandana.com/account/delete`
   - `https://rihla.yebirhandana.com/legal/terms`
 - [ ] Email for the store listing and Play account: `<support email you read daily>`.

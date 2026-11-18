@@ -9,6 +9,8 @@
 - [ ] Built with `npm run build:aab` (Play) / `npm run build:apk` (website) — never a
       `preview`/`development` build.
 - [ ] Permissions checked (`permissions.md` → "Check a build").
+- [ ] Targets **API 36** (required for new apps and updates since 31 Aug 2026; Expo SDK 58
+      already does — re-check after any Expo upgrade).
 - [ ] APK size noted (the direct APK should stay under ~40 MB; AAB downloads are smaller).
 
 ## Server

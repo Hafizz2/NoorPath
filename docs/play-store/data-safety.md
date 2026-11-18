@@ -43,6 +43,7 @@ server; Play does not count your own backend or hosting provider as "sharing"),
 | App activity → **App interactions** (lessons finished, quiz results, daily tasks ticked, streaks, points) | Required | App functionality |
 | App activity → **Other user-generated content** (community stories, replies, reports) | Optional | App functionality |
 | App activity → **Other actions** (people blocked in the community) | Optional | App functionality |
+| App activity → **In-app search history** (when Search / "Ask Rihla" finds nothing, the words are sent to `/search/misses` without the user's name, so the team can add content) | Optional | Analytics |
 
 Do **not** tick: Location (precise/approximate — the app has no location permission),
 Financial info, Health and fitness, Messages, Photos and videos, Audio, Files and docs,

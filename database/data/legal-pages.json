@@ -1,0 +1,695 @@
+{
+    "_how_to_use": "Fill in every value under 'fill' (they replace {{NAME}} in the text), then on the server run: php artisan rihla:import-pages database/data/legal-pages.json — it creates or updates the pages by slug and publishes them. {{UPDATED}} becomes today's date. Run it again any time you edit this file.",
+    "fill": {
+        "OWNER": "yebirhandana",
+        "OWNER_AM": "የብርሃን ዳና",
+        "CITY": "Addis Ababa",
+        "CITY_AM": "አዲስ አበባ",
+        "SUPPORT_EMAIL": "rihla@yebirhandana.com",
+        "HOSTING_PROVIDER": "Yegara",
+        "HOSTING_COUNTRY": "Ethiopia",
+        "HOSTING_COUNTRY_AM": "ኢትዮጵያ",
+        "LOG_DAYS": "30",
+        "BACKUP_DAYS": "30"
+    },
+    "pages": [
+        {
+            "slug": "privacy",
+            "is_published": true,
+            "title": {
+                "am": "የግላዊነት ፖሊሲ",
+                "en": "Privacy Policy"
+            },
+            "content": {
+                "am": [
+                    {
+                        "type": "paragraph",
+                        "lead": true,
+                        "text": "ሪሕላ ለአዲስ ሙስሊሞች የተዘጋጀ ነጻ የትምህርት መተግበሪያና ድረ ገጽ ነው። የሚተዳደረው በ{{OWNER_AM}}፣ {{CITY_AM}}፣ ኢትዮጵያ ነው («እኛ»)። ይህ ፖሊሲ የሪሕላ አንድሮይድ መተግበሪያንና rihla.yebirhandana.com ድረ ገጽን ሲጠቀሙ ምን መረጃ እንደምንሰበስብ፣ ለምን እንደምንጠቀምበት እና መብቶችዎ ምን እንደሆኑ ያብራራል።"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ለመጨረሻ ጊዜ የተሻሻለው፦ {{UPDATED}}"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "1. የምንሰበስበው መረጃ"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "**መለያዎ፦** ስም፣ ኢሜይል፣ ስልክ ቁጥር፣ የሚኖሩበት ከተማ፣ ሙስሊም የሆኑበት ቀን (ግምታዊ ሊሆን ይችላል) እና የይለፍ ቃል (ተመስጥሮ ብቻ ይቀመጣል)። እነዚህን ሲመዘገቡ ወይም «መረጃዬን አስተካክል» ሲጠቀሙ ይሰጡናል። በድረ ገጹ በGoogle ከገቡ ስምዎንና ኢሜይልዎን ከGoogle እንቀበላለን።"
+                            },
+                            {
+                                "text": "**ትምህርትዎ፦** የጨረሷቸው ትምህርቶች፣ የፈተና መልሶችና ውጤቶች፣ ምልክት ያደረጉባቸው ዕለታዊ ተግባራት፣ የጨመሯቸው የራስዎ ልማዶች፣ ነጥቦች፣ እንቁዎች፣ ባጆችና ተከታታይ ቀናት።"
+                            },
+                            {
+                                "text": "**ማህበረሰብ፦** የሚጽፏቸው ታሪኮችና መልሶች፣ መውደዶች፣ የሚልኳቸው ሪፖርቶች እና ያገዷቸው ሰዎች።"
+                            },
+                            {
+                                "text": "**ማስታወሻ ቅንብሮች፦** ዕለታዊ ማስታወሻ ማብራትዎ እና የመረጡት ሰዓት።"
+                            },
+                            {
+                                "text": "**ቴክኒካዊ፦** ሲገቡ የስልክዎ ሞዴል ስም (ለምሳሌ «Samsung A14») ከመግቢያው ጋር ይቀመጣል። አገልጋያችን ለደህንነት ሲባል መደበኛ መዝገቦችን (IP አድራሻ፣ የመሣሪያ/ብራውዘር አይነት፣ ሰዓት) እስከ {{LOG_DAYS}} ቀናት ያቆያል።"
+                            },
+                            {
+                                "text": "**ፍለጋ፦** በፍለጋ ወይም በ«ሪሕላን ይጠይቁ» የሚጽፉት ጥያቄ መልሱ በስልክዎ ላይ ይፈለጋል። ምንም ውጤት ካልተገኘ፣ ይዘታችንን ለማሻሻል የፈለጉት ቃል **ያለ ስምዎ** ሊላክልን ይችላል።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "አካባቢዎን (GPS)፣ እውቂያዎችዎን፣ ፎቶዎችዎን፣ ማይክሮፎንዎን፣ ካሜራዎን ወይም የማስታወቂያ መለያዎን **አንሰበስብም**። ሪሕላ **ማስታወቂያ የለውም**፤ የትንታኔ፣ የብልሽት ሪፖርት ወይም የመከታተያ አገልግሎቶችንም አይጠቀምም።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "2. ስለ እምነትዎ ያለ መረጃ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሙስሊም የሆኑበት ቀንና ሪሕላን መጠቀምዎ ስለ ሃይማኖትዎ ይናገራሉ፤ ይህ ልዩ ጥበቃ የሚያስፈልገው መረጃ ነው። የምንጠይቀው ጉዞዎን ከደረጃዎ ጋር ለማስማማት ብቻ ሲሆን፣ ሲመዘገቡ በዚህ ይስማማሉ። በማንኛውም ጊዜ «መረጃዬን አስተካክል» ላይ መቀየር ወይም መለያዎን በመሰረዝ ማጥፋት ይችላሉ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "3. መረጃዎን ለምን እንጠቀምበታለን"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "መለያዎን ለመፍጠርና ለማስገባት፣ የይለፍ ቃል ለማስመለስና ኢሜይልዎን ለማረጋገጥ።"
+                            },
+                            {
+                                "text": "እድገትዎ በስልክዎና በድረ ገጹ ላይ አንድ እንዲሆን (ማመሳሰል)።"
+                            },
+                            {
+                                "text": "ጉዞዎን ለእርስዎ ለማስማማትና በከተማዎ ያሉ አማካሪዎችን ለማሳየት።"
+                            },
+                            {
+                                "text": "ታሪኮችዎን አወያይ ካነበባቸው በኋላ በማህበረሰቡ ለማሳየት፣ ሪፖርቶችን ለማየትና አላግባብ መጠቀምን ለማስቆም።"
+                            },
+                            {
+                                "text": "ስለ መለያዎ ወይም እርዳታ ሲጠይቁ የሪሕላ ቡድን በስልክ ወይም በኢሜይል እንዲያገኝዎት።"
+                            },
+                            {
+                                "text": "አገልግሎቱን ደህንነቱ የተጠበቀና የሚሰራ ለማድረግ።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "4. ሌሎች የሚያዩት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "በማህበረሰቡ ውስጥ ታሪክ ወይም መልስ ሲያሳትሙ **ስምዎ እና ሙስሊም የሆኑበት ቀን** ከጽሑፉ ጋር ለሌሎች ተጠቃሚዎች ይታያሉ። ስልክ ቁጥርዎ፣ ኢሜይልዎና ከተማዎ ለሌሎች ተጠቃሚዎች አይታዩም። አማካሪዎች የእርስዎን መረጃ አይቀበሉም፤ አማካሪን ማግኘት ከፈለጉ እርስዎ ራስዎ ያገኟቸዋል።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "5. ማጋራት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "መረጃዎን **አንሸጥም**፤ ለአስተዋዋቂዎችም **አናጋራም**። መረጃዎ በአገልጋያችን ላይ ይቀመጣል፤ አገልጋዩን የሚያስተናግደው {{HOSTING_PROVIDER}} በ{{HOSTING_COUNTRY_AM}} ሲሆን መረጃውን የሚያስተናግደው ለእኛ ብቻ ነው። መረጃ ለባለሥልጣናት የምንሰጠው የኢትዮጵያ ሕግ ሲያስገድድ ብቻ ነው።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "6. የሌሎች አገልግሎቶች"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "**YouTube ቪዲዮዎች፦** አንዳንድ ትምህርቶች የYouTube ቪዲዮ አላቸው። የሚጫወቱት በYouTube የግላዊነት ጥበቃ በተሻሻለው ማጫወቻ (youtube-nocookie.com) ሲሆን እርስዎ «አጫውት» ሲሉ ብቻ ነው። ያን ጊዜ Google ቪዲዮውን ለማሳየት የሚያስፈልገውን መረጃ በGoogle የግላዊነት ፖሊሲ (https://policies.google.com/privacy) መሰረት ይቀበላል። ስለ እርስዎ ምንም መረጃ ለYouTube አንልክም።"
+                            },
+                            {
+                                "text": "**በGoogle መግባት (ድረ ገጽ ብቻ)፦** ይህን ከመረጡ Google ማንነትዎን ያረጋግጥልናል፤ ስምዎንና ኢሜይልዎን ብቻ እንቀበላለን።"
+                            },
+                            {
+                                "text": "**ድረ ገጽ፦** ድረ ገጹ ፊደሎቹን ከGoogle Fonts ያመጣል፤ ማስታወሻዎችን በድረ ገጹ ካበሩ የብራውዘርዎ የማሳወቂያ አገልግሎት (ለምሳሌ Google ወይም Apple) ያደርሳቸዋል። በአንድሮይድ መተግበሪያው ማስታወሻዎች በስልኩ ራሱ ላይ ይዘጋጃሉ።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "7. በስልክዎ ላይ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "መተግበሪያው ያለ ኢንተርኔት እንዲሰራ ትምህርቶቹን፣ ምስሎችን፣ ድምጾችንና እድገትዎን በስልክዎ ላይ ያስቀምጣል። የመግቢያ ማስመሰያዎ በስልኩ ደህንነቱ በተጠበቀ ማከማቻ ውስጥ ይቀመጣል። መተግበሪያውን ሲያራግፉ ወይም ሲወጡ እነዚህ ከስልኩ ይጠፋሉ (ትምህርቶቹ ብቻ ከመውጣት በኋላ ይቆያሉ)።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "8. መረጃ ማቆየትና መለያ መሰረዝ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "መለያ እስካለዎት ድረስ መረጃዎን እናቆያለን። መለያዎን በማንኛውም ጊዜ መሰረዝ ይችላሉ፦"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "በመተግበሪያው፦ መገለጫ → ቅንብሮች → መለያዬን ሰርዝ"
+                            },
+                            {
+                                "text": "በድረ ገጹ፦ https://rihla.yebirhandana.com/account/delete"
+                            },
+                            {
+                                "text": "ወይም ወደ {{SUPPORT_EMAIL}} ይጻፉልን።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "መሰረዝ መለያዎን፣ እድገትዎን፣ ነጥቦችዎን፣ ባጆችዎን፣ ዕለታዊ ተግባራትዎን፣ ልማዶችዎን፣ የማህበረሰብ ታሪኮችዎን፣ መልሶችዎን፣ መውደዶችዎንና ሪፖርቶችዎን ወዲያውኑ ሙሉ በሙሉ ያጠፋል። በምትኬዎች ውስጥ ያሉ ቅጂዎች በ{{BACKUP_DAYS}} ቀናት ውስጥ ይተካሉ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "9. ደህንነት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሁሉም ግንኙነቶች HTTPS (ምስጠራ) ይጠቀማሉ። የይለፍ ቃሎች ተመስጥረው (hashed) ይቀመጣሉ፤ ማንም ሊያነባቸው አይችልም። የአስተዳደር ክፍሉን ማግኘት የሚችለው የሪሕላ ቡድን ብቻ ነው።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "10. ልጆች"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሪሕላ ዕድሜያቸው **13 እና ከዚያ በላይ** ለሆኑ ሰዎች ነው። ከ13 ዓመት በታች ከሆኑ ልጆች መረጃ እያወቅን አንሰበስብም። ከ13 ዓመት በታች የሆነ ልጅ መለያ ከፍቷል ብለው ካመኑ ያሳውቁን፤ እንሰርዘዋለን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "11. መብቶችዎ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "በኢትዮጵያ የግል መረጃ ጥበቃ አዋጅ ቁጥር 1321/2016 መሰረት መረጃዎን የማየት፣ የማስተካከል፣ የማስሰረዝ፣ አጠቃቀሙን የመቃወምና ስምምነትዎን የመመለስ መብት አለዎት። ስምዎን፣ ስልክዎን፣ ከተማዎንና ሙስሊም የሆኑበትን ቀን በመተግበሪያው ራስዎ ማስተካከል ይችላሉ። ለሌላ ማንኛውም ጥያቄ ወደ {{SUPPORT_EMAIL}} ይጻፉ፤ በ30 ቀናት ውስጥ እንመልሳለን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "12. ለውጦች"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ይህን ፖሊሲ ከቀየርን ከላይ ያለውን ቀን እናሻሽላለን፤ ጉልህ ለውጦችን በመተግበሪያው ውስጥ እናሳውቅዎታለን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "13. ያግኙን"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "{{OWNER_AM}}፣ {{CITY_AM}}፣ ኢትዮጵያ — ኢሜይል፦ {{SUPPORT_EMAIL}}"
+                    }
+                ],
+                "en": [
+                    {
+                        "type": "paragraph",
+                        "lead": true,
+                        "text": "Rihla is a free learning app and website for new Muslims, run by {{OWNER}}, {{CITY}}, Ethiopia (\"we\"). This policy explains what information we collect when you use the Rihla Android app and the website rihla.yebirhandana.com, why we use it, and what your rights are."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Last updated: {{UPDATED}}"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "1. What we collect"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "**Your account:** name, email address, phone number, the city you live in, the date you became Muslim (an approximate date is fine), and your password (stored only in hashed form). You give these when you sign up or use \"Edit my details\". If you sign in with Google on the website, we receive your name and email from Google."
+                            },
+                            {
+                                "text": "**Your learning:** lessons you finish, quiz answers and scores, daily tasks you tick, habits you add, points, gems, badges and streaks."
+                            },
+                            {
+                                "text": "**Community:** stories and replies you write, likes, reports you send, and people you block."
+                            },
+                            {
+                                "text": "**Reminder settings:** whether daily reminders are on, and the time you chose."
+                            },
+                            {
+                                "text": "**Technical:** when you sign in, your phone's model name (for example \"Samsung A14\") is saved with that sign-in. Our server keeps standard logs (IP address, device/browser type, time) for security, for up to {{LOG_DAYS}} days."
+                            },
+                            {
+                                "text": "**Search:** what you type in Search or \"Ask Rihla\" is answered on your phone. When nothing is found, the words you searched may be sent to us **without your name**, so we can improve our content."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "We do **not** collect your location (GPS), contacts, photos, microphone, camera or advertising ID. Rihla has **no ads** and uses no analytics, crash-reporting or tracking services."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "2. Information about your faith"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "The date you became Muslim, and the fact that you use Rihla, say something about your religion — sensitive information that deserves special care. We ask for it only to fit your journey to where you are, and you agree to this when you sign up. You can change it at any time in \"Edit my details\", or remove it by deleting your account."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "3. Why we use it"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "To create your account, sign you in, reset your password and confirm your email."
+                            },
+                            {
+                                "text": "To keep your progress the same on your phone and on the website (sync)."
+                            },
+                            {
+                                "text": "To fit your journey to you and show mentors in your city."
+                            },
+                            {
+                                "text": "To show your stories in the community after a moderator has read them, to review reports and to stop abuse."
+                            },
+                            {
+                                "text": "So the Rihla team can contact you by phone or email about your account, or when you ask for help."
+                            },
+                            {
+                                "text": "To keep the service safe and working."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "4. What other people see"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "When you publish a story or reply in the community, **your name and the date you became Muslim** are shown with it to other users. Your phone number, email and city are never shown to other users. Mentors do not receive your details; if you want to reach a mentor, you contact them yourself."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "5. Sharing"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "We **do not sell** your data and **do not share** it with advertisers. Your data is stored on our server, hosted by {{HOSTING_PROVIDER}} in {{HOSTING_COUNTRY}}, which processes it only on our behalf. We share data with authorities only when Ethiopian law requires it."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "6. Other services"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "**YouTube videos:** some lessons include YouTube videos. They play in YouTube's privacy-enhanced player (youtube-nocookie.com), only when you tap play. Google then receives what it needs to show the video, under Google's privacy policy (https://policies.google.com/privacy). We send YouTube no information about you."
+                            },
+                            {
+                                "text": "**Sign in with Google (website only):** if you choose it, Google confirms who you are; we receive only your name and email."
+                            },
+                            {
+                                "text": "**Website:** the website loads its fonts from Google Fonts. If you turn on reminders on the website, your browser's notification service (for example Google or Apple) delivers them. In the Android app, reminders are scheduled on the phone itself."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "7. On your phone"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "So that it works without internet, the app keeps lessons, pictures, recordings and your progress on your phone. Your sign-in token is kept in the phone's secure storage. Uninstalling the app, or logging out, removes these from the phone (only the lessons stay after logging out)."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "8. Keeping and deleting your data"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "We keep your data while you have an account. You can delete your account at any time:"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "In the app: Profile → Settings → Delete my account"
+                            },
+                            {
+                                "text": "On the web: https://rihla.yebirhandana.com/account/delete"
+                            },
+                            {
+                                "text": "Or by writing to {{SUPPORT_EMAIL}}"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Deleting immediately and permanently removes your account, progress, points, badges, daily tasks, habits, community stories, replies, likes and reports. Copies in backups are overwritten within {{BACKUP_DAYS}} days."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "9. Security"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "All connections use HTTPS (encryption). Passwords are stored hashed, so no one can read them. Only the Rihla team can access the admin area."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "10. Children"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Rihla is for people aged **13 and over**. We do not knowingly collect data from children under 13. If you believe a child under 13 has an account, contact us and we will delete it."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "11. Your rights"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Under Ethiopia's Personal Data Protection Proclamation No. 1321/2024 you have the right to see, correct and delete your data, to object to how it is used, and to withdraw your consent. You can correct your name, phone, city and the date you became Muslim yourself in the app. For anything else, write to {{SUPPORT_EMAIL}}; we answer within 30 days."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "12. Changes"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "If we change this policy, we will update the date above and tell you in the app about important changes."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "13. Contact"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "{{OWNER}}, {{CITY}}, Ethiopia — email: {{SUPPORT_EMAIL}}"
+                    }
+                ]
+            }
+        },
+        {
+            "slug": "terms",
+            "is_published": true,
+            "title": {
+                "am": "የአጠቃቀም ውሎች",
+                "en": "Terms of Use"
+            },
+            "content": {
+                "am": [
+                    {
+                        "type": "paragraph",
+                        "lead": true,
+                        "text": "እነዚህ ውሎች የሪሕላ አንድሮይድ መተግበሪያንና rihla.yebirhandana.com ድረ ገጽን ሲጠቀሙ የሚመለከቱዎት ደንቦች ናቸው። ሪሕላ የሚተዳደረው በ{{OWNER_AM}}፣ {{CITY_AM}}፣ ኢትዮጵያ ነው («እኛ»)። መለያ በመክፈት በእነዚህ ውሎችና በግላዊነት ፖሊሲያችን (https://rihla.yebirhandana.com/privacy) ይስማማሉ።"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ለመጨረሻ ጊዜ የተሻሻለው፦ {{UPDATED}}"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "1. አገልግሎቱ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሪሕላ አዲስ ሙስሊሞች እስልምናን ደረጃ በደረጃ እንዲማሩ የሚያግዝ ነጻ የትምህርት አገልግሎት ነው፤ ማስታወቂያም ክፍያም የለውም። ትምህርቶቹ አጠቃላይ መመሪያ ናቸው እንጂ ፈትዋ አይደሉም፤ ለግል ሃይማኖታዊ ጥያቄዎች የታመነ ዓሊም ወይም ኢማም ያማክሩ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "2. ማን መጠቀም ይችላል"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሪሕላን ለመጠቀም ዕድሜዎ **13 ዓመት ወይም ከዚያ በላይ** መሆን አለበት። ከ18 ዓመት በታች ከሆኑ ወላጅዎ ወይም አሳዳጊዎ እነዚህን ውሎች ማወቅ አለባቸው።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "3. መለያዎ"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "እውነተኛ መረጃ ያስገቡ፤ ሲቀየር ያስተካክሉት።"
+                            },
+                            {
+                                "text": "የይለፍ ቃልዎን በሚስጥር ይያዙ፤ በመለያዎ ለሚፈጸሙ ተግባራት ኃላፊነቱ የእርስዎ ነው።"
+                            },
+                            {
+                                "text": "አንድ ሰው አንድ መለያ ብቻ። የሌላ ሰውን ማንነት አይጠቀሙ።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "4. የማህበረሰብ ደንቦች"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ማህበረሰቡ አዲስ ሙስሊሞች እርስ በርስ የሚበረታቱበት ቦታ ነው። የሚከተሉት **ፈጽሞ አይፈቀዱም**፦"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "ስድብ፣ ጥላቻ፣ ማስፈራራት፣ ትንኮሳ ወይም ጉልበተኝነት — በሃይማኖት፣ በብሔር፣ በጾታ ወይም በሌላ ምክንያት።"
+                            },
+                            {
+                                "text": "ወሲባዊ፣ ጸያፍ ወይም ዓመፅ የሚያሳይ ይዘት፤ ልጆችን የሚጎዳ ማንኛውም ይዘት።"
+                            },
+                            {
+                                "text": "ሽብርተኝነትን፣ ጽንፈኝነትን ወይም ዓመፅን ማበረታታት።"
+                            },
+                            {
+                                "text": "የሌሎችን የግል መረጃ (ስልክ፣ አድራሻ፣ ፎቶ) ያለ ፈቃዳቸው ማጋራት።"
+                            },
+                            {
+                                "text": "ማስታወቂያ፣ አይፈለጌ መልእክት (spam)፣ ማጭበርበር ወይም የገንዘብ ጥያቄ።"
+                            },
+                            {
+                                "text": "ሕገ ወጥ ይዘት ወይም የሌሎችን የቅጂ መብት የሚጥስ ይዘት።"
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሁሉም ታሪኮች ከመታተማቸው በፊት በአወያይ ይነበባሉ። ደንቡን የሚጥስ ነገር ካዩ በታሪኩ ላይ ያለውን «⋯» ተጭነው **ሪፖርት** ያድርጉ ወይም ጸሐፊውን **ያግዱ**። ሪፖርቶችን በፍጥነት እናያለን፤ ደንቡን የሚጥሱ ይዘቶችን እናስወግዳለን፣ ደጋግመው ወይም በከባድ ሁኔታ የሚጥሱ መለያዎችን እናግዳለን ወይም እንሰርዛለን። ሕገ ወጥ ይዘት ሲያጋጥም ለሚመለከተው አካል ልናሳውቅ እንችላለን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "5. የእርስዎ ይዘት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "የሚጽፏቸው ታሪኮችና መልሶች የእርስዎ ናቸው። ሲያሳትሟቸው በሪሕላ ውስጥ (በመተግበሪያውና በድረ ገጹ) እንድናሳያቸው ፈቃድ ይሰጡናል። መለያዎን ሲሰርዙ ይጠፋሉ። ስምዎና ሙስሊም የሆኑበት ቀን ከታሪኮችዎ ጋር ይታያሉ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "6. የእኛ ይዘት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "በሪሕላ ውስጥ ያሉ ትምህርቶች፣ መመሪያዎች፣ ምስሎችና ድምጾች ለግል ትምህርትዎ ናቸው። ከእኛ ፈቃድ ውጭ ለንግድ አይቅዱ ወይም አያሰራጩ። ለዳዕዋና ለትምህርት ማጋራት ከፈለጉ ያግኙን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "7. አገልግሎቱን በአግባቡ መጠቀም"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "አገልግሎቱን ለመስበር፣ ለመጥለፍ፣ በራስ-ሰር ፕሮግራሞች ለመጫን ወይም የሌሎችን መለያ ለመግባት አይሞክሩ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "8. መለያ መሰረዝና ማቆም"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "መለያዎን በማንኛውም ጊዜ መሰረዝ ይችላሉ፦ በመተግበሪያው (መገለጫ → ቅንብሮች → መለያዬን ሰርዝ) ወይም በ https://rihla.yebirhandana.com/account/delete። እነዚህን ውሎች ከጣሱ መለያዎን ልናግድ ወይም ልንሰርዝ እንችላለን።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "9. ኃላፊነት"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "ሪሕላን በጥንቃቄ እናዘጋጃለን፤ ሆኖም አገልግሎቱ «እንዳለ» ይሰጣል፤ ስህተት እንደማይኖርበት ወይም ሁልጊዜ እንደሚሰራ ዋስትና አንሰጥም። ሕግ በሚፈቅደው መጠን አገልግሎቱን በመጠቀምዎ ለሚደርስ ቀጥተኛ ያልሆነ ጉዳት ኃላፊነት አንወስድም። ሌሎች ተጠቃሚዎች ለሚጽፉት ይዘት ኃላፊነቱ የጸሐፊዎቹ ነው።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "10. የሚገዛው ሕግ"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "እነዚህ ውሎች በኢትዮጵያ ፌዴራላዊ ዴሞክራሲያዊ ሪፐብሊክ ሕጎች ይገዛሉ።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "11. ለውጦች"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "እነዚህን ውሎች ልናሻሽል እንችላለን። ከላይ ያለውን ቀን እናሻሽላለን፤ ጉልህ ለውጦችን በመተግበሪያው እናሳውቃለን። ከለውጡ በኋላ መጠቀምዎን ከቀጠሉ አዲሶቹን ውሎች ተቀብለዋል ማለት ነው።"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "12. ያግኙን"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "{{OWNER_AM}}፣ {{CITY_AM}}፣ ኢትዮጵያ — ኢሜይል፦ {{SUPPORT_EMAIL}}"
+                    }
+                ],
+                "en": [
+                    {
+                        "type": "paragraph",
+                        "lead": true,
+                        "text": "These terms are the rules for using the Rihla Android app and the website rihla.yebirhandana.com. Rihla is run by {{OWNER}}, {{CITY}}, Ethiopia (\"we\"). By creating an account you agree to these terms and to our Privacy Policy (https://rihla.yebirhandana.com/privacy)."
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Last updated: {{UPDATED}}"
+                    },
+                    {
+                        "type": "heading",
+                        "text": "1. The service"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Rihla is a free learning service that helps new Muslims learn Islam step by step, with no ads and no payments. Lessons are general guidance, not fatwa; for personal religious questions, please ask a trusted scholar or imam."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "2. Who can use Rihla"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "You must be **13 or older** to use Rihla. If you are under 18, a parent or guardian should know about these terms."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "3. Your account"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "Give true information, and correct it when it changes."
+                            },
+                            {
+                                "text": "Keep your password private; you are responsible for what happens on your account."
+                            },
+                            {
+                                "text": "One account per person. Do not pretend to be someone else."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "heading",
+                        "text": "4. Community rules"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "The community is a place for new Muslims to encourage each other. The following are **never allowed**:"
+                    },
+                    {
+                        "type": "list",
+                        "items": [
+                            {
+                                "text": "Insults, hate, threats, harassment or bullying — because of religion, ethnicity, gender or anything else."
+                            },
+                            {
+                                "text": "Sexual, obscene or violent content, or anything that harms children."
+                            },
+                            {
+                                "text": "Promoting terrorism, extremism or violence."
+                            },
+                            {
+                                "text": "Sharing other people's personal information (phone, address, photos) without their permission."
+                            },
+                            {
+                                "text": "Advertising, spam, scams or asking for money."
+                            },
+                            {
+                                "text": "Illegal content, or content that breaks someone else's copyright."
+                            }
+                        ]
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Every story is read by a moderator before it is published. If you see something that breaks these rules, tap \"⋯\" on the story to **report** it or **block** its author. We review reports quickly, remove content that breaks the rules, and suspend or delete accounts that break them seriously or repeatedly. We may report illegal content to the authorities."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "5. Your content"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Stories and replies you write remain yours. By publishing them you allow us to show them within Rihla (the app and the website). They are removed when you delete your account. Your name and the date you became Muslim are shown with your stories."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "6. Our content"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "The lessons, guides, pictures and recordings in Rihla are for your personal learning. Do not copy or distribute them commercially without our permission. If you would like to share them for da'wah or teaching, contact us."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "7. Fair use of the service"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "Do not try to break, hack or overload the service with automated programs, or to get into other people's accounts."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "8. Deleting your account, and suspension"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "You can delete your account at any time: in the app (Profile → Settings → Delete my account) or at https://rihla.yebirhandana.com/account/delete. If you break these terms, we may suspend or delete your account."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "9. Responsibility"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "We prepare Rihla with care, but the service is provided \"as is\": we cannot promise it will be free of mistakes or always available. As far as the law allows, we are not responsible for indirect loss from using the service. Content written by other users is the responsibility of its authors."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "10. Governing law"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "These terms are governed by the laws of the Federal Democratic Republic of Ethiopia."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "11. Changes"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "We may update these terms. We will change the date above and tell you about important changes in the app. If you keep using Rihla after a change, you accept the new terms."
+                    },
+                    {
+                        "type": "heading",
+                        "text": "12. Contact"
+                    },
+                    {
+                        "type": "paragraph",
+                        "text": "{{OWNER}}, {{CITY}}, Ethiopia — email: {{SUPPORT_EMAIL}}"
+                    }
+                ]
+            }
+        }
+    ]
+}

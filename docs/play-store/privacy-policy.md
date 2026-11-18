@@ -1,5 +1,10 @@
 # Privacy Policy — text for the website
 
+> **Replaced (November 2026)** by `database/data/legal-pages.json` (Privacy Policy + Terms of
+> Use, imported with `php artisan rihla:import-pages`). Edit that file, not this one; it also
+> covers what this draft missed (community shows name + "Muslim since", search misses,
+> Google sign-in and Google Fonts on the website, profile editing).
+
 Create it in the admin: *Settings → Pages → New page*, slug **`privacy`**, published, with
 the English text in the English field and the Amharic text in the Amharic field. It then
 shows at `https://rihla.yebirhandana.com/privacy` (the Play listing's privacy policy URL).
