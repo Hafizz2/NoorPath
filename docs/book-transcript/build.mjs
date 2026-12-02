@@ -115,7 +115,7 @@ const lessons = files.map((f) => {
     ...(lesson.summary_am && { summary_am: lesson.summary_am }),
     status: "complete",
     points: 10,
-    _source_pages: lesson.pages,
+    ...(lesson.pages && { _source_pages: lesson.pages }),
     _media: lesson._media,
     content_am: blocks,
     quiz,
@@ -123,7 +123,7 @@ const lessons = files.map((f) => {
 });
 
 const out = {
-  _notes: `${meta.title_am} (${meta.title_en}) from the book ለአዲስ ሰለምቴ መመሪያ. Built by docs/book-transcript/build.mjs from docs/book-transcript/${topic}/ — edit the transcripts or quiz.json there and rebuild instead of editing this file. Import: php artisan noor:import-content database/data/book/${topic}.json --keep`,
+  _notes: `${meta.title_am} (${meta.title_en}) ${meta.source ?? "from the book ለአዲስ ሰለምቴ መመሪያ"}. Built by docs/book-transcript/build.mjs from docs/book-transcript/${topic}/ — edit the transcripts or quiz.json there and rebuild instead of editing this file. Import: php artisan noor:import-content database/data/book/${topic}.json --keep`,
   paths: [{
     id: meta.path_id, order: meta.order, title_am: meta.title_am, title_en: meta.title_en,
     levels: [{ id: meta.level_id, order: 1, title_am: meta.level_title_am, lessons }],
