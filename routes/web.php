@@ -11,6 +11,8 @@ use App\Models\Lesson;
 use App\Models\Page;
 use App\Models\Path;
 use App\Models\UserLessonProgress;
+use App\Support\DailyReminders;
+use App\Support\LocalDay;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -63,7 +65,7 @@ Route::middleware('guest')->group(function () {
 | service worker is served at /app/sw.js (routes/assets.php).
 */
 Route::prefix('app')->group(function () {
-    Route::get('/', fn () => view('pages.home'))->name('home');
+    Route::get('/', fn () => view('pages.home', ['reminder' => DailyReminders::forDay(LocalDay::today())]))->name('home');
     // Shown by the service worker when a page isn't saved on the phone and there's no connection.
     Route::view('/offline', 'pages.offline')->name('offline');
     Route::view('/search', 'pages.search')->name('search');

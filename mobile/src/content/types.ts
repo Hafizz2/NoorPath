@@ -119,6 +119,9 @@ export type ChecklistItem = {
   read_url: string | null;
 };
 
+/** "Today's reminder" on Home (server: AppSupportDailyReminders). */
+export type DailyReminder = { lesson_id: number; path_id: number; path_title: string; title: string; text: string; action: string | null };
+
 export type Badge = { id: number; slug: string; name: string; description: string | null; icon: string | null };
 
 export type SearchDoc = { k: 'lesson' | 'guide' | 'task'; id: number; title: string; sub?: string; url: string; s: [number | null, string][] };

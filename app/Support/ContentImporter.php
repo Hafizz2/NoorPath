@@ -33,6 +33,8 @@ class ContentImporter
         'family' => ['users', 'rose'],
         'character' => ['sparkle', 'violet'],
         'new-life' => ['sun', 'emerald'],
+        'loving-allah' => ['heart', 'rose'],
+        'prophet-daily' => ['sparkle', 'amber'],
     ];
 
     /** @var array<string, int> */

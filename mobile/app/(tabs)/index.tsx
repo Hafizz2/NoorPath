@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon';
 import { Picture } from '@/components/media';
 import { Display, Eyebrow, HERO_OVERLAP, HeroButton, HeroChip, HeroPanel, NAV_SPACE, NoorCard, PillLink, Tile, Track, useCardShadow } from '@/components/noor';
 import { Text } from '@/components/ui';
+import { todaysReminder } from '@/content/reminders';
 import { getAnnouncements, getGuides, getLesson } from '@/content/repo';
 import { useT } from '@/i18n';
 import { currentStreak, statsStore, userStore } from '@/learner/local';
@@ -29,6 +30,7 @@ export default function Home() {
     return [...all.filter((g) => g.is_featured), ...all.filter((g) => !g.is_featured)].slice(0, 8);
   });
   const announcements = useData(getAnnouncements);
+  const reminder = useData(todaysReminder);
 
   const actions = [
     { label: t('Courses'), icon: 'graduation-cap', go: () => router.push('/courses') },
@@ -96,6 +98,33 @@ export default function Home() {
         ) : (
           <View className="h-[128px] rounded-2xl bg-np-surface-2" />
         )}
+
+        {/* Today's reminder: one short lesson piece a day (server: DailyReminders) */}
+        {reminder ? (
+          <NoorCard onPress={() => router.push(`/lesson/${reminder.lesson_id}`)} style={{ padding: 16, gap: 10 }}>
+            <View className="flex-row items-center gap-2">
+              <View className="h-8 w-8 items-center justify-center rounded-[10px]" style={{ backgroundColor: c.accentSoft }}>
+                <Icon name="heart" size={16} color={c.accent} />
+              </View>
+              <Eyebrow size={12}>{t("Today's reminder")}</Eyebrow>
+            </View>
+            <Display size={18}>{reminder.title}</Display>
+            <Text numberOfLines={5} className="text-[14.5px] leading-[23px] text-np-text-muted">{reminder.text}</Text>
+            {reminder.action ? (
+              <View className="gap-1 rounded-xl bg-np-surface-2 px-3 py-2.5">
+                <Text weight="extra" className="text-[12px] text-np-primary-text">{t('Try it today')}</Text>
+                <Text className="text-[13.5px] leading-[20px]">{reminder.action}</Text>
+              </View>
+            ) : null}
+            <View className="flex-row items-center justify-between gap-2">
+              <Text numberOfLines={1} className="min-w-0 flex-1 text-[13px] text-np-text-muted">{reminder.path_title}</Text>
+              <View className="flex-row items-center gap-1">
+                <Text weight="extra" className="text-[13px] text-np-primary-text">{t('Read the lesson')}</Text>
+                <Icon name="chevron-right" size={14} color={c.primaryText} />
+              </View>
+            </View>
+          </NoorCard>
+        ) : null}
 
         {/* Quick actions */}
         <View className="flex-row" accessibilityLabel={t('Quick actions')}>

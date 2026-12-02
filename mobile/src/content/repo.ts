@@ -1,7 +1,7 @@
 import { db } from '@/db/database';
 import { createStore } from '@/lib/store';
 
-import type { Badge, ChecklistItem, Guide, Lesson, PathData, SearchIndex } from './types';
+import type { Badge, ChecklistItem, DailyReminder, Guide, Lesson, PathData, SearchIndex } from './types';
 
 /**
  * Reading lesson content from the phone's database. Parsed rows are kept in
@@ -64,6 +64,7 @@ export const getChecklistItems = () => core<ChecklistItem[]>('checklist_items', 
 export const getBadges = () => core<Badge[]>('badges', []);
 export const getCities = () => core<{ id: number; name: string }[]>('cities', []);
 export const getPages = () => core<{ slug: string; title: string; content: any[] }[]>('pages', []);
+export const getDailyReminders = () => core<DailyReminder[]>('daily_reminders', []);
 export const getAnnouncements = () => core<{ id: number; title: string; image: string | null; caption: string | null; published_at: string }[]>('announcements', []);
 export const getFeatures = () => core<{ community_replies?: boolean }>('features', {});
 /** Help & support contacts, edited by the team in the admin (Settings → Help & support). */

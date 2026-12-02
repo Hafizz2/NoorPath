@@ -113,6 +113,28 @@
     </a>
     @endauth
 
+    {{-- Today's reminder: one short lesson piece a day (App\Support\DailyReminders) --}}
+    @if ($reminder ?? null)
+    <a href="{{ route('lessons.show', $reminder['lesson_id']) }}" class="noor-card" style="border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+        <span style="display: flex; align-items: center; gap: 8px;">
+            <span class="noor-icon-tile" style="width: 32px; height: 32px; border-radius: 10px; background: var(--np-accent-soft); color: var(--np-accent);"><x-app-icon name="heart" :size="16" /></span>
+            <span class="noor-eyebrow" style="font-size: 12px;">{{ __("Today's reminder") }}</span>
+        </span>
+        <span class="noor-display" style="font-size: 18px; line-height: 1.3;">{{ $reminder['title'] }}</span>
+        <span style="font-size: 14.5px; line-height: 1.6; color: var(--np-text-muted); display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;">{{ $reminder['text'] }}</span>
+        @if ($reminder['action'])
+        <span style="border-radius: 12px; padding: 10px 12px; background: var(--np-surface-2); display: flex; flex-direction: column; gap: 3px;">
+            <span style="font-size: 12px; font-weight: 800; color: var(--np-primary-text);">{{ __('Try it today') }}</span>
+            <span style="font-size: 13.5px; line-height: 1.5;">{{ $reminder['action'] }}</span>
+        </span>
+        @endif
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px;">
+            <span style="color: var(--np-text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ $reminder['path_title'] }}</span>
+            <span style="font-weight: 800; color: var(--np-primary-text); display: flex; align-items: center; gap: 4px; flex-shrink: 0;">{{ __('Read the lesson') }}<x-app-icon name="chevron-right" :size="14" /></span>
+        </span>
+    </a>
+    @endif
+
     {{-- Quick actions --}}
     <nav style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;" aria-label="{{ __('Quick actions') }}">
         @foreach ([

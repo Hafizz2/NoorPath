@@ -22,7 +22,7 @@
     },
     {
       "id": "path-01-faith",
-      "order": 1,
+      "order": 2,
       "title_am": "እምነትህ",
       "title_en": "Your Faith",
       "levels": [
@@ -110,7 +110,7 @@
     },
     {
       "id": "path-02-purity",
-      "order": 2,
+      "order": 4,
       "title_am": "ንፅህናህ",
       "title_en": "Your Purity",
       "levels": [
@@ -130,7 +130,7 @@
     },
     {
       "id": "path-03-prayer",
-      "order": 3,
+      "order": 5,
       "title_am": "ሠላትህ",
       "title_en": "Your Prayer",
       "levels": [
@@ -154,7 +154,7 @@
     },
     {
       "id": "path-04-fasting",
-      "order": 4,
+      "order": 6,
       "title_am": "ጾምህ",
       "title_en": "Your Fasting",
       "levels": [
@@ -175,7 +175,7 @@
     },
     {
       "id": "path-05-zakat",
-      "order": 5,
+      "order": 7,
       "title_am": "ምጽዋትህ (ዘካህ)",
       "title_en": "Your Charity",
       "levels": [
@@ -194,7 +194,7 @@
     },
     {
       "id": "path-06-hajj",
-      "order": 6,
+      "order": 8,
       "title_am": "ሐጅህ",
       "title_en": "Your Hajj",
       "levels": [
@@ -214,7 +214,7 @@
     },
     {
       "id": "path-07-business",
-      "order": 7,
+      "order": 9,
       "title_am": "የንግድ ግንኙነትህ",
       "title_en": "Your Business Dealings",
       "levels": [
@@ -235,7 +235,7 @@
     },
     {
       "id": "path-08-food",
-      "order": 8,
+      "order": 10,
       "title_am": "ምግብህና መጠጥህ",
       "title_en": "Your Food & Drink",
       "levels": [
@@ -255,7 +255,7 @@
     },
     {
       "id": "path-09-clothing",
-      "order": 9,
+      "order": 11,
       "title_am": "ልብስህ",
       "title_en": "Your Clothing",
       "levels": [
@@ -273,7 +273,7 @@
     },
     {
       "id": "path-10-family",
-      "order": 10,
+      "order": 12,
       "title_am": "ቤተሰብህ",
       "title_en": "Your Family",
       "levels": [
@@ -295,7 +295,7 @@
     },
     {
       "id": "path-11-character",
-      "order": 11,
+      "order": 13,
       "title_am": "ስነ-ምግባርህ በኢስላም",
       "title_en": "Your Character in Islam",
       "levels": [
@@ -313,7 +313,7 @@
     },
     {
       "id": "path-12-new-life",
-      "order": 12,
+      "order": 14,
       "title_am": "አዲሱ ሕይወትህ",
       "title_en": "Your New Life",
       "levels": [

@@ -22,6 +22,14 @@ return [
     // Learners' calendar day: when streaks, daily tasks and reminders roll over.
     'timezone' => env('LEARNER_TIMEZONE', 'Africa/Addis_Ababa'),
 
+    // "Today's reminder" on the home page (AppSupportDailyReminders): one lesson a day,
+    // in turn, from these journeys (by their import id). The card shows the lesson's
+    // opening paragraph and the note whose label is one of action_labels.
+    'daily_reminders' => [
+        'paths' => ['path-13-loving-allah', 'path-14-prophet-daily'],
+        'action_labels' => ['ዛሬ ሞክረው', 'Try it today'],
+    ],
+
     // Replies under community posts. Off: the community is stories only (the product's
     // choice so far); the API refuses replies and the apps hide the reply box.
     'community_replies' => (bool) env('COMMUNITY_REPLIES', false),

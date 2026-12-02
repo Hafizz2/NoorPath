@@ -3,7 +3,7 @@
   "paths": [
     {
       "id": "path-13-loving-allah",
-      "order": 13,
+      "order": 1,
       "title_am": "አላህን ማወቅና መውደድ",
       "title_en": "Knowing and Loving Allah",
       "levels": [
@@ -1029,6 +1029,11 @@
                   "type": "step",
                   "title": "ቀን 7",
                   "text": "ከቁርኣን አንድ አጭር ሱራ ከትርጉሙ ጋር አንብበህ አስተንትን፡፡"
+                },
+                {
+                  "type": "note",
+                  "label": "ዛሬ ሞክረው",
+                  "text": "የሰባቱን ቀን ዕቅድ ዛሬውኑ ጀምር፡፡ አምስቱን ሠላቶች በሰዓታቸው ስገድ፤ ፋቲሓን ስታነብም ከየአንቀጹ በኋላ የአላህን መልስ አስብ፡፡"
                 },
                 {
                   "type": "note",

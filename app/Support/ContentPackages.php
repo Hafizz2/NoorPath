@@ -252,6 +252,8 @@ class ContentPackages
                 'title' => $page->getTranslation('title', app()->getLocale()),
                 'content' => ArticleContent::forApi($page->getTranslation('content', app()->getLocale())),
             ])->values()->all(),
+            // "Today's reminder": the whole rotation; the app picks the day (DailyReminders::indexFor).
+            'daily_reminders' => DailyReminders::all(),
             'announcements' => $plain(AnnouncementResource::collection(Announcement::published()->orderByDesc('published_at')->take(20)->get())),
         ];
     }
