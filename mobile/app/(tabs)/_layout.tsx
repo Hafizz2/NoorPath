@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import { BottomNav, ChatFab } from '@/components/BottomNav';
+import { NotificationPrompt } from '@/components/NotificationPrompt';
 import { PopupHost } from '@/components/PopupHost';
-import { askOnFirstOpen, registerForPush } from '@/notifications/reminders';
+import { checkNotifications } from '@/notifications/reminders';
 import { syncIfStale } from '@/sync/engine';
 import { useTheme } from '@/theme/theme';
 
@@ -19,10 +20,9 @@ export default function TabsLayout() {
   const pathname = usePathname();
   const raised = pathname.startsWith('/journey') || pathname.startsWith('/community');
 
-  // The first time the app opens after signing in: may we send notifications?
+  // Notifications: set up push (again each start: the address can change), or ask to turn them on.
   useEffect(() => {
-    // …and register for the team's push notifications (again each start: the address can change).
-    const timer = setTimeout(() => askOnFirstOpen().then(registerForPush).catch(() => undefined), 1200);
+    const timer = setTimeout(() => checkNotifications().catch(() => undefined), 1200);
     return () => clearTimeout(timer);
   }, []);
 
@@ -45,6 +45,7 @@ export default function TabsLayout() {
       </Tabs>
       <ChatFab raised={raised} />
       <PopupHost />
+      <NotificationPrompt />
     </View>
   );
 }

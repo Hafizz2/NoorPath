@@ -20,4 +20,11 @@ class EditAnnouncement extends EditRecord
             Actions\DeleteAction::make(),
         ];
     }
+
+    /** Marked "send as a push notification" and published now: send it (after the page has answered). */
+    protected function afterSave(): void
+    {
+        $announcement = $this->record;
+        dispatch(fn () => $announcement->fresh()?->sendPush())->afterResponse();
+    }
 }

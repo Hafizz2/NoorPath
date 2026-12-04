@@ -159,6 +159,18 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
         return $this->hasMany(PushSubscription::class);
     }
 
+    /** Phones with the app that get push notifications (Expo push tokens). */
+    public function deviceTokens(): HasMany
+    {
+        return $this->hasMany(DeviceToken::class);
+    }
+
+    /** Learners who can get a push notification somewhere: a browser or the phone app. */
+    public function scopeReachableByPush($query)
+    {
+        return $query->where(fn ($q) => $q->whereHas('pushSubscriptions')->orWhereHas('deviceTokens'));
+    }
+
     /** The phone app's synced actions (POST /api/v1/sync). */
     public function syncEvents(): HasMany
     {

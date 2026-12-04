@@ -46,7 +46,17 @@ class AnnouncementResource extends Resource
                     ->live(),
                 Forms\Components\DateTimePicker::make('published_at')
                     ->default(now())
+                    ->timezone(config('cms.timezone'))
+                    ->helperText('Ethiopian time.')
                     ->visible(fn (Forms\Get $get) => $get('is_published')),
+                Forms\Components\Toggle::make('push_requested')
+                    ->label('Also send it as a push notification')
+                    ->helperText(fn (?Announcement $record) => $record?->pushed_at
+                        ? 'Sent '.$record->pushed_at->timezone(config('cms.timezone'))->format('M j, H:i').'. It is only sent once.'
+                        : 'To learners with notifications on (phone app and browser), once, when it is published.')
+                    ->default(true)
+                    ->disabled(fn (?Announcement $record) => (bool) $record?->pushed_at)
+                    ->columnSpanFull(),
             ]);
     }
 
@@ -58,7 +68,8 @@ class AnnouncementResource extends Resource
                 Tables\Columns\ImageColumn::make('image')->disk('public'),
                 Tables\Columns\TextColumn::make('title')->searchable(),
                 Tables\Columns\IconColumn::make('is_published')->boolean(),
-                Tables\Columns\TextColumn::make('published_at')->dateTime(),
+                Tables\Columns\TextColumn::make('published_at')->dateTime(timezone: config('cms.timezone')),
+                Tables\Columns\IconColumn::make('pushed_at')->label('Pushed')->boolean()->getStateUsing(fn (Announcement $record) => (bool) $record->pushed_at),
                 Tables\Columns\TextColumn::make('creator.name')->label('Posted by'),
             ])
             ->actions([

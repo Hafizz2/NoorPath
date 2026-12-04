@@ -1,13 +1,15 @@
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
+import * as Application from 'expo-application';
 import * as Notifications from 'expo-notifications';
-import { Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { api } from '@/api/client';
 import type { Notice, Stats } from '@/content/types';
 import { kvGet, kvSet } from '@/db/database';
 import { t } from '@/i18n';
 import { addDays, today } from '@/learner/day';
+import { createStore } from '@/lib/store';
 
 /**
  * Daily reminders, scheduled on the phone so they arrive without internet:
@@ -15,8 +17,14 @@ import { addDays, today } from '@/learner/day';
  * learner picks. They are daily repeating, inexact notifications — no
  * "exact alarm" permission (Google Play reserves it for alarm clocks).
  *
- * The permission is asked once, the first time the app opens after signing
- * in (askOnFirstOpen), and again when the learner turns reminders on.
+ * Once this phone is registered for push, the lesson reminder and "your
+ * streak ends tonight" come from the server instead (it knows the hour from
+ * POST /me/reminders); the daily-tasks reminder stays on the phone.
+ *
+ * Permission: while notifications are off, Rihla's own "Turn on
+ * notifications" window (components/NotificationPrompt) shows when the app
+ * opens — the first time, then every few days. When Android won't ask
+ * again, its button opens Rihla's notification settings instead.
  */
 export type ReminderSettings = { enabled: boolean; tasksHour: number; lessonHour: number };
 
@@ -59,18 +67,72 @@ export async function askPermission(): Promise<boolean> {
   return (await Notifications.requestPermissionsAsync()).granted;
 }
 
+/** The "Turn on notifications" window is open (components/NotificationPrompt). */
+export const notificationPrompt = createStore(false);
+
+/** While notifications are off, the window comes back at most this often. */
+const PROMPT_EVERY_MS = 3 * 24 * 3600 * 1000;
+
 /**
- * The first time the app opens after signing in: ask for notifications, and
- * if the learner allows them, switch the daily reminders on (they can change
- * the hours or switch them off in Settings).
+ * Each time the app opens: notifications allowed → make sure reminders and
+ * push are set up; not allowed → show the "Turn on notifications" window
+ * (the first time, then every few days).
  */
-export async function askOnFirstOpen() {
-  if (await kvGet<boolean>('notifications_asked', false)) return;
-  await kvSet('notifications_asked', true);
-  if (!(await askPermission())) return;
-  const settings = await getReminderSettings();
-  if (!settings.enabled) await saveReminders({ ...settings, enabled: true });
+export async function checkNotifications() {
+  if (await permissionGranted()) {
+    await turnedOn(false);
+    return;
+  }
+  const last = await kvGet<number>('notifications_prompted_at', 0);
+  if (Date.now() - last < PROMPT_EVERY_MS) return;
+  await kvSet('notifications_prompted_at', Date.now());
+  notificationPrompt.set(true);
+}
+
+/**
+ * Notifications are allowed: register for push, and switch the daily
+ * reminders on — the first time, or when the learner just turned them on.
+ */
+export async function turnedOn(byLearner: boolean) {
+  if (byLearner || !(await kvGet<boolean>('notifications_asked', false))) {
+    await kvSet('notifications_asked', true);
+    const settings = await getReminderSettings();
+    if (!settings.enabled) await saveReminders({ ...settings, enabled: true });
+  }
   await registerForPush();
+}
+
+/**
+ * "Turn on" in the window: Android's own question while it may still ask;
+ * once it won't (refused before), Rihla's notification settings open — the
+ * window notices when the learner comes back (AppState).
+ */
+export async function enableNotifications(): Promise<'granted' | 'refused' | 'settings'> {
+  await ensureChannel();
+  const current = await Notifications.getPermissionsAsync();
+  if (!current.granted && current.canAskAgain) {
+    if (!(await Notifications.requestPermissionsAsync()).granted) return 'refused';
+  } else if (!current.granted) {
+    await openNotificationSettings();
+    return 'settings';
+  }
+  await turnedOn(true);
+  return 'granted';
+}
+
+/** Android → Settings → Apps → Rihla → Notifications (or the app's page if that fails). */
+export async function openNotificationSettings() {
+  if (Platform.OS === 'android') {
+    try {
+      await Linking.sendIntent('android.settings.APP_NOTIFICATION_SETTINGS', [
+        { key: 'android.provider.extra.APP_PACKAGE', value: Application.applicationId ?? 'com.yebirhandana.rihla' },
+      ]);
+      return;
+    } catch {
+      // Older phones: fall through to the app's settings page.
+    }
+  }
+  await Linking.openSettings();
 }
 
 export async function permissionGranted() {
@@ -87,8 +149,16 @@ export async function saveReminders(settings: ReminderSettings): Promise<boolean
   await kvSet('reminders', settings);
   await reschedule(settings);
   if (settings.enabled) registerForPush().catch(() => undefined);
+  else shareReminders(settings);
   return true;
 }
+
+/** The server sends the lesson reminder as a push at the learner's hour (the same setting as on the web). */
+function shareReminders(settings: ReminderSettings) {
+  return api('/me/reminders', { method: 'POST', body: { enabled: settings.enabled, hour: settings.lessonHour } }).catch(() => undefined);
+}
+
+const pushRegistered = () => kvGet<boolean>('push_registered', false);
 
 /** Rebuilds the schedule (also after a language change, so the text matches). */
 export async function reschedule(settings?: ReminderSettings) {
@@ -102,6 +172,8 @@ export async function reschedule(settings?: ReminderSettings) {
     content: { title: t('Your daily tasks'), body: t('A few minutes for your prayers, adhkar and good habits today.'), data: { url: '/daily' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: s.tasksHour, minute: 0, channelId: CHANNEL },
   });
+  // With push working, the server sends this one (only if they haven't learned yet that day).
+  if (await pushRegistered()) return;
   await Notifications.scheduleNotificationAsync({
     identifier: 'daily-lesson',
     content: { title: t('Continue your journey'), body: t('Your next lesson is waiting. It only takes a few minutes.'), data: { url: '/journey' } },
@@ -129,6 +201,7 @@ export async function scheduleStreakAlert(stats: Stats) {
   await cancel('streak-ending');
   const last = stats.last_activity_date;
   if (!last || stats.current_streak_days < 1 || !(await permissionGranted())) return;
+  if (await pushRegistered()) return; // the server sends it as a push
   if (last !== today() && last !== addDays(today(), -1)) return; // already broken
   const when = atLocal(addDays(last, 1), STREAK_HOUR);
   if (when.getTime() <= Date.now()) return;
@@ -185,7 +258,14 @@ export async function registerForPush(): Promise<boolean> {
     const saved = await kvGet<string | null>('push_token', null);
     await api('/push/devices', { method: 'POST', body: { token, platform: Platform.OS === 'ios' ? 'ios' : 'android', device_name: [Device.manufacturer, Device.modelName].filter(Boolean).join(' ').slice(0, 100) || null } });
     if (saved !== token) await kvSet('push_token', token);
+    const wasRegistered = await pushRegistered();
     await kvSet('push_registered', true);
+    await shareReminders(await getReminderSettings());
+    // The server now sends the lesson and streak reminders: drop the phone's own.
+    if (!wasRegistered) {
+      await cancel('streak-ending');
+      await reschedule();
+    }
     return true;
   } catch {
     return false;

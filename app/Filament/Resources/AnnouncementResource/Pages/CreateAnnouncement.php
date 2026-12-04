@@ -26,4 +26,11 @@ class CreateAnnouncement extends CreateRecord
 
         return $data;
     }
+
+    /** Marked "send as a push notification" and published now: send it (after the page has answered). */
+    protected function afterCreate(): void
+    {
+        $announcement = $this->record;
+        dispatch(fn () => $announcement->fresh()?->sendPush())->afterResponse();
+    }
 }

@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Notifications\AnnouncementPosted;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Translatable\HasTranslations;
 
 class Announcement extends Model
@@ -20,6 +23,7 @@ class Announcement extends Model
         'body',
         'is_published',
         'published_at',
+        'push_requested',
     ];
 
     protected function casts(): array
@@ -29,6 +33,8 @@ class Announcement extends Model
             'body' => 'array',
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            'push_requested' => 'boolean',
+            'pushed_at' => 'datetime',
         ];
     }
 
@@ -40,6 +46,33 @@ class Announcement extends Model
     public function scopePublished($query)
     {
         return $query->where('is_published', true);
+    }
+
+    /** Marked "send as a push notification", published (its time has come) and not sent yet. */
+    public function scopePushDue($query)
+    {
+        return $query->published()->where('push_requested', true)->whereNull('pushed_at')
+            ->where(fn ($q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    /**
+     * Sends it to every learner with notifications on (browser or phone app),
+     * once: whoever claims pushed_at first sends it. Returns how many learners.
+     */
+    public function sendPush(): int
+    {
+        if (! static::query()->pushDue()->whereKey($this->id)->update(['pushed_at' => now()])) {
+            return 0;
+        }
+
+        $sent = 0;
+        User::query()->whereNotIn('role', User::STAFF_ROLES)->reachableByPush()
+            ->chunkById(100, function ($users) use (&$sent) {
+                Notification::send($users, new AnnouncementPosted($this));
+                $sent += $users->count();
+            });
+
+        return $sent;
     }
 
     public function getImageUrlAttribute(): ?string
@@ -56,6 +89,6 @@ class Announcement extends Model
             return asset($this->image);
         }
 
-        return \Illuminate\Support\Facades\Storage::disk('public')->url($this->image);
+        return Storage::disk('public')->url($this->image);
     }
 }

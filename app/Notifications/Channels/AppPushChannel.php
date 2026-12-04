@@ -12,7 +12,9 @@ use Throwable;
  * Push notifications to the phone app, through Expo's push service (which
  * delivers through Firebase Cloud Messaging on Android). Works with the
  * notification's toWebPush() payload: ['title', 'body', 'url', 'tag'] — the
- * web URL is turned into the app's own screen.
+ * web URL is turned into the app's own screen (or 'app_url' says which), and
+ * 'channel' picks the Android channel: 'messages' (heads-up, the default) or
+ * 'reminders'.
  *
  * Phones that uninstalled the app (DeviceNotRegistered) are forgotten.
  * EXPO_ACCESS_TOKEN is only needed if "enhanced push security" is switched
@@ -34,10 +36,10 @@ class AppPushChannel
             'to' => $token,
             'title' => $payload['title'] ?? 'Rihla',
             'body' => $payload['body'] ?? '',
-            'data' => ['url' => self::appPath($payload['url'] ?? null), 'tag' => $payload['tag'] ?? null],
+            'data' => ['url' => $payload['app_url'] ?? self::appPath($payload['url'] ?? null), 'tag' => $payload['tag'] ?? null],
             'sound' => 'default',
             'priority' => 'high',
-            'channelId' => 'messages',
+            'channelId' => $payload['channel'] ?? 'messages',
         ])->values()->all();
 
         try {

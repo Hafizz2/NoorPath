@@ -36,7 +36,7 @@ export function PopupHost() {
   const ok = async () => {
     const link = popup.link_url;
     await acknowledgePopup(popup.id);
-    if (!link) return;
+    if (!link || !/^(\/|https?:\/\/)/.test(link)) return; // only real links
     if (/^https?:\/\//.test(link) && !link.startsWith(SITE_URL)) WebBrowser.openBrowserAsync(link);
     else router.push(link.replace(SITE_URL, '').replace(/^\/app/, '') as never);
   };

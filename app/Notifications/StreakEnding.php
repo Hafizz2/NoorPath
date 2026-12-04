@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Channels\AppPushChannel;
 use App\Notifications\Channels\WebPushChannel;
 use Illuminate\Notifications\Notification;
 
@@ -12,7 +13,7 @@ class StreakEnding extends Notification
 
     public function via(object $notifiable): array
     {
-        return [WebPushChannel::class];
+        return [WebPushChannel::class, AppPushChannel::class];
     }
 
     public function toWebPush(object $notifiable): array
@@ -24,6 +25,7 @@ class StreakEnding extends Notification
             'body' => __('Read one short lesson or answer a quiz before midnight to keep it.', [], $locale),
             'url' => route('journey'),
             'tag' => 'streak-ending',
+            'channel' => 'reminders',
         ];
     }
 }

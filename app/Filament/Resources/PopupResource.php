@@ -47,10 +47,13 @@ class PopupResource extends Resource
             Forms\Components\TextInput::make('button_label')->label('Button text (optional)')->placeholder('OK')->maxLength(30),
             Forms\Components\TextInput::make('link_url')->label('Link (optional)')
                 ->helperText('Opens after OK, e.g. /app/lessons/12 or https://…')
+                ->regex('#^(/|https?://)#')
+                ->validationMessages(['regex' => 'Start the link with / (a page of Rihla) or https://.'])
                 ->maxLength(255),
             Forms\Components\Toggle::make('is_active')->label('Show it')->default(true)->columnSpanFull(),
-            Forms\Components\DateTimePicker::make('starts_at')->label('From (optional)'),
-            Forms\Components\DateTimePicker::make('ends_at')->label('Until (optional)')->after('starts_at'),
+            // Typed in Ethiopian time, stored in UTC (as the server compares them).
+            Forms\Components\DateTimePicker::make('starts_at')->label('From (optional, Ethiopian time)')->timezone(config('cms.timezone')),
+            Forms\Components\DateTimePicker::make('ends_at')->label('Until (optional, Ethiopian time)')->timezone(config('cms.timezone'))->after('starts_at'),
         ])->columns(2);
     }
 
@@ -73,7 +76,7 @@ class PopupResource extends Resource
                     ->description(fn (Popup $record) => self::share((int) $record->acknowledgements_count)),
                 Tables\Columns\TextColumn::make('web_count')->label('Web')->toggleable(),
                 Tables\Columns\TextColumn::make('app_count')->label('App')->toggleable(),
-                Tables\Columns\TextColumn::make('ends_at')->label('Until')->dateTime()->placeholder('—')->toggleable(),
+                Tables\Columns\TextColumn::make('ends_at')->label('Until')->dateTime(timezone: config('cms.timezone'))->placeholder('—')->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')->label('Created')->since()->toggleable(),
             ])
             ->actions([

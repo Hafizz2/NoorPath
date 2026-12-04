@@ -42,7 +42,7 @@
                 try { await apiFetch('/api/v1/popups/' + popup.id + '/ack', { method: 'POST', body: JSON.stringify({ platform: 'web' }) }); } catch (e) {}
                 this.busy = false;
                 this.queue.shift();
-                if (popup.link_url) {
+                if (popup.link_url && /^(\/|https?:\/\/)/.test(popup.link_url)) {
                     window.location.href = /^https?:\/\//.test(popup.link_url) ? popup.link_url : noorUrl(popup.link_url.replace(/^\/app/, ''));
                 }
             },

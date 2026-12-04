@@ -14,7 +14,7 @@ import { downloadAllAudio, firstUnitRefs, getDownloadSettings, recordingSizes, s
 import { t, useT } from '@/i18n';
 import { useData } from '@/lib/useData';
 import { useNetwork } from '@/net/network';
-import { DEFAULT_REMINDERS, getReminderSettings, REMINDER_HOURS, saveReminders, type ReminderSettings } from '@/notifications/reminders';
+import { DEFAULT_REMINDERS, getReminderSettings, notificationPrompt, REMINDER_HOURS, saveReminders, type ReminderSettings } from '@/notifications/reminders';
 import { pendingCount } from '@/sync/queue';
 import { syncNow } from '@/sync/engine';
 import { setTheme, themeChoice, type ThemeChoice } from '@/theme/theme';
@@ -146,16 +146,18 @@ function Downloads() {
 function Reminders() {
   const t = useT();
   const [settings, setSettings] = useState<ReminderSettings>(DEFAULT_REMINDERS);
+  const prompt = notificationPrompt.use();
+  // Read again when the "Turn on notifications" window closes (it may have switched them on).
   useEffect(() => {
-    getReminderSettings().then(setSettings);
-  }, []);
+    if (!prompt) getReminderSettings().then(setSettings);
+  }, [prompt]);
 
   const update = async (next: ReminderSettings) => {
     setSettings(next);
     const ok = await saveReminders(next);
     if (!ok) {
       setSettings({ ...next, enabled: false });
-      Alert.alert(t('Notifications are turned off'), t('Allow notifications for Rihla in your phone settings to get reminders.'));
+      notificationPrompt.set(true);
     }
   };
 
