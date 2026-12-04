@@ -28,6 +28,7 @@ class AnnouncementPosted extends Notification
             'url' => route('home'),
             'app_url' => '/',
             'tag' => 'announcement-'.$this->announcement->id,
+            'ttl' => 2 * 86400, // news older than two days isn't news
         ];
     }
 }

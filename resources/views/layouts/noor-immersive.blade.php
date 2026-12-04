@@ -5,6 +5,7 @@
     @yield('extra-head')
 </head>
 <body class="noor">
+    @include('partials.noor-get-app')
 
     <div style="position: relative; min-height: 100vh; max-width: 480px; margin: 0 auto;">
         @yield('content')

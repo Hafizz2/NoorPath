@@ -2,12 +2,11 @@
 
 namespace App\Notifications;
 
-use App\Notifications\Channels\AppPushChannel;
 use App\Notifications\Channels\WebPushChannel;
 use Illuminate\Notifications\Notification;
 
 /**
- * The once-a-day nudge (browser and phone app push), worded for where the learner is:
+ * The once-a-day nudge (phone only), worded for where the learner is:
  * a streak to keep, or a lesson waiting for them.
  */
 class DailyReminder extends Notification
@@ -16,7 +15,7 @@ class DailyReminder extends Notification
 
     public function via(object $notifiable): array
     {
-        return [WebPushChannel::class, AppPushChannel::class];
+        return [WebPushChannel::class];
     }
 
     public function toWebPush(object $notifiable): array
@@ -35,6 +34,6 @@ class DailyReminder extends Notification
                     : __('A few minutes today brings you one step closer.', [], $locale),
             ];
 
-        return ['title' => $title, 'body' => $body, 'url' => $this->url ?: route('journey'), 'tag' => 'daily-reminder', 'channel' => 'reminders'];
+        return ['title' => $title, 'body' => $body, 'url' => $this->url ?: route('home'), 'tag' => 'daily-reminder'];
     }
 }

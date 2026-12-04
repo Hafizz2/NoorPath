@@ -54,7 +54,10 @@
                 </div>
                 <span :style="{ display: (post.tag) ? 'flex' : 'none' }" style="height: 26px; padding: 0 10px; border-radius: 999px; background: var(--np-accent-soft); border: 1px solid var(--np-accent); color: var(--np-primary-text); font-size: 12px; font-weight: 700; display: flex; align-items: center;" x-text="t(post.tag)"></span>
             </div>
-            <p style="margin: 0; font-size: 15px; line-height: 1.5;" x-text="post.body"></p>
+            {{-- Long stories: the first lines here, the whole story on its own page. --}}
+            <p style="margin: 0; font-size: 15px; line-height: 1.5; white-space: pre-line; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;" x-text="post.body"></p>
+            <a x-show="post.body.length > 320 || (post.body.match(/
+/g) || []).length > 5" :href="noorUrl('/community/' + post.id)" style="align-self: flex-start; font-weight: 700; font-size: 14px; color: var(--np-primary-text); text-decoration: none;">{{ __('Read more') }}</a>
             <img loading="lazy" decoding="async" x-show="post.image" :src="post.image" style="width: 100%; height: 150px; object-fit: cover; border-radius: 16px; display: block;">
             <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--np-border); padding-top: 10px;">
                 <button type="button" @click="toggleLike(post)" :aria-pressed="post.liked_by_me" aria-label="{{ __('Like') }}" class="noor-like-btn" :class="{ liked: post.liked_by_me }">

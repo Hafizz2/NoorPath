@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** Reminders, "streak ends tonight" and announcements reach the phone app as push; pop-up dates are Ethiopian time. */
+/** Announcements reach the phone app as push (reminders stay on the phone); pop-up dates are Ethiopian time. */
 class PushRemindersTest extends TestCase
 {
     use RefreshDatabase;
@@ -25,30 +25,18 @@ class PushRemindersTest extends TestCase
         Http::fake([AppPushChannel::ENDPOINT => Http::response(['data' => [['status' => 'ok', 'id' => 'x']]])]);
     }
 
-    public function test_the_phone_shares_its_reminder_hour_and_gets_the_daily_reminder_by_push(): void
+    public function test_daily_and_streak_reminders_are_not_pushed_to_the_phone(): void
     {
-        $user = $this->phoneUser();
-        $this->actingAs($user, 'sanctum')->postJson('/api/v1/me/reminders', ['enabled' => true, 'hour' => 19])->assertOk();
-
-        $this->artisan('rihla:send-reminders', ['--hour' => 19])->assertSuccessful();
-
-        Http::assertSent(fn ($request) => $request[0]['to'] === self::TOKEN
-            && $request[0]['channelId'] === 'reminders'
-            && $request[0]['data']['tag'] === 'daily-reminder');
-        $this->assertNotNull($user->fresh()->last_reminded_on);
-    }
-
-    public function test_streak_ending_reaches_the_phone(): void
-    {
+        // The phone schedules these itself (works offline, knows offline activity).
         $this->phoneUser([
-            'current_streak_days' => 5,
-            'longest_streak_days' => 5,
+            'reminders_enabled' => true, 'reminder_hour' => 20,
+            'current_streak_days' => 5, 'longest_streak_days' => 5,
             'last_activity_date' => LocalDay::today()->subDay()->toDateString(),
         ]);
 
         $this->artisan('rihla:send-reminders', ['--hour' => 20])->assertSuccessful();
 
-        Http::assertSent(fn ($request) => $request[0]['data']['tag'] === 'streak-ending' && $request[0]['channelId'] === 'reminders');
+        Http::assertNothingSent();
     }
 
     public function test_an_announcement_is_pushed_once_when_published(): void
@@ -69,7 +57,7 @@ class PushRemindersTest extends TestCase
         $this->artisan('rihla:send-announcements')->assertSuccessful();
 
         Http::assertSentCount(1);
-        Http::assertSent(fn ($request) => $request[0]['data']['url'] === '/' && $request[0]['data']['tag'] === 'announcement-'.$announcement->id);
+        Http::assertSent(fn ($request) => $request[0]['ttl'] === 2 * 86400 && $request[0]['data']['url'] === '/' && $request[0]['data']['tag'] === 'announcement-'.$announcement->id);
         $this->assertNotNull($announcement->fresh()->pushed_at);
         $this->assertNull($later->fresh()->pushed_at);
     }

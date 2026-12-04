@@ -16,6 +16,6 @@ if (!fs.existsSync(from)) {
 fs.mkdirSync(to, { recursive: true });
 for (const file of fs.readdirSync(from).filter((f) => f.endsWith('.json'))) {
   const lines = JSON.parse(fs.readFileSync(path.join(from, file), 'utf8'));
-  fs.writeFileSync(path.join(to, file), JSON.stringify(lines, null, 0) + '\n');
+  fs.writeFileSync(path.join(to, file), JSON.stringify(lines, null, 4) + '\n');
   console.log(`sync-lang: ${file} (${Object.keys(lines).length} lines)`);
 }

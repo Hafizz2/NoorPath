@@ -17,9 +17,10 @@ import { createStore } from '@/lib/store';
  * learner picks. They are daily repeating, inexact notifications — no
  * "exact alarm" permission (Google Play reserves it for alarm clocks).
  *
- * Once this phone is registered for push, the lesson reminder and "your
- * streak ends tonight" come from the server instead (it knows the hour from
- * POST /me/reminders); the daily-tasks reminder stays on the phone.
+ * Reminders stay on the phone even with push working: many learners keep
+ * mobile data off, and the phone knows what they did offline (a lesson read
+ * at 6 pm cancels the 8 pm streak alert). Push from the server is only for
+ * what the server knows: gifts, messages, badges and announcements.
  *
  * Permission: while notifications are off, Rihla's own "Turn on
  * notifications" window (components/NotificationPrompt) shows when the app
@@ -149,16 +150,8 @@ export async function saveReminders(settings: ReminderSettings): Promise<boolean
   await kvSet('reminders', settings);
   await reschedule(settings);
   if (settings.enabled) registerForPush().catch(() => undefined);
-  else shareReminders(settings);
   return true;
 }
-
-/** The server sends the lesson reminder as a push at the learner's hour (the same setting as on the web). */
-function shareReminders(settings: ReminderSettings) {
-  return api('/me/reminders', { method: 'POST', body: { enabled: settings.enabled, hour: settings.lessonHour } }).catch(() => undefined);
-}
-
-const pushRegistered = () => kvGet<boolean>('push_registered', false);
 
 /** Rebuilds the schedule (also after a language change, so the text matches). */
 export async function reschedule(settings?: ReminderSettings) {
@@ -172,8 +165,6 @@ export async function reschedule(settings?: ReminderSettings) {
     content: { title: t('Your daily tasks'), body: t('A few minutes for your prayers, adhkar and good habits today.'), data: { url: '/daily' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: s.tasksHour, minute: 0, channelId: CHANNEL },
   });
-  // With push working, the server sends this one (only if they haven't learned yet that day).
-  if (await pushRegistered()) return;
   await Notifications.scheduleNotificationAsync({
     identifier: 'daily-lesson',
     content: { title: t('Continue your journey'), body: t('Your next lesson is waiting. It only takes a few minutes.'), data: { url: '/journey' } },
@@ -201,7 +192,6 @@ export async function scheduleStreakAlert(stats: Stats) {
   await cancel('streak-ending');
   const last = stats.last_activity_date;
   if (!last || stats.current_streak_days < 1 || !(await permissionGranted())) return;
-  if (await pushRegistered()) return; // the server sends it as a push
   if (last !== today() && last !== addDays(today(), -1)) return; // already broken
   const when = atLocal(addDays(last, 1), STREAK_HOUR);
   if (when.getTime() <= Date.now()) return;
@@ -258,14 +248,7 @@ export async function registerForPush(): Promise<boolean> {
     const saved = await kvGet<string | null>('push_token', null);
     await api('/push/devices', { method: 'POST', body: { token, platform: Platform.OS === 'ios' ? 'ios' : 'android', device_name: [Device.manufacturer, Device.modelName].filter(Boolean).join(' ').slice(0, 100) || null } });
     if (saved !== token) await kvSet('push_token', token);
-    const wasRegistered = await pushRegistered();
     await kvSet('push_registered', true);
-    await shareReminders(await getReminderSettings());
-    // The server now sends the lesson and streak reminders: drop the phone's own.
-    if (!wasRegistered) {
-      await cancel('streak-ending');
-      await reschedule();
-    }
     return true;
   } catch {
     return false;

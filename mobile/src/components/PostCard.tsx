@@ -110,6 +110,9 @@ export function PostCard({ post, onPress, full }: { post: Post; onPress?: () => 
       </View>
       {post.title ? <Text weight="extra" className="text-[16px]">{post.title}</Text> : null}
       <Text numberOfLines={full ? undefined : 6} className="text-[15px] leading-[22px]">{post.body}</Text>
+      {!full && onPress && (post.body.length > 320 || post.body.split('\n').length > 6) ? (
+        <Text weight="bold" className="text-[14px] text-np-primary-text">{tr('Read more')}</Text>
+      ) : null}
       {post.image ? <Picture src={post.image} height={full ? 180 : 150} rounded={16} /> : null}
       <View className="flex-row items-center gap-2 border-t border-np-border pt-2.5">
         <LikeButton post={post} />
