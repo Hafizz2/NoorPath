@@ -24,3 +24,6 @@ Homestead.yaml
 Thumbs.db
 Noor Path — New Muslim Journey.html
 /composer.phar
+
+# Firebase service-account key (secret; upload it with `eas credentials`, never commit it)
+*firebase-adminsdk*.json

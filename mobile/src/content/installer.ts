@@ -85,6 +85,10 @@ export async function install(mode: 'setup' | 'update', onProgress: (p: InstallP
   }
 
   await removeMissingPackages(database, manifest);
+  // The journeys' places in the list, as the server has them now (a journey can move without changing).
+  for (const entry of manifest.packages) {
+    if (entry.kind === 'path') await database.runAsync('UPDATE paths SET ord = ? WHERE package_id = ?', entry.order, entry.id);
+  }
   await kvSet('first_unit', manifest.first_unit);
 
   // Pictures (and in setup, the first unit's recordings).
@@ -171,7 +175,7 @@ async function savePackage(database: SQLiteDatabase, entry: PackageEntry, data: 
       for (const guide of data.guides) {
         await database.runAsync('INSERT OR REPLACE INTO guides (slug, id, ord, json) VALUES (?, ?, ?, ?)', guide.slug, guide.id, ord++, JSON.stringify(guide));
       }
-      for (const key of ['checklist_items', 'badges', 'cities', 'pages', 'announcements', 'features', 'support', 'guide_categories']) {
+      for (const key of ['checklist_items', 'badges', 'cities', 'pages', 'announcements', 'features', 'support', 'guide_categories', 'daily_reminders']) {
         await database.runAsync('INSERT OR REPLACE INTO core (key, json) VALUES (?, ?)', key, JSON.stringify(data[key] ?? null));
       }
     } else if (entry.kind === 'search') {

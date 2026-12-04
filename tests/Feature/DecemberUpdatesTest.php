@@ -171,6 +171,25 @@ class DecemberUpdatesTest extends TestCase
         $this->sync($user, [])->assertJsonPath('state.features.mentors', true);
     }
 
+    public function test_moving_a_journey_makes_phones_take_its_new_place(): void
+    {
+        $first = $this->lesson()->level->path;
+        $second = $this->lesson()->level->path;
+        $second->update(['order' => 5]);
+        \App\Support\ContentPackages::flush();
+        $before = collect(\App\Support\ContentPackages::manifest('en')['packages'])->keyBy('id');
+
+        $second->update(['order' => 0]);
+        $first->update(['order' => 1]);
+        \App\Support\ContentPackages::flush();
+        $after = collect(\App\Support\ContentPackages::manifest('en')['packages'])->keyBy('id');
+
+        $this->assertSame(1, $after['path-'.$second->id]['order']);
+        $this->assertNotSame($before['path-'.$second->id]['checksum'], $after['path-'.$second->id]['checksum']);
+        $file = $this->getJson('/api/v1/content/package/path-'.$second->id.'?locale=en')->assertOk()->baseResponse->getFile()->getPathname();
+        $this->assertSame(1, json_decode(file_get_contents($file), true)['order']);
+    }
+
     public function test_error_pages_are_rihlas_own(): void
     {
         $this->get('/app/no-such-page')->assertNotFound()->assertSee('ይህ ገጽ አልተገኘም')->assertSee('rihla-wordmark', false);

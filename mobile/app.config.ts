@@ -21,7 +21,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   owner: 'hafiz_j3',
   slug: 'rihla',
   scheme: 'rihla',
-  version: '1.0.0',
+  version: '1.1.0',
   // Any orientation and window size (Android 16 ignores locks on tablets and foldables);
   // on wide screens the layout stays phone-width, centred (app/_layout.tsx).
   orientation: 'default',

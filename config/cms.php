@@ -26,7 +26,7 @@ return [
     // in turn, from these journeys (by their import id). The card shows the lesson's
     // opening paragraph and the note whose label is one of action_labels.
     'daily_reminders' => [
-        'paths' => ['path-13-loving-allah', 'path-14-prophet-daily'],
+        'paths' => ['path-13-loving-allah', 'path-14-prophet-daily', 'path-11-character'],
         'action_labels' => ['ዛሬ ሞክረው', 'Try it today'],
     ],
 

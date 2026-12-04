@@ -143,6 +143,9 @@ class ContentPackages
                     'format' => self::FORMAT,
                     'id' => $id,
                     'kind' => $package['kind'],
+                    // In the package, not only the manifest: a journey moved in the list changes its
+                    // checksum, so phones that installed it before take the new place too.
+                    'order' => $package['order'],
                     'locale' => $locale,
                     ...$package['payload'],
                     'media' => array_values($media),
