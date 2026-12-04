@@ -1,10 +1,8 @@
 import { router } from 'expo-router';
-import { useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
-  ScrollView,
-  type ScrollViewInstance,
   Text as RNText,
   TextInput,
   View,
@@ -13,10 +11,10 @@ import {
   type TextInputProps,
   type TextProps,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localeStore, useT } from '@/i18n';
-import { useKeyboardAware } from '@/lib/keyboard';
 import { useNetwork } from '@/net/network';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
@@ -77,23 +75,20 @@ export function Screen({
   ...props
 }: { children: ReactNode; scroll?: boolean; padded?: boolean; className?: string } & ScrollViewProps) {
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const keyboard = useKeyboardAware(scrollRef);
   if (!scroll) {
     return <View className={`flex-1 bg-np-bg ${padded ? 'px-5' : ''} ${className ?? ''}`} style={{ paddingTop: insets.top }}>{children}</View>;
   }
   return (
-    <ScrollView
-      ref={scrollRef}
+    // Scrolls the text box being typed in to just above the keyboard.
+    <KeyboardAwareScrollView
+      bottomOffset={24}
       className="flex-1 bg-np-bg"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 + keyboard.bottomInset }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }}
       keyboardShouldPersistTaps="handled"
-      onScroll={keyboard.onScroll}
-      scrollEventThrottle={16}
       {...props}
     >
       <View className={`${padded ? 'px-5' : ''} gap-4 ${className ?? ''}`}>{children}</View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
 
@@ -208,8 +203,8 @@ export function IconTile({ name, size = 44, tone = 'primary' }: { name: string; 
   );
 }
 
-/** A labelled text box. With secureTextEntry it gets an eye button to show or hide the password. */
-export function Field({ label, error, style, secureTextEntry, ...props }: { label: string; error?: string | null } & TextInputProps) {
+/** A labelled text box, with an optional icon. With secureTextEntry it gets an eye button to show or hide the password. */
+export function Field({ label, error, style, secureTextEntry, icon, ...props }: { label: string; error?: string | null; icon?: string } & TextInputProps) {
   const { c } = useTheme();
   const t = useT();
   const [visible, setVisible] = useState(false);
@@ -221,9 +216,14 @@ export function Field({ label, error, style, secureTextEntry, ...props }: { labe
         </Text>
       ) : null}
       <View className="justify-center">
+        {icon ? (
+          <View pointerEvents="none" className="absolute left-4 z-10">
+            <Icon name={icon} size={18} color={c.textMuted} />
+          </View>
+        ) : null}
         <TextInput
           placeholderTextColor={c.textFaint}
-          className={`min-h-[52px] rounded-2xl border bg-np-surface px-4 text-base text-np-text ${error ? 'border-np-danger' : 'border-np-border'} ${secureTextEntry ? 'pr-14' : ''}`}
+          className={`min-h-[52px] rounded-2xl border bg-np-surface px-4 text-base text-np-text ${error ? 'border-np-danger' : 'border-np-border'} ${secureTextEntry ? 'pr-14' : ''} ${icon ? 'pl-11' : ''}`}
           accessibilityLabel={label || undefined}
           secureTextEntry={secureTextEntry && !visible}
           {...props}

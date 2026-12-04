@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -76,7 +77,7 @@ export default function Chat() {
   };
 
   return (
-    <KeyboardAvoidingView className="flex-1 bg-np-bg" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+    <KeyboardAvoidingView className="flex-1 bg-np-bg" behavior="padding">
       <View className="flex-row items-center gap-2.5 bg-np-hero px-4 pb-4" style={{ paddingTop: insets.top + 14, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-np-hero-accent">
           <Icon name="sparkles" size={20} color="#061B1C" />

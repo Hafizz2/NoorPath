@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
-import { AppState } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import { api, ApiError, getApiToken, OfflineError } from '@/api/client';
 import { saveToken, sessionStore } from '@/auth/session';
 import type { LearnerState } from '@/content/types';
 import { kvGet, kvSet } from '@/db/database';
-import { localeStore } from '@/i18n';
+import { localeStore, t } from '@/i18n';
 import { replaceFromServer, statsStore } from '@/learner/local';
 import { createStore } from '@/lib/store';
 import { checkOnline, isOnline, startNetworkWatch } from '@/net/network';
@@ -21,7 +21,7 @@ import { listQueue, markAttempt, refreshPendingCount, removeFromQueue } from './
  * fails on a flaky connection is tried again 15 seconds later.
  */
 type SyncAnswer = {
-  results: { id: string; status: 'applied' | 'rejected'; duplicate?: boolean; message?: string }[];
+  results: { id: string; type?: string; status: 'applied' | 'rejected'; duplicate?: boolean; message?: string }[];
   state: LearnerState;
   content_version: string;
   token?: string;
@@ -69,6 +69,7 @@ async function run() {
       await removeFromQueue(answer.results.map((r) => r.id));
       if (answer.token) await saveToken(answer.token);
       await replaceFromServer(answer.state);
+      tellRefused(answer.results);
       await kvSet('last_sync_at', Date.now());
       onContentVersion?.(answer.content_version);
       announceNotices(answer.state.notices ?? []).catch(() => undefined);
@@ -86,6 +87,17 @@ async function run() {
   } finally {
     await refreshPendingCount();
   }
+}
+
+/**
+ * Something the learner did that the server refused for good (e.g. an app
+ * newer than the server, or a day too old to change): it disappears at this
+ * sync, so say why instead of letting it vanish silently. Once per sync.
+ */
+const VISIBLE = new Set(['checklist.create', 'checklist.delete', 'post.create', 'comment.create', 'report.create']);
+function tellRefused(results: SyncAnswer['results']) {
+  const refused = results.find((r) => r.status === 'rejected' && !r.duplicate && r.type && VISIBLE.has(r.type));
+  if (refused) Alert.alert(t('Not saved'), refused.message || t('Something went wrong on our side. Please try again later.'));
 }
 
 /** Server trouble: try again later, waiting longer each time (30 s … 30 min), or after `delay`. */

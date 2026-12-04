@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Animated, Easing, Pressable, Share, View } from 'react-native';
 
 import { SITE_URL } from '@/config';
@@ -139,12 +139,15 @@ function LikeButton({ post }: { post: Post }) {
   const { c } = useTheme();
   const [liked, setLiked] = useState(!!post.liked_by_me);
   const [count, setCount] = useState(post.likes_count ?? 0);
-  const scale = useRef(new Animated.Value(1)).current;
+  const [scale] = useState(() => new Animated.Value(1));
 
-  useEffect(() => {
+  // The saved value changed (a sync, another screen): show it.
+  const [saved, setSaved] = useState({ liked: !!post.liked_by_me, count: post.likes_count ?? 0 });
+  if (saved.liked !== !!post.liked_by_me || saved.count !== (post.likes_count ?? 0)) {
+    setSaved({ liked: !!post.liked_by_me, count: post.likes_count ?? 0 });
     setLiked(!!post.liked_by_me);
     setCount(post.likes_count ?? 0);
-  }, [post.liked_by_me, post.likes_count]);
+  }
 
   const toggle = () => {
     const next = !liked;

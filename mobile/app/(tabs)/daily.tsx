@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { Alert, Pressable, RefreshControl, TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 
 import { Icon } from '@/components/Icon';
 import { Display, Eyebrow, HERO_OVERLAP, HeroChip, HeroPanel, NAV_SPACE, NoorCard, PrimaryButton, Ring } from '@/components/noor';
@@ -10,7 +11,6 @@ import { createHabit, deleteHabit, setTask } from '@/learner/actions';
 import { addDays, today } from '@/learner/day';
 import { currentStreak, getHabits, getLogs, statsStore } from '@/learner/local';
 import { tasksFor, type Task } from '@/learner/selectors';
-import { useKeyboardAware } from '@/lib/keyboard';
 import { useSyncRefresh } from '@/sync/engine';
 import { useData } from '@/lib/useData';
 import { fonts } from '@/theme/tokens';
@@ -21,8 +21,6 @@ const MAX_HABITS = 10;
 /** Daily tasks — the web's pages/checklist: ring, week strip, five prayers, habits. Only today can be ticked. */
 export default function Daily() {
   const t = useT();
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const keyboard = useKeyboardAware(scrollRef);
   const refresh = useSyncRefresh();
   const { c } = useTheme();
   const locale = localeStore.use();
@@ -122,12 +120,11 @@ export default function Daily() {
         : t(':count tasks not done that day', { count: totalCount - doneCount });
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      onScroll={keyboard.onScroll}
-      scrollEventThrottle={16}
+    // Scrolls "Add your own task" to just above the keyboard.
+    <KeyboardAwareScrollView
+      bottomOffset={24}
       className="flex-1 bg-np-bg"
-      contentContainerStyle={{ paddingBottom: NAV_SPACE + keyboard.bottomInset }}
+      contentContainerStyle={{ paddingBottom: NAV_SPACE }}
       keyboardShouldPersistTaps="handled"
       refreshControl={<RefreshControl {...refresh} colors={[c.primary]} />}
     >
@@ -294,6 +291,6 @@ export default function Daily() {
           </NoorCard>
         ) : null}
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

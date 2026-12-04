@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadPost, unsentReplies } from '@/community/posts';
@@ -10,7 +11,6 @@ import { Avatar, moderationMenu, PostCard } from '@/components/PostCard';
 import { Empty, Field, OfflineNote, Text } from '@/components/ui';
 import { getFeatures } from '@/content/repo';
 import { useT } from '@/i18n';
-import { useKeyboardAware } from '@/lib/keyboard';
 import { createComment } from '@/learner/actions';
 import { getBlockedUserIds, userStore } from '@/learner/local';
 import { useData } from '@/lib/useData';
@@ -21,8 +21,6 @@ export default function PostScreen() {
   const t = useT();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const keyboard = useKeyboardAware(scrollRef);
   const me = userStore.use();
   const { id } = useLocalSearchParams<{ id: string }>();
   const postId = Number(id);
@@ -33,12 +31,10 @@ export default function PostScreen() {
   const [reply, setReply] = useState('');
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      onScroll={keyboard.onScroll}
-      scrollEventThrottle={16}
+    <KeyboardAwareScrollView
+      bottomOffset={24}
       className="flex-1 bg-np-bg"
-      contentContainerStyle={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: 40 + keyboard.bottomInset, gap: 18 }}
+      contentContainerStyle={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: 40, gap: 18 }}
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-center gap-3">
@@ -96,6 +92,6 @@ export default function PostScreen() {
           ) : null}
         </>
       )}
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }
