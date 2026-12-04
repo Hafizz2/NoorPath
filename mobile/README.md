@@ -81,6 +81,30 @@ so `app.config.ts` picks it up. Then:
 share the counter, so each upload is unique). Raise `version` in `app.config.ts`
 (e.g. `1.0.0` → `1.1.0`) for releases people should notice.
 
+### Push notifications (Firebase) — one-time setup
+
+Gifts, messages and new badges from the team reach the phone as push notifications, also
+when the app is closed. The phone gets an Expo push token, sends it to the server
+(`POST /api/v1/push/devices`), and the server sends through Expo's push service, which
+delivers through Firebase Cloud Messaging. Until this is set up, the app still shows them
+in the inbox and as a notification at the next sync.
+
+1. [console.firebase.google.com](https://console.firebase.google.com) → *Add project* (e.g.
+   "Rihla"; Analytics not needed).
+2. *Add app → Android*, package name **`com.yebirhandana.rihla`** → download
+   **`google-services.json`** and put it in this `mobile/` folder (it is a client config,
+   not a secret; `app.config.ts` picks it up when the file is there).
+3. Firebase → *Project settings → Service accounts → Generate new private key* (a JSON
+   file — this one **is** secret, keep it out of git).
+4. `eas credentials -p android` → *production* → *Google Service Account* → *Manage your
+   FCM V1 service account key* → upload the file from step 3. Do the same for the
+   *preview* profile if you test with it.
+5. Make a new build (`npm run build:aab` / `build:apk`). Push needs a real build — it
+   doesn't work in Expo Go.
+
+Server: nothing to configure. Only if you switch on *enhanced push security* at
+expo.dev, put its access token in the server's `.env` as `EXPO_ACCESS_TOKEN`.
+
 ### Signing — read before the first public build
 
 The **first** production build asks EAS to create the Android keystore. Let it, then:

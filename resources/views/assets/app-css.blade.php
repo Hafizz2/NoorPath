@@ -1,6 +1,6 @@
 {{-- The app's styles, served as /assets/app.css (cached; see App\Support\AppAssets). --}}
     /*
-     * Rihla design tokens (rihla-design/DESIGN.md): navy + gold, light and dark.
+     * Rihla design tokens (rihla-design/DESIGN.md): teal + gold, light and dark.
      * Pages use only these variables (never raw hex), so a theme is just a set
      * of values. Light is the default; dark follows the phone unless the person
      * picked a theme in Profile (stored as data-theme on <html>).
@@ -8,33 +8,33 @@
     :root {
         color-scheme: light;
         --np-telegram: #229ED9;          /* Telegram's own blue, same in both themes */
-        --np-bg: #F6F5F1;
+        --np-bg: #FAF8F5;
         --np-surface: #FFFFFF;
-        --np-surface-2: #EFEDE6;          /* quiet fills: tracks, icon tiles */
-        --np-border: #E3DFD4;
-        --np-border-strong: #D2CDBF;
-        --np-text: #0F1B2D;
-        --np-text-muted: #556074;
-        --np-text-faint: #8B93A1;
+        --np-surface-2: #F1EEE7;          /* quiet fills: tracks, icon tiles */
+        --np-border: #E6E1D6;
+        --np-border-strong: #D5CEBF;
+        --np-text: #0B2526;
+        --np-text-muted: #52666A;
+        --np-text-faint: #8A9A9C;
 
-        --np-primary: #13294B;            /* navy: main buttons, active nav, ticks */
-        --np-primary-press: #0D1E38;
+        --np-primary: #093D3F;            /* deep teal: main buttons, active nav, ticks */
+        --np-primary-press: #062E30;
         --np-on-primary: #FFFFFF;
-        --np-primary-soft: #E8EDF5;       /* "tint": selected / done fills */
-        --np-primary-text: #8C6516;       /* "accentText": links, eyebrows, small gold text */
+        --np-primary-soft: #E3EFEE;       /* "tint": selected / done fills */
+        --np-primary-text: #8A6422;       /* "accentText": links, eyebrows, small gold text */
 
-        --np-accent: #C59A3F;             /* gold: icons, current lesson, stars */
-        --np-accent-soft: #F4EAD2;
-        --np-accent-text: #8C6516;
-        --np-on-accent: #0B1220;
+        --np-accent: #D4A85E;             /* gold: icons, current lesson, stars */
+        --np-accent-soft: #F6ECD9;
+        --np-accent-text: #8A6422;
+        --np-on-accent: #061B1C;
 
-        --np-hero: #13294B;               /* navy header panels */
-        --np-hero-ink: #13294B;
+        --np-hero: #093D3F;               /* deep-teal header panels */
+        --np-hero-ink: #093D3F;
         --np-on-hero: #FFFFFF;
         --np-on-hero-muted: rgba(255,255,255,0.72);
-        --np-hero-accent: #D4A646;
-        --np-hero-fill: rgba(255,255,255,0.08); /* chips / tiles inside the navy panel */
-        --np-progress: #13294B;
+        --np-hero-accent: #D4A85E;
+        --np-hero-fill: rgba(255,255,255,0.08); /* chips / tiles inside the teal panel */
+        --np-progress: #093D3F;
 
         --np-success: #2E7D5B;
         --np-success-soft: #E3F1EA;
@@ -45,11 +45,11 @@
         --np-danger: #B3423A;
         --np-danger-soft: #F8E5E3;
 
-        --np-overlay: rgba(11,18,32,0.55); /* badges sitting on photos */
-        --np-scrim: rgba(11,18,32,0.45);   /* behind bottom sheets */
-        --np-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 6px 18px rgba(15,27,45,0.06);
-        --np-shadow-lg: 0 12px 32px rgba(15,27,45,0.16);
-        --np-placeholder: linear-gradient(135deg, #E8EDF5, #F4EAD2);
+        --np-overlay: rgba(6,27,28,0.55); /* badges sitting on photos */
+        --np-scrim: rgba(6,27,28,0.45);   /* behind bottom sheets */
+        --np-shadow: 0 1px 2px rgba(9,40,42,0.04), 0 6px 18px rgba(9,40,42,0.06);
+        --np-shadow-lg: 0 12px 32px rgba(9,40,42,0.16);
+        --np-placeholder: linear-gradient(135deg, #E3EFEE, #F6ECD9);
         --np-font-display: 'Newsreader', 'Noto Serif Ethiopic', Georgia, serif;
         --np-font-body: 'Manrope', 'Noto Sans Ethiopic', system-ui, sans-serif;
     }
@@ -57,30 +57,30 @@
     @media (prefers-color-scheme: dark) {
         :root:not([data-theme="light"]) {
             color-scheme: dark;
-            --np-bg: #0B1220;
-            --np-surface: #121B2D;
-            --np-surface-2: #18233A;
-            --np-border: #25324A;
-            --np-border-strong: #33415C;
-            --np-text: #EDF0F5;
-            --np-text-muted: #A2ACBD;
-            --np-text-faint: #6E7A90;
-            --np-primary: #D4A646;
-            --np-primary-press: #C2953A;
-            --np-on-primary: #0B1220;
-            --np-primary-soft: rgba(212,166,70,0.12);
-            --np-primary-text: #DDB867;
-            --np-accent: #D4A646;
-            --np-accent-soft: rgba(212,166,70,0.14);
-            --np-accent-text: #DDB867;
-            --np-on-accent: #0B1220;
-            --np-hero: #14244A;
-            --np-hero-ink: #0B1220;
+            --np-bg: #061B1C;
+            --np-surface: #0C2627;
+            --np-surface-2: #12302F;
+            --np-border: #1C3B3B;
+            --np-border-strong: #29504F;
+            --np-text: #EEF3F1;
+            --np-text-muted: #A3B5B3;
+            --np-text-faint: #6C8584;
+            --np-primary: #D4A85E;
+            --np-primary-press: #C29550;
+            --np-on-primary: #061B1C;
+            --np-primary-soft: rgba(212,168,94,0.12);
+            --np-primary-text: #E0BD7E;
+            --np-accent: #D4A85E;
+            --np-accent-soft: rgba(212,168,94,0.14);
+            --np-accent-text: #E0BD7E;
+            --np-on-accent: #061B1C;
+            --np-hero: #0E4446;
+            --np-hero-ink: #061B1C;
             --np-on-hero: #FFFFFF;
             --np-on-hero-muted: rgba(255,255,255,0.72);
-            --np-hero-accent: #D4A646;
+            --np-hero-accent: #D4A85E;
             --np-hero-fill: rgba(255,255,255,0.08);
-            --np-progress: #D4A646;
+            --np-progress: #D4A85E;
             --np-success: #5CC496;
             --np-success-soft: rgba(92,196,150,0.14);
             --np-flame: #E9A35A;
@@ -89,39 +89,39 @@
             --np-heart-soft: rgba(232,132,122,0.14);
             --np-danger: #E8847A;
             --np-danger-soft: rgba(232,132,122,0.14);
-            --np-overlay: rgba(5,9,18,0.6);
+            --np-overlay: rgba(3,14,15,0.6);
             --np-scrim: rgba(0,0,0,0.65);
             --np-shadow: none;
             --np-shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
-            --np-placeholder: linear-gradient(135deg, #18233A, #1E2A40);
+            --np-placeholder: linear-gradient(135deg, #12302F, #173836);
         }
     }
     :root[data-theme="dark"] {
         color-scheme: dark;
-        --np-bg: #0B1220;
-        --np-surface: #121B2D;
-        --np-surface-2: #18233A;
-        --np-border: #25324A;
-        --np-border-strong: #33415C;
-        --np-text: #EDF0F5;
-        --np-text-muted: #A2ACBD;
-        --np-text-faint: #6E7A90;
-        --np-primary: #D4A646;
-        --np-primary-press: #C2953A;
-        --np-on-primary: #0B1220;
-        --np-primary-soft: rgba(212,166,70,0.12);
-        --np-primary-text: #DDB867;
-        --np-accent: #D4A646;
-        --np-accent-soft: rgba(212,166,70,0.14);
-        --np-accent-text: #DDB867;
-        --np-on-accent: #0B1220;
-        --np-hero: #14244A;
-        --np-hero-ink: #0B1220;
+        --np-bg: #061B1C;
+        --np-surface: #0C2627;
+        --np-surface-2: #12302F;
+        --np-border: #1C3B3B;
+        --np-border-strong: #29504F;
+        --np-text: #EEF3F1;
+        --np-text-muted: #A3B5B3;
+        --np-text-faint: #6C8584;
+        --np-primary: #D4A85E;
+        --np-primary-press: #C29550;
+        --np-on-primary: #061B1C;
+        --np-primary-soft: rgba(212,168,94,0.12);
+        --np-primary-text: #E0BD7E;
+        --np-accent: #D4A85E;
+        --np-accent-soft: rgba(212,168,94,0.14);
+        --np-accent-text: #E0BD7E;
+        --np-on-accent: #061B1C;
+        --np-hero: #0E4446;
+        --np-hero-ink: #061B1C;
         --np-on-hero: #FFFFFF;
         --np-on-hero-muted: rgba(255,255,255,0.72);
-        --np-hero-accent: #D4A646;
+        --np-hero-accent: #D4A85E;
         --np-hero-fill: rgba(255,255,255,0.08);
-        --np-progress: #D4A646;
+        --np-progress: #D4A85E;
         --np-success: #5CC496;
         --np-success-soft: rgba(92,196,150,0.14);
         --np-flame: #E9A35A;
@@ -130,11 +130,42 @@
         --np-heart-soft: rgba(232,132,122,0.14);
         --np-danger: #E8847A;
         --np-danger-soft: rgba(232,132,122,0.14);
-        --np-overlay: rgba(5,9,18,0.6);
+        --np-overlay: rgba(3,14,15,0.6);
         --np-scrim: rgba(0,0,0,0.65);
         --np-shadow: none;
         --np-shadow-lg: 0 16px 40px rgba(0,0,0,0.55);
-        --np-placeholder: linear-gradient(135deg, #18233A, #1E2A40);
+        --np-placeholder: linear-gradient(135deg, #12302F, #173836);
+    }
+
+    /* Pop-up messages from the team (partials.noor-popups). */
+    .noor-popup-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(3,14,15,0.6); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .noor-popup { width: 100%; max-width: 420px; max-height: 85vh; overflow-y: auto; border-radius: 24px; background: var(--np-surface); border: 1px solid var(--np-border); box-shadow: var(--np-shadow-lg); animation: noor-popup-in .24s cubic-bezier(.34,1.56,.64,1); }
+    .noor-popup-top { background: var(--np-hero); display: flex; justify-content: center; padding: 24px 0 20px; }
+    .noor-popup-image { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--np-surface-2); }
+    .noor-popup-body { padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+    .noor-popup-body h2 { margin: 0; font-size: 22px; line-height: 1.25; }
+    .noor-popup-body p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--np-text-muted); white-space: pre-line; }
+    @keyframes noor-popup-in { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+
+    /* The like heart: a small "pop" when it fills. */
+    .noor-like-btn { height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: var(--np-surface-2); color: var(--np-text); display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s, transform .1s; -webkit-tap-highlight-color: transparent; }
+    .noor-like-btn:active { transform: scale(.94); }
+    .noor-like-btn.liked { background: var(--np-heart-soft); color: var(--np-heart); }
+    .noor-like-pop { animation: noor-like-pop .35s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes noor-like-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+    .noor-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+    /* The wordmark (partials.rihla-logo): teal on light pages, ivory in dark mode and on teal panels. */
+    .rihla-wordmark { position: relative; }
+    .rihla-wordmark img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .rihla-wordmark .rihla-wordmark-light, .rihla-wordmark.on-hero .rihla-wordmark-dark { display: none; }
+    .rihla-wordmark.on-hero .rihla-wordmark-light { display: block; }
+    :root[data-theme="dark"] .rihla-wordmark .rihla-wordmark-dark { display: none; }
+    :root[data-theme="dark"] .rihla-wordmark .rihla-wordmark-light { display: block; }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .rihla-wordmark .rihla-wordmark-dark { display: none; }
+        :root:not([data-theme="light"]) .rihla-wordmark .rihla-wordmark-light { display: block; }
     }
 
     /* Don't let the browser blow up text sizes on its own (Android text scaling, iPhone landscape). */
@@ -192,7 +223,7 @@
     .noor-eyebrow { font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--np-primary-text); }
     .noor-hero-panel .noor-eyebrow { color: var(--np-hero-accent); }
     .noor-hero-sub { font-size: 15px; line-height: 1.45; color: var(--np-on-hero-muted); margin: 0; }
-    /* Round icon button / chip on the navy panel (back, search, settings, streak). */
+    /* Round icon button / chip on the teal panel (back, search, settings, streak). */
     .noor-hero-btn {
         width: 44px; height: 44px; flex-shrink: 0; border-radius: 12px; border: none;
         background: var(--np-hero-fill); color: var(--np-on-hero);
@@ -543,7 +574,7 @@
     .noor-chat-fab:active { transform: scale(0.95); }
     .noor-chat-fab-dot {
         position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%;
-        background: var(--np-accent); color: #0B1220; border: 2px solid var(--np-bg);
+        background: var(--np-accent); color: #061B1C; border: 2px solid var(--np-bg);
         display: flex; align-items: center; justify-content: center;
     }
     .noor-chat {
@@ -556,7 +587,7 @@
     }
     .noor-chat-avatar {
         width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
-        background: var(--np-hero-accent); color: #0B1220; display: flex; align-items: center; justify-content: center;
+        background: var(--np-hero-accent); color: #061B1C; display: flex; align-items: center; justify-content: center;
     }
     .noor-chat-body {
         flex-grow: 1; overflow-y: auto; overscroll-behavior: contain; padding: 18px 16px 8px;
@@ -605,7 +636,7 @@
     .noor-lang-switch button.active { background: var(--np-primary); color: var(--np-on-primary); }
     .noor-hero-panel .noor-lang-switch { background: var(--np-hero-fill); border-color: transparent; }
     .noor-hero-panel .noor-lang-switch button { color: var(--np-on-hero-muted); }
-    .noor-hero-panel .noor-lang-switch button.active { background: var(--np-hero-accent); color: #0B1220; }
+    .noor-hero-panel .noor-lang-switch button.active { background: var(--np-hero-accent); color: #061B1C; }
 
     /* Search: highlighted words in results, and the block a result opens on. */
     .noor-search-snippet { font-size: 14px; line-height: 1.55; color: var(--np-text-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -630,7 +661,7 @@
         position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 42;
         width: 100%; max-width: 480px; box-sizing: border-box; display: flex; align-items: center; gap: 12px;
         padding: calc(10px + env(safe-area-inset-top)) 16px 12px; border-radius: 0 0 20px 20px;
-        background: var(--np-hero); color: var(--np-on-hero); box-shadow: 0 8px 24px rgba(11, 18, 32, 0.25);
+        background: var(--np-hero); color: var(--np-on-hero); box-shadow: 0 8px 24px rgba(6,27,28, 0.25);
     }
 
     /* Lesson media: photos keep their shape (diagrams aren't cropped); tap one to see it full screen. */

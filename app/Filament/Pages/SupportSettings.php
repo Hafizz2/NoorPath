@@ -3,7 +3,9 @@
 namespace App\Filament\Pages;
 
 use App\Models\Setting;
+use Filament\Forms\Components\Section;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Form;
@@ -42,6 +44,7 @@ class SupportSettings extends Page implements HasForms
         $this->form->fill([
             'support_telegram' => Setting::get('support_telegram', config('cms.support_telegram')),
             'support_phone' => Setting::get('support_phone'),
+            'mentors_enabled' => Setting::mentorsEnabled(),
         ]);
     }
 
@@ -63,6 +66,13 @@ class SupportSettings extends Page implements HasForms
                     ->helperText('Shown with a "Call us" button, e.g. 0932018486 or +251 932 018 486. Leave empty to hide it.')
                     ->regex('/^\+?[0-9\s\-()]{7,20}$/')
                     ->maxLength(20),
+                Section::make('Features')
+                    ->description('Parts of the apps you can switch on or off for everyone.')
+                    ->schema([
+                        Toggle::make('mentors_enabled')
+                            ->label('Show "Find a mentor"')
+                            ->helperText('Off: the mentors page and every link to it are hidden in the web app and the phone app. Mentors you added stay saved.'),
+                    ]),
             ]);
     }
 
@@ -71,7 +81,8 @@ class SupportSettings extends Page implements HasForms
         $data = $this->form->getState();
         Setting::put('support_telegram', ltrim(trim((string) ($data['support_telegram'] ?? '')), '@'));
         Setting::put('support_phone', trim((string) ($data['support_phone'] ?? '')));
+        Setting::put('mentors_enabled', (bool) ($data['mentors_enabled'] ?? false));
 
-        Notification::make()->title('Saved. The web app shows the new contacts now; the Android app with its next update.')->success()->send();
+        Notification::make()->title('Saved. The web app shows the change now; the phone app at its next sync.')->success()->send();
     }
 }

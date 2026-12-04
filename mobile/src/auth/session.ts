@@ -7,6 +7,7 @@ import { kvGet, kvSet } from '@/db/database';
 import { localeStore } from '@/i18n';
 import { clearLearner, loadLearner, replaceFromServer, saveUser } from '@/learner/local';
 import { createStore } from '@/lib/store';
+import { forgetPushToken } from '@/notifications/reminders';
 import { clearQueue, pendingCount } from '@/sync/queue';
 
 /**
@@ -64,8 +65,9 @@ export type RegisterForm = {
   /** A city from the list, or city_other: the name they typed (the team reviews new cities). */
   city_id?: number;
   city_other?: string;
-  /** Y-m-d, possibly approximate. */
-  shahada_date: string;
+  /** Y-m-d, possibly approximate; none when Muslim since birth. */
+  shahada_date?: string;
+  born_muslim?: boolean;
 };
 
 export async function register(form: RegisterForm) {
@@ -88,6 +90,7 @@ export async function updateProfile(form: ProfileForm) {
 
 /** Signs out on this phone. Unsent actions would be lost, so the screen asks first (pendingCount). */
 export async function signOut() {
+  await forgetPushToken();
   await api('/auth/logout', { method: 'POST', timeoutMs: 5000 }).catch(() => undefined);
   await SecureStore.deleteItemAsync(TOKEN_KEY);
   setApiToken(null);

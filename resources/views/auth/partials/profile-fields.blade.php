@@ -12,6 +12,7 @@
     $cityOptions = $cities + ['other' => __('Other — my city is not listed')];
 
     $shahada = old('shahada_date', isset($user) && $user->muslim_since ? $user->muslim_since->toDateString() : '');
+    $bornMuslim = (bool) old('born_muslim', isset($user) ? $user->born_muslim : false);
     $months = collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Illuminate\Support\Carbon::create(2000, $m, 1)->locale(app()->getLocale())->translatedFormat('F')]);
     $years = collect(range((int) date('Y'), 1950))->mapWithKeys(fn ($y) => [$y => (string) $y]);
 @endphp
@@ -51,7 +52,7 @@
     in the Ethiopian calendar.
 --}}
 <div style="display: flex; flex-direction: column; gap: 10px;"
-     x-data="noorShahada({{ Js::from($shahada) }})">
+     x-data="noorShahada({{ Js::from($shahada) }}, {{ Js::from($bornMuslim) }})">
     <span style="font-size: 13px; font-weight: 700; color: var(--np-text-muted);">{{ __('When did you take your shahada?') }}</span>
     <div role="radiogroup" aria-label="{{ __('When did you take your shahada?') }}" style="display: flex; flex-wrap: wrap; gap: 8px;">
         @foreach ([
@@ -60,6 +61,7 @@
             ['year', __('6–12 months ago')],
             ['years', __('1–3 years ago')],
             ['exact', __('I know the month and year')],
+            ['birth', __('Muslim since birth')],
         ] as [$key, $label])
             <button type="button" role="radio" class="noor-chip-btn" :aria-checked="mode === '{{ $key }}'" @click="choose('{{ $key }}')"
                     :style="mode === '{{ $key }}' ? 'border-color: var(--np-primary); background: var(--np-primary-soft); color: var(--np-primary-text);' : ''">{{ $label }}</button>
@@ -74,6 +76,7 @@
         </div>
     </div>
     <input type="hidden" name="shahada_date" :value="date">
+    <input type="hidden" name="born_muslim" :value="mode === 'birth' ? 1 : 0">
     <span x-show="date && NOOR_LOCALE === 'am'" x-cloak style="font-size: 13px; font-weight: 700; color: var(--np-primary-text);"
           x-text="date ? '≈ ' + new Date(date + 'T12:00:00').toLocaleDateString('am-ET-u-ca-ethiopic', { month: 'long', year: 'numeric' }).replace(/\s*ዓ\.ም\.?$/, '') + ' ዓ.ም' : ''"></span>
     <span style="font-size: 13px; color: var(--np-text-muted);">{{ __('An approximate answer is fine — you can change it later on your profile.') }}</span>
@@ -81,12 +84,12 @@
 
 <script>
     /** The shahada chooser: a quick answer becomes an approximate date; or month + year. */
-    function noorShahada(initial) {
+    function noorShahada(initial, bornMuslim) {
         const iso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
         const ago = (months, days = 0) => { const d = new Date(); d.setMonth(d.getMonth() - months); d.setDate(d.getDate() - days); return iso(d); };
         const start = initial ? new Date(initial + 'T12:00:00') : null;
         return {
-            mode: initial ? 'exact' : null,
+            mode: bornMuslim ? 'birth' : initial ? 'exact' : null,
             month: start ? String(start.getMonth() + 1) : '',
             year: start ? String(start.getFullYear()) : '',
             exactDay: initial || null,

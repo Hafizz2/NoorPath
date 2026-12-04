@@ -120,7 +120,7 @@ class AdminSmokeTest extends TestCase
         $this->actingAs($this->admin)
             ->get('/admin/badges')
             ->assertOk()
-            ->assertSee('lessons_completed');
+            ->assertSee('Lessons finished');
     }
 
     public function test_admin_can_view_checklist_items_list(): void

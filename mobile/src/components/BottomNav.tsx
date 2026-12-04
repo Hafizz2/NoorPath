@@ -26,6 +26,33 @@ const TABS: Record<string, { label: string; icon: string }> = {
 };
 
 export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
+  return (
+    <NavBar
+      items={state.routes.map((route, index) => ({ key: route.key, name: route.name, active: state.index === index, go: () => navigateToTab(route.key) }))}
+    />
+  );
+}
+
+/**
+ * The same bar on screens outside the tabs (a journey's map, Courses, a quiz
+ * review…): the learner is still "in" a tab — Journey by default — and can
+ * jump to any other.
+ */
+export function StaticBottomNav({ active = 'journey' }: { active?: keyof typeof TABS }) {
+  return (
+    <NavBar
+      items={Object.keys(TABS).map((name) => ({
+        key: name,
+        name,
+        active: name === active,
+        go: () => router.navigate((name === 'index' ? '/(tabs)' : `/(tabs)/${name}`) as never),
+      }))}
+      activeTappable
+    />
+  );
+}
+
+function NavBar({ items, activeTappable }: { items: { key: string; name: string; active: boolean; go: () => void }[]; activeTappable?: boolean }) {
   const t = useT();
   const { c, isDark } = useTheme();
   const insets = useSafeAreaInsets();
@@ -46,25 +73,25 @@ export function BottomNav({ state, navigateToTab }: BottomTabBarProps) {
           borderRadius: 24,
           flexDirection: 'row',
           gap: 2,
-          shadowColor: '#0F1B2D',
+          shadowColor: '#0B2526',
           shadowOpacity: isDark ? 0.55 : 0.16,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 12 },
           elevation: 12,
         }}
       >
-        {state.routes.map((route, index) => {
-          const tab = TABS[route.name];
+        {items.map((item) => {
+          const tab = TABS[item.name];
           if (!tab) return null;
-          const active = state.index === index;
+          const active = item.active;
           return (
             <Pressable
-              key={route.key}
+              key={item.key}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
               accessibilityLabel={t(tab.label)}
               onPress={() => {
-                if (!active) navigateToTab(route.key);
+                if (!active || activeTappable) item.go();
               }}
               style={{
                 flex: 1,
@@ -113,7 +140,7 @@ export function ChatFab({ raised }: { raised?: boolean }) {
         backgroundColor: c.primary,
         alignItems: 'center',
         justifyContent: 'center',
-        shadowColor: '#0F1B2D',
+        shadowColor: '#0B2526',
         shadowOpacity: isDark ? 0.55 : 0.16,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 12 },
@@ -123,7 +150,7 @@ export function ChatFab({ raised }: { raised?: boolean }) {
     >
       <Icon name="message-circle" size={24} color={c.onPrimary} />
       <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="sparkles" size={10} color="#0B1220" />
+        <Icon name="sparkles" size={10} color="#061B1C" />
       </View>
     </Press>
   );

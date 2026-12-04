@@ -41,6 +41,7 @@ class AuthController extends Controller
             'locale' => app()->getLocale(),
             'journey_stage' => $data['journey_stage'] ?? 'new',
             'muslim_since' => ProfileFields::muslimSince($data),
+            'born_muslim' => ProfileFields::bornMuslim($data),
         ]);
 
         if (($data['journey_stage'] ?? null) === 'while') {
@@ -163,6 +164,7 @@ class AuthController extends Controller
             'phone' => $data['phone'],
             'city_id' => ProfileFields::cityId($data),
             'muslim_since' => ProfileFields::muslimSince($data),
+            'born_muslim' => ProfileFields::bornMuslim($data),
         ]);
 
         return redirect()->route('profile')->with('status', __('Your details are saved.'));
@@ -185,6 +187,7 @@ class AuthController extends Controller
             'city_id' => ProfileFields::cityId($data),
             'journey_stage' => $data['journey_stage'] ?? $user->journey_stage ?? 'new',
             'muslim_since' => ProfileFields::muslimSince($data),
+            'born_muslim' => ProfileFields::bornMuslim($data),
         ]);
 
         if ($isFirstCompletion && ($data['journey_stage'] ?? null) === 'while') {

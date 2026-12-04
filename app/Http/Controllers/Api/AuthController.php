@@ -36,6 +36,7 @@ class AuthController extends Controller
             'phone' => $data['phone'],
             'city_id' => ProfileFields::cityId($data),
             'muslim_since' => ProfileFields::muslimSince($data),
+            'born_muslim' => ProfileFields::bornMuslim($data),
             'password' => Hash::make($data['password']),
             'locale' => $data['locale'] ?? app()->getLocale(),
         ]);
@@ -94,6 +95,7 @@ class AuthController extends Controller
             'phone' => $data['phone'],
             'city_id' => ProfileFields::cityId($data),
             'muslim_since' => ProfileFields::muslimSince($data),
+            'born_muslim' => ProfileFields::bornMuslim($data),
         ]);
 
         return response()->json(['user' => LearnerState::user($user->refresh())]);

@@ -1,7 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getChecklistItems, getLesson, getLessonIndex } from '@/content/repo';
-import type { ChecklistItem, Comment, LearnerState, Post, ServerUser, Stats } from '@/content/types';
+import type { ChecklistItem, Comment, LearnerState, Notice, Popup, Post, ServerUser, Stats } from '@/content/types';
 import { db, kvGet, kvSet } from '@/db/database';
 import { exclusive } from '@/lib/lock';
 import { bumpData, createStore } from '@/lib/store';
@@ -23,10 +23,19 @@ const EMPTY_STATS: Stats = { points_total: 0, gems_total: 0, current_streak_days
 
 export const statsStore = createStore<Stats>(EMPTY_STATS);
 export const userStore = createStore<ServerUser | null>(null);
+/** Gifts and messages from the team, newest first (from every sync). */
+export const noticesStore = createStore<Notice[]>([]);
+/** Pop-ups still to show (until the learner taps OK). */
+export const popupsStore = createStore<Popup[]>([]);
+/** Parts of the app the team switched on or off in the admin. */
+export const featuresStore = createStore<{ mentors?: boolean }>({});
 
 export async function loadLearner() {
   statsStore.set(await kvGet<Stats>('stats', EMPTY_STATS));
   userStore.set(await kvGet<ServerUser | null>('user', null));
+  noticesStore.set(await kvGet<Notice[]>('notices', []));
+  popupsStore.set(await kvGet<Popup[]>('popups', []));
+  featuresStore.set(await kvGet<{ mentors?: boolean }>('features_live', {}));
   setLearnerTimezone(await kvGet<string | undefined>('timezone', undefined));
 }
 
@@ -84,7 +93,10 @@ async function apply(database: SQLiteDatabase, event: QueuedEvent, fx: Effects) 
   switch (event.type) {
     case 'lesson.complete': {
       const row = await database.getFirstAsync<{ completed_at: string | null }>('SELECT completed_at FROM progress WHERE lesson_id = ?', p.lesson_id);
-      if (row?.completed_at) return;
+      if (row?.completed_at) {
+        recordActivity(fx, day); // reading it again still counts for today
+        return;
+      }
       await database.runAsync(
         'INSERT INTO progress (lesson_id, completed_at) VALUES (?, ?) ON CONFLICT(lesson_id) DO UPDATE SET completed_at = excluded.completed_at',
         p.lesson_id,
@@ -105,14 +117,16 @@ async function apply(database: SQLiteDatabase, event: QueuedEvent, fx: Effects) 
       );
       const alreadyPassed = !!row?.quiz_passed;
       await database.runAsync(
-        `INSERT INTO progress (lesson_id, completed_at, quiz_score_percent, quiz_passed) VALUES (?, ?, ?, ?)
-         ON CONFLICT(lesson_id) DO UPDATE SET completed_at = excluded.completed_at, quiz_score_percent = excluded.quiz_score_percent, quiz_passed = excluded.quiz_passed`,
+        `INSERT INTO progress (lesson_id, completed_at, quiz_score_percent, quiz_passed, quiz_answers) VALUES (?, ?, ?, ?, ?)
+         ON CONFLICT(lesson_id) DO UPDATE SET completed_at = excluded.completed_at, quiz_score_percent = excluded.quiz_score_percent, quiz_passed = excluded.quiz_passed, quiz_answers = excluded.quiz_answers`,
         p.lesson_id,
         row?.completed_at ?? (result.passed ? event.at : null),
         result.scorePercent,
         result.passed || alreadyPassed ? 1 : 0,
+        JSON.stringify(answers),
       );
       if (result.passed && !alreadyPassed) award(fx, result.earnedPoints, day);
+      else recordActivity(fx, day); // any attempt counts for today's streak
       return;
     }
     case 'checklist.set': {
@@ -126,6 +140,23 @@ async function apply(database: SQLiteDatabase, event: QueuedEvent, fx: Effects) 
         await database.runAsync('DELETE FROM checklist_logs WHERE item_id = ? AND date = ?', itemId, p.date);
         revoke(fx, await itemPoints(database, itemId));
       }
+      return;
+    }
+    case 'lesson.read': {
+      // Reading counts for the streak (no points), as on the server.
+      recordActivity(fx, day);
+      return;
+    }
+    case 'checklist.delete': {
+      if (p.item_id) await database.runAsync('DELETE FROM habits WHERE id = ?', p.item_id);
+      else if (p.item_client_id) await database.runAsync('DELETE FROM habits WHERE client_id = ?', p.item_client_id);
+      return;
+    }
+    case 'popup.ack': {
+      const popups = await kvGet<Popup[]>('popups', []);
+      const left = popups.filter((popup) => popup.id !== p.popup_id);
+      await kvSet('popups', left);
+      popupsStore.set(left);
       return;
     }
     case 'checklist.create': {
@@ -183,16 +214,20 @@ async function replaceNow(state: LearnerState) {
   const database = await db();
   const fx: Effects = { stats: state.stats };
   const pending = await listQueue();
+  // Pop-ups already answered on this phone but not yet sent stay hidden.
+  const acked = new Set(pending.filter((e) => e.type === 'popup.ack').map((e) => e.payload.popup_id));
+  await kvSet('popups', (state.popups ?? []).filter((popup) => !acked.has(popup.id)));
 
   await database.withTransactionAsync(async () => {
     await database.runAsync('DELETE FROM progress');
     for (const p of state.progress) {
       await database.runAsync(
-        'INSERT INTO progress (lesson_id, completed_at, quiz_score_percent, quiz_passed) VALUES (?, ?, ?, ?)',
+        'INSERT INTO progress (lesson_id, completed_at, quiz_score_percent, quiz_passed, quiz_answers) VALUES (?, ?, ?, ?, ?)',
         p.lesson_id,
         p.completed_at,
         p.quiz_score_percent,
         p.quiz_passed ? 1 : 0,
+        p.quiz_answers ? JSON.stringify(p.quiz_answers) : null,
       );
     }
     await database.runAsync('DELETE FROM checklist_logs');
@@ -216,6 +251,11 @@ async function replaceNow(state: LearnerState) {
   await kvSet('my_posts', state.my_posts);
   await kvSet('my_comments', state.my_comments);
   userStore.set(state.user);
+  await kvSet('notices', state.notices ?? []);
+  await kvSet('features_live', state.features ?? {});
+  noticesStore.set(state.notices ?? []);
+  popupsStore.set(await kvGet<Popup[]>('popups', []));
+  featuresStore.set(state.features ?? {});
   await saveStats(fx.stats);
   bumpData();
 }
@@ -236,17 +276,19 @@ async function clearNow() {
   await database.withTransactionAsync(async () => {
     for (const table of ['progress', 'checklist_logs', 'habits', 'sync_queue', 'posts']) await database.runAsync(`DELETE FROM ${table}`);
     await database.runAsync(
-      "DELETE FROM kv WHERE key IN ('user', 'stats', 'badges_earned', 'my_posts', 'my_comments', 'blocked_user_ids', 'last_sync_at', 'owner_id')",
+      "DELETE FROM kv WHERE key IN ('user', 'stats', 'badges_earned', 'my_posts', 'my_comments', 'blocked_user_ids', 'last_sync_at', 'owner_id', 'notices', 'popups', 'features_live', 'notices_alerted')",
     );
   });
   statsStore.set(EMPTY_STATS);
   userStore.set(null);
+  noticesStore.set([]);
+  popupsStore.set([]);
   bumpData();
 }
 
 // --- Reading -----------------------------------------------------------------
 
-export type ProgressRow = { lesson_id: number; completed_at: string | null; quiz_score_percent: number | null; quiz_passed: number };
+export type ProgressRow = { lesson_id: number; completed_at: string | null; quiz_score_percent: number | null; quiz_passed: number; quiz_answers: string | null };
 
 export async function getProgress(): Promise<Map<number, ProgressRow>> {
   const rows = await (await db()).getAllAsync<ProgressRow>('SELECT * FROM progress');

@@ -1,7 +1,8 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Fragment, useRef, useState } from 'react';
-import { Animated, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Animated, Pressable, ScrollView, View } from 'react-native';
 
+import { useAppSize } from '@/lib/layout';
 import type { Block } from '@/content/types';
 import { useT } from '@/i18n';
 import { useNetwork } from '@/net/network';
@@ -228,7 +229,7 @@ function Disclosure({ title, text }: { title: string; text: string }) {
 function FlipCard({ front, back }: { front: string; back: string }) {
   // Navy front, white back with a gold border (web: .noor-flip), turning over on tap.
   const [flipped, setFlipped] = useState(false);
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const turn = useRef(new Animated.Value(0)).current;
   const flip = () => {
     Animated.timing(turn, { toValue: flipped ? 0 : 1, duration: 450, useNativeDriver: true }).start();
@@ -417,7 +418,7 @@ export function OptionButton({
         borderColor: tone.border,
         backgroundColor: tone.bg,
         opacity: state === 'muted' ? 0.6 : 1,
-        ...(isDark ? {} : { shadowColor: '#0F1B2D', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
+        ...(isDark ? {} : { shadowColor: '#0B2526', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 6 }, elevation: 2 }),
       }}
     >
       {letter ? (

@@ -13,6 +13,7 @@ class UserSummaryResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'muslim_since' => $this->muslim_since,
+            'born_muslim' => (bool) $this->born_muslim,
         ];
     }
 }

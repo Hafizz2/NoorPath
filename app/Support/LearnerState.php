@@ -7,6 +7,8 @@ use App\Http\Resources\CommentResource;
 use App\Http\Resources\CommunityPostResource;
 use App\Models\Badge;
 use App\Models\ChecklistItem;
+use App\Models\Popup;
+use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserChecklistLog;
 
@@ -34,6 +36,7 @@ class LearnerState
             // A city typed in under "Other" stays hidden until reviewed, so it isn't in the app's list.
             'city_name' => $user->city?->getTranslation('name', app()->getLocale()),
             'muslim_since' => $user->muslim_since?->toDateString(),
+            'born_muslim' => (bool) $user->born_muslim,
             'locale' => $user->locale,
             'role' => $user->role,
             'profile_complete' => $user->hasCompletedProfile(),
@@ -47,6 +50,8 @@ class LearnerState
 
         return [
             'user' => self::user($user),
+            // Parts of the app switched on or off in the admin.
+            'features' => Setting::features(),
             'stats' => [
                 'points_total' => (int) $user->points_total,
                 'gems_total' => (int) $user->gems_total,
@@ -54,13 +59,17 @@ class LearnerState
                 'longest_streak_days' => (int) $user->longest_streak_days,
                 'last_activity_date' => $user->last_activity_date?->toDateString(),
             ],
-            'progress' => $user->progress()->get(['lesson_id', 'completed_at', 'quiz_score_percent', 'quiz_passed', 'updated_at'])
+            'progress' => $user->progress()->get(['lesson_id', 'completed_at', 'quiz_score_percent', 'quiz_passed', 'quiz_answers', 'updated_at'])
                 ->map(fn ($p) => [
                     'lesson_id' => $p->lesson_id,
                     'completed_at' => $p->completed_at?->toIso8601String(),
                     'quiz_score_percent' => $p->quiz_score_percent,
                     'quiz_passed' => (bool) $p->quiz_passed,
+                    'quiz_answers' => $p->quiz_answers,
                 ])->values(),
+            // Gifts and messages from the team (newest first), and pop-ups still to show.
+            'notices' => self::notices($user),
+            'popups' => Popup::pendingFor($user),
             'checklist_logs' => UserChecklistLog::where('user_id', $user->id)
                 ->where('log_date', '>=', $since)
                 ->orderBy('log_date')
@@ -85,5 +94,15 @@ class LearnerState
             'today' => LocalDay::today()->toDateString(),
             'timezone' => LocalDay::timezone(),
         ];
+    }
+
+    /** The learner's latest notices (gifts, messages), read or not. */
+    public static function notices(User $user, int $limit = 30): array
+    {
+        return $user->notifications()->latest()->limit($limit)->get()
+            ->filter(fn ($n) => in_array($n->data['kind'] ?? null, ['gift', 'message', 'badge'], true))
+            ->map(fn ($n) => ['id' => $n->id, ...$n->data, 'read' => $n->read_at !== null, 'created_at' => $n->created_at?->toIso8601String()])
+            ->values()
+            ->all();
     }
 }

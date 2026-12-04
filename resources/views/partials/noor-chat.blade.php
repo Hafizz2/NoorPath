@@ -48,7 +48,7 @@
                                 <template x-if="m.total > (m.results || []).length">
                                     <a :href="noorUrl('/search?q=' + encodeURIComponent(m.query))" class="noor-pill-link" style="align-self: flex-start;" x-text="t('See all :count results', { count: m.total })"></a>
                                 </template>
-                                <template x-if="m.mentor">
+                                <template x-if="m.mentor && {{ \App\Models\Setting::mentorsEnabled() ? 'true' : 'false' }}">
                                     <a href="{{ route('mentors') }}" class="noor-pill-link" style="align-self: flex-start;"><x-app-icon name="users" :size="14" /><span>{{ __('Find a mentor') }}</span></a>
                                 </template>
                             </div>

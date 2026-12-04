@@ -572,3 +572,31 @@
         const stroke = size <= 16 ? 2.2 : 1.9;
         return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="${filled ? "none" : "currentColor"}" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: ${color}">${body}</svg>`;
     }
+
+    /*
+     * Typing on a phone: keep the field being typed in visible above the
+     * keyboard (habits, sign-up, stories, chat). The page itself shrinks with
+     * the keyboard (viewport interactive-widget=resizes-content); this scrolls
+     * the focused field into the part still visible.
+     */
+    (function () {
+        function reveal(field) {
+            const vv = window.visualViewport;
+            const rect = field.getBoundingClientRect();
+            const bottom = vv ? vv.height + vv.offsetTop : window.innerHeight;
+            if (rect.bottom > bottom - 16 || rect.top < 72) field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+        document.addEventListener('focusin', function (e) {
+            const field = e.target;
+            if (!field || !field.matches || !field.matches('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, [contenteditable="true"]')) return;
+            // Once the keyboard has opened (and again if it takes longer).
+            setTimeout(function () { reveal(field); }, 320);
+            setTimeout(function () { if (document.activeElement === field) reveal(field); }, 700);
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', function () {
+                const field = document.activeElement;
+                if (field && field.matches && field.matches('input, textarea')) reveal(field);
+            });
+        }
+    })();

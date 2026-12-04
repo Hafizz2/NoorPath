@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { StaticBottomNav } from '@/components/BottomNav';
 import { JourneyMap } from '@/components/JourneyMap';
 import { Empty } from '@/components/ui';
 import { getPath } from '@/content/repo';
@@ -18,5 +19,10 @@ export default function PathScreen() {
 
   if (!data) return <View className="flex-1 bg-np-bg" />;
   if (!data.path) return <Empty icon="map" title={t('Not found.')} />;
-  return <JourneyMap back path={data.path} progress={data.progress} gems={stats.gems_total} initial={(user?.name ?? 'N').slice(0, 1).toUpperCase()} />;
+  return (
+    <View className="flex-1">
+      <JourneyMap back path={data.path} progress={data.progress} gems={stats.gems_total} initial={(user?.name ?? 'N').slice(0, 1).toUpperCase()} />
+      <StaticBottomNav active="journey" />
+    </View>
+  );
 }

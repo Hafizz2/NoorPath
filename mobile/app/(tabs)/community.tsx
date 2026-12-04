@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, Modal, Pressable, RefreshControl, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,10 +10,11 @@ import { PostCard } from '@/components/PostCard';
 import { OfflineNote, Text } from '@/components/ui';
 import type { Post } from '@/content/types';
 import { localeStore, useT } from '@/i18n';
+import { useKeyboardHeight } from '@/lib/keyboard';
 import { createPost } from '@/learner/actions';
 import { userStore } from '@/learner/local';
 import { useData } from '@/lib/useData';
-import { useNetwork } from '@/net/network';
+import { isOnline, useNetwork } from '@/net/network';
 import { fonts } from '@/theme/tokens';
 import { Themed, useTheme } from '@/theme/theme';
 
@@ -38,6 +39,12 @@ export default function Community() {
   useEffect(() => {
     if (online) refreshPosts().catch(() => undefined);
   }, [online]);
+  // Each time the tab is opened with internet: the newest stories and likes.
+  useFocusEffect(
+    useCallback(() => {
+      if (isOnline()) refreshPosts().catch(() => undefined);
+    }, []),
+  );
 
   const shown = useMemo(() => {
     const q = query.trim().toLocaleLowerCase();
@@ -160,7 +167,7 @@ export default function Community() {
           backgroundColor: c.primary,
           alignItems: 'center',
           justifyContent: 'center',
-          shadowColor: '#0F1B2D',
+          shadowColor: '#0B2526',
           shadowOpacity: isDark ? 0.55 : 0.16,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 12 },
@@ -179,6 +186,8 @@ export default function Community() {
 /** "Share your story" bottom sheet (web: the composing panel). Works offline: sent later, then reviewed. */
 function ComposeSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const t = useT();
+  // The sheet rises above the keyboard, so the story being typed stays in view.
+  const keyboardHeight = useKeyboardHeight();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState('');
@@ -192,9 +201,9 @@ function ComposeSheet({ visible, onClose }: { visible: boolean; onClose: () => v
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Themed style={{ flex: 1 }}>
-        <Pressable className="flex-1" style={{ backgroundColor: 'rgba(11,18,32,0.45)' }} onPress={onClose} accessibilityLabel={t('Close')} />
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Themed style={{ flex: 1, paddingBottom: keyboardHeight }}>
+        <Pressable className="flex-1" style={{ backgroundColor: 'rgba(6,27,28,0.45)' }} onPress={onClose} accessibilityLabel={t('Close')} />
         <View className="gap-3.5 border-t border-np-border bg-np-surface px-5 pt-5" style={{ paddingBottom: insets.bottom + 28, borderTopLeftRadius: 16, borderTopRightRadius: 32 }}>
           <View className="h-[5px] w-11 self-center rounded-full bg-np-surface-2" />
           <View className="flex-row items-center justify-between">

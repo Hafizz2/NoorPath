@@ -28,6 +28,7 @@ class AboutAndPickersTest extends TestCase
 
     public function test_pickers_replace_native_selects(): void
     {
+        \App\Models\Setting::put('mentors_enabled', true);
         $user = User::factory()->create(['phone' => '0911', 'city_id' => $this->cityId('Adama'), 'muslim_since' => today()]);
 
         $this->get('/app/register')

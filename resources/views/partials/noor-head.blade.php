@@ -1,9 +1,9 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 {{-- The phone's status bar matches the navy header at the top of every screen. --}}
-<meta name="theme-color" content="#13294B" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14244A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#093D3F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E4446" media="(prefers-color-scheme: dark)">
 <title>@yield('title', 'Rihla')</title>
 
 {{-- Installable app (Android, desktop) and "Add to Home Screen" on iPhone. --}}
@@ -41,7 +41,7 @@
         if (theme === 'light' || theme === 'dark') {
             document.documentElement.setAttribute('data-theme', theme);
             document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-                m.setAttribute('content', theme === 'dark' ? '#14244A' : '#13294B');
+                m.setAttribute('content', theme === 'dark' ? '#0E4446' : '#093D3F');
                 m.removeAttribute('media');
             });
         }

@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Display, Eyebrow, HERO_OVERLAP, HeroChip, HeroPanel, NAV_SPACE, NoorCard, PrimaryButton, Ring } from '@/components/noor';
 import { Text } from '@/components/ui';
 import { localeStore, useT } from '@/i18n';
-import { createHabit, setTask } from '@/learner/actions';
+import { createHabit, deleteHabit, setTask } from '@/learner/actions';
 import { addDays, today } from '@/learner/day';
 import { currentStreak, getHabits, getLogs, statsStore } from '@/learner/local';
 import { tasksFor, type Task } from '@/learner/selectors';
+import { useKeyboardAware } from '@/lib/keyboard';
+import { useSyncRefresh } from '@/sync/engine';
 import { useData } from '@/lib/useData';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
@@ -19,6 +21,9 @@ const MAX_HABITS = 10;
 /** Daily tasks — the web's pages/checklist: ring, week strip, five prayers, habits. Only today can be ticked. */
 export default function Daily() {
   const t = useT();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const keyboard = useKeyboardAware(scrollRef);
+  const refresh = useSyncRefresh();
   const { c } = useTheme();
   const locale = localeStore.use();
   const stats = statsStore.use();
@@ -93,6 +98,12 @@ export default function Daily() {
       });
   };
 
+  const removeHabit = (task: Task) =>
+    Alert.alert(t('Delete this task?'), t('":task" will be removed from your daily list. Days you already ticked keep their points.', { task: task.title }), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Delete'), style: 'destructive', onPress: () => deleteHabit(task) },
+    ]);
+
   const add = async () => {
     if (!title.trim()) return;
     if ((habits?.length ?? 0) >= MAX_HABITS) return Alert.alert(t('You can have up to :count of your own habits.', { count: MAX_HABITS }));
@@ -111,7 +122,15 @@ export default function Daily() {
         : t(':count tasks not done that day', { count: totalCount - doneCount });
 
   return (
-    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      ref={scrollRef}
+      onScroll={keyboard.onScroll}
+      scrollEventThrottle={16}
+      className="flex-1 bg-np-bg"
+      contentContainerStyle={{ paddingBottom: NAV_SPACE + keyboard.bottomInset }}
+      keyboardShouldPersistTaps="handled"
+      refreshControl={<RefreshControl {...refresh} colors={[c.primary]} />}
+    >
       <HeroPanel>
         <View className="flex-row items-start gap-3">
           <View className="min-w-0 flex-1 gap-0.5">
@@ -155,7 +174,7 @@ export default function Daily() {
                   ]}
                 >
                   {isTodayCell ? (
-                    <Text weight="extra" className="text-[13px] text-[#0B1220]">{String(Number(d.slice(8)))}</Text>
+                    <Text weight="extra" className="text-[13px] text-[#061B1C]">{String(Number(d.slice(8)))}</Text>
                   ) : !future && active ? (
                     <Icon name="check" size={14} color={c.heroAccent} />
                   ) : null}
@@ -235,6 +254,17 @@ export default function Daily() {
                 >
                   <Icon name="book-open" size={15} color={c.accentText} />
                   <Text weight="extra" className="text-[13px] text-np-accent-text">{t('Read')}</Text>
+                </Pressable>
+              ) : null}
+              {item.is_custom ? (
+                <Pressable
+                  onPress={() => removeHabit(item)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t('Delete :task', { task: item.title })}
+                  hitSlop={6}
+                  className="h-10 w-10 items-center justify-center rounded-xl bg-np-danger-soft"
+                >
+                  <Icon name="trash" size={17} color={c.danger} />
                 </Pressable>
               ) : null}
             </View>

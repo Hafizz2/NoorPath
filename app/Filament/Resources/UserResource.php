@@ -68,7 +68,9 @@ class UserResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with('city')
-                ->withCount(['progress as lessons_done' => fn ($q) => $q->whereNotNull('completed_at')]))
+                ->withCount(['progress as lessons_done' => fn ($q) => $q->whereNotNull('completed_at')])
+                // When their phone app last sent anything (an old date while they say they use the app: it isn't syncing).
+                ->withMax('syncEvents as last_app_sync', 'created_at'))
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->description(fn (User $record) => $record->phone ?: $record->email)
@@ -87,6 +89,7 @@ class UserResource extends Resource
                     ->state(fn (User $record) => $record->currentStreak())
                     ->icon('heroicon-m-fire')
                     ->color(fn (int $state) => $state >= 7 ? 'warning' : 'gray'),
+                Tables\Columns\TextColumn::make('last_app_sync')->label('Last app sync')->since()->sortable()->placeholder('—')->toggleable(),
                 Tables\Columns\TextColumn::make('lessons_done')->label('Lessons')->sortable(),
                 Tables\Columns\TextColumn::make('points_total')->label('Points')->sortable(),
                 Tables\Columns\TextColumn::make('gems_total')->label('Gems')->sortable(),

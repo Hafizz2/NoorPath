@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { useAppSize } from '@/lib/layout';
 import type { PathData } from '@/content/types';
 import { localeStore, useT } from '@/i18n';
 import type { ProgressRow } from '@/learner/local';
@@ -83,7 +84,7 @@ export function JourneyMap({
   const { c } = useTheme();
   const shadow = useCardShadow();
   const insets = useSafeAreaInsets();
-  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const { width: screenWidth, height: screenHeight } = useAppSize();
   const trackWidth = Math.max(280, Math.min(480, screenWidth) - 32);
   const scroller = useRef<ScrollViewInstance>(null);
   const [heroHeight, setHeroHeight] = useState(0);
@@ -275,7 +276,7 @@ export function JourneyMap({
 
       {/* "You stopped here — Resume" */}
       {bar ? (
-        <View className="absolute flex-row items-center gap-3 border border-np-border bg-np-surface" style={[{ left: 16, right: 16, bottom: insets.bottom + (back ? 18 : 102), paddingVertical: 10, paddingRight: 10, paddingLeft: 14, borderRadius: 16 }, shadow]}>
+        <View className="absolute flex-row items-center gap-3 border border-np-border bg-np-surface" style={[{ left: 16, right: 16, bottom: insets.bottom + 102, paddingVertical: 10, paddingRight: 10, paddingLeft: 14, borderRadius: 16 }, shadow]}>
           <View className="min-w-0 flex-1 gap-0.5">
             <Text weight="bold" className="text-[12px] text-np-primary-text">{bar.eyebrow}</Text>
             <Text weight="extra" numberOfLines={1} className="text-[15px]">{bar.title}</Text>
@@ -330,7 +331,7 @@ function MapNodeView({ node, index, px, clamp, initial }: { node: MapNode; index
         >
           <Text weight="display" style={{ fontSize: 22 }} className="text-np-on-primary">{String(index + 1)}</Text>
           <View className="absolute items-center justify-center rounded-full bg-np-accent" style={{ right: -6, top: -6, width: 24, height: 24, borderWidth: 2, borderColor: c.bg }}>
-            <Icon name="check" size={12} color="#0B1220" />
+            <Icon name="check" size={12} color="#061B1C" />
           </View>
         </Pressable>
         <View className="absolute flex-row items-center justify-center border border-np-border bg-np-surface" style={{ left: px(node.x) - 31, top: node.y + 54, width: 62, height: 22, borderRadius: 999, gap: 1, zIndex: 3 }}>

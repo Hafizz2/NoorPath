@@ -65,6 +65,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     Route::post('/me/profile', [AuthController::class, 'updateProfile']);
 
     Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete']);
+    Route::post('/lessons/{lesson}/read', [LessonController::class, 'read']);
     Route::post('/questions/{question}/check', [LessonController::class, 'checkAnswer']);
     Route::post('/lessons/{lesson}/quiz/submit', [LessonController::class, 'submitQuiz']);
 
@@ -77,13 +78,20 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
 
     Route::get('/checklist/today', [ChecklistController::class, 'today']);
     Route::post('/checklist/{item}/toggle', [ChecklistController::class, 'toggle']);
+    Route::delete('/checklist/{item}', [ChecklistController::class, 'destroy']);
 
     Route::post('/push/subscribe', [NotificationController::class, 'subscribe']);
     Route::post('/push/unsubscribe', [NotificationController::class, 'unsubscribe']);
+    Route::post('/push/devices', [NotificationController::class, 'registerDevice']);
+    Route::delete('/push/devices', [NotificationController::class, 'forgetDevice']);
     Route::get('/me/reminders', [NotificationController::class, 'reminders']);
     Route::post('/me/reminders', [NotificationController::class, 'updateReminders']);
     Route::get('/me/notices', [NotificationController::class, 'notices']);
     Route::post('/me/notices/{id}/read', [NotificationController::class, 'readNotice']);
+    Route::get('/me/inbox', [NotificationController::class, 'inbox']);
+    Route::post('/me/inbox/read-all', [NotificationController::class, 'readAllNotices']);
+    Route::get('/popups', [NotificationController::class, 'popups']);
+    Route::post('/popups/{popup}/ack', [NotificationController::class, 'acknowledgePopup']);
 
     Route::post('/community/posts', [CommunityPostController::class, 'store']);
     Route::post('/community/posts/{post}/like', [CommunityPostController::class, 'toggleLike']);

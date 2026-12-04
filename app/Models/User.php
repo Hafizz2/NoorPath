@@ -41,6 +41,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
         'locale',
         'journey_stage',
         'muslim_since',
+        'born_muslim',
         'gems_total',
     ];
 
@@ -69,6 +70,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
             'last_reminded_on' => 'date',
             'reminders_enabled' => 'boolean',
             'muslim_since' => 'date',
+            'born_muslim' => 'boolean',
         ];
     }
 
@@ -102,7 +104,7 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
      */
     public function hasCompletedProfile(): bool
     {
-        return filled($this->phone) && $this->city_id !== null && $this->muslim_since !== null;
+        return filled($this->phone) && $this->city_id !== null && ($this->muslim_since !== null || $this->born_muslim);
     }
 
     public function city(): BelongsTo
@@ -155,6 +157,12 @@ class User extends Authenticatable implements FilamentUser, HasLocalePreference,
     public function pushSubscriptions(): HasMany
     {
         return $this->hasMany(PushSubscription::class);
+    }
+
+    /** The phone app's synced actions (POST /api/v1/sync). */
+    public function syncEvents(): HasMany
+    {
+        return $this->hasMany(SyncEvent::class);
     }
 
     /** Which phones to notify (Laravel's notification routing for the web push channel). */

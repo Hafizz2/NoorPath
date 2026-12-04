@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '409', 'icon' => 'refresh', 'title' => __('Something changed in the meantime'), 'text' => __('This was changed somewhere else while you were here. Reload the page and try again.'), 'retry' => true])

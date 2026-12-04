@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
+import { StaticBottomNav } from '@/components/BottomNav';
 import { Icon } from '@/components/Icon';
 import { Picture } from '@/components/media';
-import { Display, HERO_OVERLAP, HeroButton, HeroPanel, NoorCard, Track } from '@/components/noor';
+import { Display, HERO_OVERLAP, HeroButton, HeroPanel, NAV_SPACE, NoorCard, Track } from '@/components/noor';
 import { Text } from '@/components/ui';
 import { useT } from '@/i18n';
 import { pathsWithProgress } from '@/learner/selectors';
@@ -17,7 +18,8 @@ export default function Courses() {
   const paths = useData(pathsWithProgress);
 
   return (
-    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: 40 }}>
+    <View className="flex-1 bg-np-bg">
+    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }}>
       <HeroPanel>
         <View className="flex-row items-center gap-2.5">
           <HeroButton icon="chevron-left" label={t('Back to home')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} />
@@ -40,5 +42,7 @@ export default function Courses() {
         ))}
       </View>
     </ScrollView>
+    <StaticBottomNav active="journey" />
+    </View>
   );
 }

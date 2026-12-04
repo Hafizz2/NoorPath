@@ -19,7 +19,7 @@
         @else
             {{-- No screenshot yet: the logo and the caption on the app's colours. --}}
             <div class="lp-screen-empty" role="img" aria-label="{{ $alt }}">
-                @include('partials.rihla-logo', ['size' => 64])
+                @include('partials.rihla-logo', ['size' => 48])
                 <span>{{ $alt }}</span>
             </div>
         @endif

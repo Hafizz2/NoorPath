@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/Logo';
 import { OfflineError } from '@/api/client';
 import { install, StorageFullError, type InstallProgress } from '@/content/installer';
 import { startContentUpdates } from '@/content/updates';
@@ -70,7 +70,7 @@ export default function Setup() {
   return (
     <View className="flex-1 bg-np-hero px-6" style={{ paddingTop: insets.top + 40, paddingBottom: insets.bottom + 24 }}>
       <View className="flex-1 justify-center gap-8">
-        <Image source={require('../assets/logo.png')} style={{ width: 88, height: 88 }} />
+        <Logo height={64} onHero />
         <View className="gap-2">
           <Text weight="extra" className="text-[28px] leading-[34px] text-white" accessibilityRole="header">
             {t('Setting up Rihla…')}
@@ -95,7 +95,7 @@ export default function Setup() {
             return (
               <View key={step.key} className="flex-row items-center gap-3">
                 <View className={`h-7 w-7 items-center justify-center rounded-full ${state === 'done' ? 'bg-np-hero-accent' : 'bg-white/10'}`}>
-                  {state === 'done' ? <Icon name="check" size={16} color="#0B1220" /> : <View className={`h-2 w-2 rounded-full ${state === 'active' ? 'bg-np-hero-accent' : 'bg-white/30'}`} />}
+                  {state === 'done' ? <Icon name="check" size={16} color="#061B1C" /> : <View className={`h-2 w-2 rounded-full ${state === 'active' ? 'bg-np-hero-accent' : 'bg-white/30'}`} />}
                 </View>
                 <Text weight={state === 'active' ? 'extra' : 'regular'} className={`text-[15px] ${state === 'waiting' ? 'text-white/50' : 'text-white'}`}>
                   {step.label}

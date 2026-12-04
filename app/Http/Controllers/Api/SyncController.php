@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\CommunityPost;
 use App\Models\ContentReport;
 use App\Models\Lesson;
+use App\Models\Popup;
 use App\Models\SyncEvent;
 use App\Models\User;
 use App\Services\LearnerActions;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Sanctum\PersonalAccessToken;
+use Throwable;
 
 /**
  * POST /api/v1/sync — the phone app's offline actions, sent in a batch.
@@ -45,8 +47,8 @@ class SyncController extends Controller
 
     public const MAX_DAYS_BACK = 30;
 
-    public const TYPES = ['lesson.complete', 'quiz.submit', 'checklist.set', 'checklist.create',
-        'post.create', 'comment.create', 'post.like', 'report.create', 'user.block'];
+    public const TYPES = ['lesson.complete', 'lesson.read', 'quiz.submit', 'checklist.set', 'checklist.create', 'checklist.delete',
+        'post.create', 'comment.create', 'post.like', 'report.create', 'user.block', 'popup.ack'];
 
     /** A fresh token is handed out when the current one has fewer days than this left. */
     private const RENEW_TOKEN_DAYS = 30;
@@ -104,6 +106,13 @@ class SyncController extends Controller
                     [$status, $result] = ['rejected', ['message' => collect($e->errors())->flatten()->first(), 'code' => 422]];
                 } catch (ModelNotFoundException) {
                     [$status, $result] = ['rejected', ['message' => __('Not found.'), 'code' => 404]];
+                } catch (QueryException $e) {
+                    throw $e; // the database had a moment: the phone sends it again later
+                } catch (Throwable $e) {
+                    // A bug must not block the phone's queue for ever (the learner's
+                    // later actions wait behind this one): log it, answer, move on.
+                    report($e);
+                    [$status, $result] = ['rejected', ['message' => __('Something went wrong on our side. Please try again later.'), 'code' => 500]];
                 }
 
                 return SyncEvent::create([
@@ -138,6 +147,11 @@ class SyncController extends Controller
 
                 return $this->actions->completeLesson($user, $this->publishedLesson($p['lesson_id']), $day);
 
+            case 'lesson.read':
+                $p = $this->validate($payload, ['lesson_id' => ['required', 'integer']]);
+
+                return $this->actions->readLesson($user, $this->publishedLesson($p['lesson_id']), $day);
+
             case 'quiz.submit':
                 $p = $this->validate($payload, [
                     'lesson_id' => ['required', 'integer'],
@@ -163,6 +177,20 @@ class SyncController extends Controller
                 $p = $this->validate($payload, ['title' => ['required', 'string', 'max:255']]);
 
                 return ['item' => LearnerActions::habitResource($this->actions->createHabit($user, $p['title']))->resolve()];
+
+            case 'checklist.delete':
+                $p = $this->validate($payload, [
+                    'item_id' => ['required_without:item_client_id', 'nullable', 'integer'],
+                    'item_client_id' => ['required_without:item_id', 'nullable', 'uuid'],
+                ]);
+
+                return $this->actions->deleteHabit($user, ChecklistItem::findOrFail($p['item_id'] ?? $this->habitMadeOffline($user, $p['item_client_id'])));
+
+            case 'popup.ack':
+                $p = $this->validate($payload, ['popup_id' => ['required', 'integer']]);
+                Popup::findOrFail($p['popup_id'])->acknowledge($user, 'app', $at);
+
+                return ['popup_id' => $p['popup_id']];
 
             case 'post.create':
                 $p = $this->validate($payload, [

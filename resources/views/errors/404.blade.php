@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '404', 'icon' => 'map', 'title' => __('This page could not be found'), 'text' => __('The link may be old, or the page has moved. Let us take you back to your journey.')])

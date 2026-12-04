@@ -48,9 +48,9 @@ export default function Complete() {
   return (
     <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }}>
       <HeroPanel variant="flat" style={{ alignItems: 'center', gap: 12, paddingTop: insets.top + 36 }}>
-        <View className="h-[104px] w-[104px] items-center justify-center rounded-full" style={{ borderWidth: 1.5, borderColor: 'rgba(212,166,70,0.45)' }}>
+        <View className="h-[104px] w-[104px] items-center justify-center rounded-full" style={{ borderWidth: 1.5, borderColor: 'rgba(212,168,94,0.45)' }}>
           <View className="h-[76px] w-[76px] items-center justify-center rounded-full" style={{ backgroundColor: passed ? c.heroAccent : 'rgba(255,255,255,0.85)' }}>
-            <Icon name={passed ? 'check' : 'refresh'} size={passed ? 34 : 30} color="#0B1220" />
+            <Icon name={passed ? 'check' : 'refresh'} size={passed ? 34 : 30} color="#061B1C" />
           </View>
         </View>
         <Eyebrow onHero>{eyebrow}</Eyebrow>

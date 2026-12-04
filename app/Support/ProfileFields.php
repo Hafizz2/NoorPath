@@ -19,9 +19,11 @@ class ProfileFields
             // A city from the list, or "Other" with the city typed in (city_other).
             'city_id' => ['required_without:city_other', 'nullable', 'integer', Rule::exists('cities', 'id')->where('is_active', true)],
             'city_other' => ['required_without:city_id', 'nullable', 'string', 'min:2', 'max:60'],
-            'shahada_date' => ['required_without:islam_amount', 'nullable', 'date', 'before_or_equal:today', 'after_or_equal:1900-01-01'],
+            // "Muslim since birth": then there is no shahada date to ask for.
+            'born_muslim' => ['nullable', 'boolean'],
+            'shahada_date' => ['exclude_if:born_muslim,1,true,on', 'required_without:islam_amount', 'nullable', 'date', 'before_or_equal:today', 'after_or_equal:1900-01-01'],
             // Older app versions send "how long have you been Muslim" instead of the date.
-            'islam_amount' => ['required_without:shahada_date', 'nullable', 'integer', 'min:0', 'max:100'],
+            'islam_amount' => ['exclude_if:born_muslim,1,true,on', 'required_without:shahada_date', 'nullable', 'integer', 'min:0', 'max:100'],
             'islam_unit' => ['required_with:islam_amount', 'nullable', 'in:months,years'],
         ];
     }
@@ -51,9 +53,19 @@ class ProfileFields
         ]))->id;
     }
 
-    /** The day they became Muslim: the date they picked, or worked out from "10 years". */
-    public static function muslimSince(array $data): Carbon
+    /** Whether they ticked "Muslim since birth". */
+    public static function bornMuslim(array $data): bool
     {
+        return filter_var($data['born_muslim'] ?? false, FILTER_VALIDATE_BOOLEAN);
+    }
+
+    /** The day they became Muslim: the date they picked, worked out from "10 years", or none (Muslim since birth). */
+    public static function muslimSince(array $data): ?Carbon
+    {
+        if (self::bornMuslim($data)) {
+            return null;
+        }
+
         if (! empty($data['shahada_date'])) {
             return Carbon::parse($data['shahada_date'])->startOfDay();
         }

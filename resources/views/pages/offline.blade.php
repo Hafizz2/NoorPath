@@ -5,7 +5,7 @@
 {{-- Shown by the service worker (public/sw.js) for a page that was never opened or downloaded while online. --}}
 @section('content')
 <div style="box-sizing: border-box; min-height: 100vh; padding: 32px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center;">
-    @include('partials.rihla-logo', ['size' => 110])
+    @include('partials.rihla-logo', ['size' => 72])
     <span class="noor-icon-tile" style="width: 56px; height: 56px; border-radius: 18px;"><x-app-icon name="wifi-off" :size="26" /></span>
     <div style="display: flex; flex-direction: column; gap: 8px; max-width: 320px;">
         <h1 class="noor-display" style="margin: 0; font-size: 24px;">{{ __('You are offline') }}</h1>

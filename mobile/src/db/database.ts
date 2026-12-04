@@ -35,6 +35,8 @@ const MIGRATIONS: string[] = [
 
   CREATE TABLE posts (id INTEGER PRIMARY KEY NOT NULL, json TEXT NOT NULL, ord INTEGER NOT NULL DEFAULT 0, detail INTEGER NOT NULL DEFAULT 0);
   `,
+  // 2: the learner's last quiz answers (JSON, question id → answer), for "Review".
+  `ALTER TABLE progress ADD COLUMN quiz_answers TEXT;`,
 ];
 
 let opening: Promise<SQLite.SQLiteDatabase> | null = null;

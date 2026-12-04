@@ -153,7 +153,8 @@ Route::prefix('app')->group(function () {
         Route::get('/profile/edit', [AuthController::class, 'showEditProfile'])->name('profile.edit');
         Route::post('/profile/edit', [AuthController::class, 'updateProfile'])->name('profile.update');
         Route::get('/checklist', fn () => view('pages.checklist'))->name('checklist');
-        Route::get('/mentors', fn () => view('pages.mentors'))->name('mentors');
+        Route::view('/notifications', 'pages.notifications')->name('notifications');
+        Route::get('/mentors', fn () => \App\Models\Setting::mentorsEnabled() ? view('pages.mentors') : abort(404))->name('mentors');
     });
 });
 

@@ -66,4 +66,10 @@ class ChecklistController extends Controller
 
         return response()->json($result);
     }
+
+    /** Removes one of the learner's own habits. */
+    public function destroy(Request $request, ChecklistItem $item)
+    {
+        return response()->json($this->actions->deleteHabit($request->user(), $item));
+    }
 }

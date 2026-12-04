@@ -111,6 +111,13 @@
                         <span x-text="t('Read')"></span>
                     </a>
                 </template>
+                {{-- Their own tasks can be removed. --}}
+                <template x-if="item.is_custom">
+                    <button type="button" @click="removeTask(item)" :aria-label="t('Delete :task', { task: item.title })"
+                            style="flex-shrink: 0; width: 40px; height: 40px; border: 0; border-radius: 12px; background: var(--np-danger-soft); color: var(--np-danger); display: grid; place-items: center; cursor: pointer;">
+                        <x-app-icon name="trash" :size="17" />
+                    </button>
+                </template>
             </div>
         </template>
     </section>
@@ -166,7 +173,7 @@
                 const base = 'width: 30px; height: 30px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800;';
                 const isSelected = dateStr === this.selectedDate;
                 const ring = isSelected ? ' box-shadow: 0 0 0 2px var(--np-hero), 0 0 0 4px var(--np-hero-accent);' : '';
-                if (dateStr === this.todayStr) return base + ' background: var(--np-hero-accent); color: #0B1220;' + ring;
+                if (dateStr === this.todayStr) return base + ' background: var(--np-hero-accent); color: #061B1C;' + ring;
                 if (isFuture) return base + ' border: 1.5px dashed rgba(255,255,255,0.28);';
                 if (this.activeDates.includes(dateStr)) return base + ' background: rgba(255,255,255,0.14); color: var(--np-hero-accent);' + ring;
                 return base + ' border: 1.5px solid rgba(255,255,255,0.2);' + ring;
@@ -219,6 +226,17 @@
                 item.completed_today = res.completed;
                 if (res.completed && !this.activeDates.includes(this.todayStr)) {
                     this.activeDates.push(this.todayStr);
+                }
+            },
+            async removeTask(item) {
+                if (!confirm(t('":task" will be removed from your daily list. Days you already ticked keep their points.', { task: item.title }))) return;
+                const index = this.items.indexOf(item);
+                this.items = this.items.filter(i => i !== item);
+                try {
+                    await apiFetch('/api/v1/checklist/' + item.id, { method: 'DELETE', offline: { deleted: true } });
+                } catch (e) {
+                    this.items.splice(index, 0, item);
+                    alert(noorErrorMessage(e));
                 }
             },
             async addTask() {

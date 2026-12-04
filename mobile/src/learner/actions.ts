@@ -31,6 +31,16 @@ export const setTask = (item: { id: number; client_id?: string | null }, date: s
 
 export const createHabit = (title: string) => act('checklist.create', { title: title.trim() });
 
+/** Removes one of the learner's own habits (own habits made offline are named by their client id). */
+export const deleteHabit = (item: { id: number; client_id?: string | null }) =>
+  act('checklist.delete', item.id > 0 ? { item_id: item.id } : { item_client_id: item.client_id });
+
+/** Read a lesson to the end: counts for today's streak (its quiz may come later). */
+export const readLesson = (lessonId: number) => act('lesson.read', { lesson_id: lessonId });
+
+/** "OK" on a pop-up message; the admin sees how many learners saw it. */
+export const acknowledgePopup = (popupId: number) => act('popup.ack', { popup_id: popupId });
+
 export const createPost = (post: { body: string; title?: string; tag?: string | null }) =>
   act('post.create', { body: post.body.trim(), title: post.title?.trim() || null, tag: post.tag ?? null });
 

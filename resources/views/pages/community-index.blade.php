@@ -57,9 +57,8 @@
             <p style="margin: 0; font-size: 15px; line-height: 1.5;" x-text="post.body"></p>
             <img loading="lazy" decoding="async" x-show="post.image" :src="post.image" style="width: 100%; height: 150px; object-fit: cover; border-radius: 16px; display: block;">
             <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--np-border); padding-top: 10px;">
-                <button type="button" @click="toggleLike(post)" :aria-pressed="post.liked_by_me" aria-label="{{ __('Like') }}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: var(--np-surface-2); color: var(--np-text); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">
-                    <x-app-icon name="heart" :size="20" ::fill="post.liked_by_me ? 'currentColor' : 'none'" x-show="post.liked_by_me" style="color: var(--np-heart)" />
-                    <x-app-icon name="heart" :size="20" x-show="!post.liked_by_me" style="color: var(--np-text)" />
+                <button type="button" @click="toggleLike(post)" :aria-pressed="post.liked_by_me" aria-label="{{ __('Like') }}" class="noor-like-btn" :class="{ liked: post.liked_by_me }">
+                    <span :class="{ 'noor-like-pop': post.liked_by_me }" style="display: grid;"><x-app-icon name="heart" :size="20" ::fill="post.liked_by_me ? 'currentColor' : 'none'" /></span>
                     <span x-text="post.likes_count"></span>
                 </button>
                 <div style="flex-grow: 1;"></div>
@@ -155,6 +154,7 @@
             postMeta(post) {
                 const since = post.user.muslim_since ? new Date(post.user.muslim_since).getFullYear() : null;
                 const timeAgo = this.timeAgo(post.created_at);
+                if (post.user.born_muslim) return t('Muslim since birth') + ' · ' + timeAgo;
                 return since ? t('Muslim since :year', { year: since }) + ' · ' + timeAgo : timeAgo;
             },
             timeAgo(dateStr) {

@@ -42,6 +42,18 @@ class Setting extends Model
         static::updateOrCreate(['key' => $key], ['value' => $value]);
     }
 
+    /** "Find a mentor" in the web app and the phone app: switched on in the admin (Settings → Help & support). Off by default. */
+    public static function mentorsEnabled(): bool
+    {
+        return (bool) static::get('mentors_enabled', false);
+    }
+
+    /** Parts of the apps the team can switch on and off. */
+    public static function features(): array
+    {
+        return ['mentors' => static::mentorsEnabled()];
+    }
+
     /** Help & support contacts, as the apps show them. Telegram without "@"; phone as typed. */
     public static function support(): array
     {

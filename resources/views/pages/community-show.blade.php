@@ -29,8 +29,8 @@
                 <p style="margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-line;" x-text="post.body"></p>
                 <img loading="lazy" decoding="async" x-show="post.image" :src="post.image" style="width: 100%; height: 180px; object-fit: cover; border-radius: 16px; display: block;">
                 <div style="display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--np-border); padding-top: 10px;">
-                    <button type="button" @click="toggleLike()" :disabled="!isAuthed" :aria-pressed="post.liked_by_me" aria-label="{{ __('Like') }}" style="height: 40px; padding: 0 14px; border-radius: 12px; border: none; background: var(--np-surface-2); color: var(--np-text); display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">
-                        <x-app-icon name="heart" :size="20" ::fill="post.liked_by_me ? 'currentColor' : 'none'" style="color: var(--np-heart)" />
+                    <button type="button" @click="toggleLike()" :disabled="!isAuthed" :aria-pressed="post.liked_by_me" aria-label="{{ __('Like') }}" class="noor-like-btn" :class="{ liked: post.liked_by_me }">
+                        <span :class="{ 'noor-like-pop': post.liked_by_me }" style="display: grid;"><x-app-icon name="heart" :size="20" ::fill="post.liked_by_me ? 'currentColor' : 'none'" /></span>
                         <span x-text="post.likes_count"></span>
                     </button>
                 </div>
@@ -63,6 +63,7 @@
             },
             postMeta() {
                 const since = this.post.user.muslim_since ? new Date(this.post.user.muslim_since).getFullYear() : null;
+                if (this.post.user.born_muslim) return t('Muslim since birth');
                 return since ? t('Muslim since :year', { year: since }) : '';
             },
             async toggleLike() {

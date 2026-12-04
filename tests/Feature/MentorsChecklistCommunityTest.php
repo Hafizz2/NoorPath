@@ -21,6 +21,7 @@ class MentorsChecklistCommunityTest extends TestCase
 
     public function test_signed_in_users_see_active_mentors_and_their_cities(): void
     {
+        \App\Models\Setting::put('mentors_enabled', true);
         Mentor::create(['name' => 'Ahmed', 'phone' => '+251911111111', 'city_id' => $this->cityId('Adama'), 'address' => 'Posta Bet']);
         Mentor::create(['name' => 'Fatuma', 'phone' => '+251922222222', 'city_id' => $this->cityId('Addis Ababa'), 'address' => 'Piassa']);
         Mentor::create(['name' => 'Hidden', 'phone' => '0933', 'city_id' => $this->cityId('Hawassa'), 'is_active' => false]);
@@ -40,6 +41,7 @@ class MentorsChecklistCommunityTest extends TestCase
 
     public function test_mentors_page_is_linked_from_profile(): void
     {
+        \App\Models\Setting::put('mentors_enabled', true);
         $this->get('/app/mentors')->assertRedirect(route('login'));
 
         $user = $this->user();

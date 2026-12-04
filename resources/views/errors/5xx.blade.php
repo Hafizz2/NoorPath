@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '5xx', 'icon' => 'cloud-off', 'title' => __('Something went wrong on our side'), 'text' => __('It is not your fault. We have been told about it — please try again in a little while.'), 'retry' => true])

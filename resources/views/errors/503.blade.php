@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '503', 'icon' => 'settings', 'title' => __('Rihla is being updated'), 'text' => __('We are making Rihla better. Please come back in a few minutes.'), 'retry' => true])

@@ -98,7 +98,7 @@ class OfflineAppTest extends TestCase
         $this->get('/app/sw.js')->assertOk()
             ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
             ->assertHeader('Service-Worker-Allowed', '/app')
-            ->assertSee("const VERSION = 'v6'", false)
+            ->assertSee("const VERSION = 'v7'", false)
             ->assertSee('movePagesUnderApp', false);
         $this->assertStringContainsString('no-cache', $this->get('/app/sw.js')->headers->get('Cache-Control'));
 

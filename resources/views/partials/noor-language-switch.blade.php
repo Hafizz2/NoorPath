@@ -1,4 +1,4 @@
-{{-- Compact language picker for guests (login / sign-up). Inside the navy panel it is see-through. --}}
+{{-- Compact language picker for guests (login / sign-up). Inside the teal panel it is see-through. --}}
 <form method="POST" action="{{ route('locale.update') }}" class="noor-lang-switch" style="margin: 0; display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px;" aria-label="{{ __('Language') }}">
     @csrf
     @foreach (\App\Support\Languages::all() as $code => $name)

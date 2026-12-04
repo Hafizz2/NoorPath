@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Picture } from '@/components/media';
@@ -8,18 +8,22 @@ import { Text } from '@/components/ui';
 import { todaysReminder } from '@/content/reminders';
 import { getAnnouncements, getGuides, getLesson } from '@/content/repo';
 import { useT } from '@/i18n';
-import { currentStreak, statsStore, userStore } from '@/learner/local';
+import { currentStreak, featuresStore, noticesStore, statsStore, userStore } from '@/learner/local';
 import { nextLesson, pathsWithProgress } from '@/learner/selectors';
 import { useData } from '@/lib/useData';
+import { useSyncRefresh } from '@/sync/engine';
 import { useTheme } from '@/theme/theme';
 
 /** Home — the web app's home page (resources/views/pages/home.blade.php). */
 export default function Home() {
   const t = useT();
   const { c } = useTheme();
+  const refresh = useSyncRefresh();
   const shadow = useCardShadow();
   const user = userStore.use();
   const stats = statsStore.use();
+  const features = featuresStore.use();
+  const unread = noticesStore.use().filter((n) => !n.read).length;
   const next = useData(async () => {
     const lesson = await nextLesson();
     return lesson ? { ...lesson, cover: (await getLesson(lesson.id))?.cover_image_url ?? null } : null;
@@ -36,11 +40,14 @@ export default function Home() {
     { label: t('Courses'), icon: 'graduation-cap', go: () => router.push('/courses') },
     { label: t('Daily'), icon: 'square-check', go: () => router.push('/(tabs)/daily') },
     { label: t('Guides'), icon: 'book-open', go: () => router.push('/guides') },
-    { label: t('Mentors'), icon: 'message-circle', go: () => router.push('/mentors') },
+    // Mentors only while switched on in the admin; otherwise Search keeps the row of four.
+    features.mentors
+      ? { label: t('Mentors'), icon: 'message-circle', go: () => router.push('/mentors') }
+      : { label: t('Search'), icon: 'search', go: () => router.push('/search') },
   ];
 
   return (
-    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }}>
+    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }} refreshControl={<RefreshControl {...refresh} colors={[c.primary]} progressViewOffset={8} />}>
       <HeroPanel>
         <View className="flex-row items-center gap-3">
           <Pressable
@@ -49,14 +56,21 @@ export default function Home() {
             accessibilityLabel={t('Profile')}
             className="h-11 w-11 items-center justify-center rounded-full bg-np-hero-accent"
           >
-            <Text weight="extra" className="text-[17px] text-[#0B1220]">{(user?.name ?? '?').slice(0, 1).toUpperCase()}</Text>
+            <Text weight="extra" className="text-[17px] text-[#061B1C]">{(user?.name ?? '?').slice(0, 1).toUpperCase()}</Text>
           </Pressable>
           <View className="min-w-0 flex-1">
             <Text weight="bold" className="text-[13px] text-np-hero-accent">{t('Assalamu alaikum')}</Text>
             <Display size={20} numberOfLines={1} className="text-np-on-hero">{user?.name ?? ''}</Display>
           </View>
           <HeroChip icon="flame">{currentStreak(stats)}</HeroChip>
-          <HeroButton icon="search" iconSize={20} label={t('Ask Rihla')} onPress={() => router.push('/chat')} />
+          <View>
+            <HeroButton icon="bell" iconSize={20} label={unread ? t(':count new notifications', { count: unread }) : t('Notifications')} onPress={() => router.push('/inbox')} />
+            {unread ? (
+              <View pointerEvents="none" className="absolute -right-0.5 -top-0.5 h-5 min-w-5 items-center justify-center rounded-full border-2 border-np-hero bg-np-danger px-1">
+                <Text weight="extra" className="text-[10px] text-white">{unread > 9 ? '9+' : unread}</Text>
+              </View>
+            ) : null}
+          </View>
         </View>
         <Text weight="display" style={{ fontSize: 30, lineHeight: 36 }} className="text-np-on-hero">
           {t('Your journey,')}
@@ -185,7 +199,7 @@ export default function Home() {
                 <NoorCard key={a.id} style={{ width: 240, overflow: 'hidden' }}>
                   <View>
                     <CoverOrPlaceholder src={a.image} width={240} height={110} />
-                    <View className="absolute left-2.5 top-2.5 h-6 flex-row items-center gap-1 rounded-full px-2.5" style={{ backgroundColor: 'rgba(11,18,32,0.55)' }}>
+                    <View className="absolute left-2.5 top-2.5 h-6 flex-row items-center gap-1 rounded-full px-2.5" style={{ backgroundColor: 'rgba(6,27,28,0.55)' }}>
                       <Icon name="megaphone" size={12} color="#FFFFFF" />
                       <Text weight="extra" className="text-[10.5px] uppercase tracking-[0.5px] text-white">{t('Announcement')}</Text>
                     </View>

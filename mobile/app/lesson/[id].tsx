@@ -10,13 +10,23 @@ import { Display, Eyebrow, HeroPanel, NoorCard, PrimaryButton, useCardShadow } f
 import { Empty, Text } from '@/components/ui';
 import { getLesson } from '@/content/repo';
 import { useT } from '@/i18n';
-import { completeLesson } from '@/learner/actions';
+import { completeLesson, readLesson } from '@/learner/actions';
+import { today } from '@/learner/day';
 import { getProgress } from '@/learner/local';
 import { useData } from '@/lib/useData';
 import { useTheme } from '@/theme/theme';
 import { FloatingBack } from '@/components/FloatingBack';
 
-/** A lesson (web: pages/lesson-show), read from the phone. */
+/** Lessons already counted as read today (once a day each is enough for the streak). */
+const readToday = new Set<string>();
+const markRead = (lessonId: number) => {
+  const key = `${today()}:${lessonId}`;
+  if (readToday.has(key)) return;
+  readToday.add(key);
+  readLesson(lessonId).catch(() => readToday.delete(key));
+};
+
+/** A lesson (web: pages/lesson-show), read from the phone. Reading to the end counts for the streak. */
 export default function LessonScreen() {
   const t = useT();
   const { c } = useTheme();
@@ -50,7 +60,14 @@ export default function LessonScreen() {
 
   return (
     <View className="flex-1 bg-np-bg">
-      <ScrollView contentContainerStyle={{ paddingBottom: 130 }}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: 130 }}
+        scrollEventThrottle={200}
+        onScroll={({ nativeEvent: e }) => {
+          // Reached the end of the lesson.
+          if (e.layoutMeasurement.height + e.contentOffset.y >= e.contentSize.height - 160) markRead(lesson.id);
+        }}
+      >
         <HeroPanel variant={hasHero ? 'joined' : lesson.cover_image_url ? 'overlap' : 'flat'} bleed={22}>
           <View className="flex-row items-center gap-2.5" style={{ minHeight: 44 }}>
             <View style={{ width: 44, height: 44 }} />
@@ -98,9 +115,12 @@ export default function LessonScreen() {
         <View className="absolute border border-np-border bg-np-surface" style={[{ left: 16, right: 16, bottom: insets.bottom + 18, height: 68, padding: 7, borderRadius: 16 }, shadow]}>
           {hasQuiz ? (
             <PrimaryButton
-              title={progress?.quiz_passed ? t('Review the quiz') : t("I'm ready — take the quiz")}
+              title={progress?.quiz_answers ? t('Review the quiz') : t("I'm ready — take the quiz")}
               icon="check"
-              onPress={() => router.push(`/quiz/${lesson.id}`)}
+              onPress={() => {
+                markRead(lesson.id);
+                router.push(progress?.quiz_answers ? `/quiz/${lesson.id}?review=1` : `/quiz/${lesson.id}`);
+              }}
               style={{ flex: 1 }}
             />
           ) : (

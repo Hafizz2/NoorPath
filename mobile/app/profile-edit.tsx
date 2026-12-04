@@ -5,7 +5,7 @@ import { KeyboardAvoidingView, Platform } from 'react-native';
 import { firstError, OfflineError } from '@/api/client';
 import { updateProfile } from '@/auth/session';
 import { PickerField } from '@/components/PickerSheet';
-import { ShahadaChooser } from '@/components/ShahadaChooser';
+import { BORN_MUSLIM, shahadaFields, ShahadaChooser } from '@/components/ShahadaChooser';
 import { Button, Card, Field, Hero, OfflineNote, Screen, Text } from '@/components/ui';
 import { getCities } from '@/content/repo';
 import { useT } from '@/i18n';
@@ -24,7 +24,7 @@ export default function ProfileEdit() {
   const [phone, setPhone] = useState(user?.phone ?? '');
   const [city, setCity] = useState<string | null>(user?.city_id ? String(user.city_id) : null); // a city id, or "other"
   const [cityOther, setCityOther] = useState('');
-  const [shahada, setShahada] = useState<string | null>(user?.muslim_since ?? null);
+  const [shahada, setShahada] = useState<string | null>(user?.born_muslim ? BORN_MUSLIM : (user?.muslim_since ?? null));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -49,7 +49,7 @@ export default function ProfileEdit() {
         name,
         phone,
         ...(city === 'other' ? { city_other: cityOther.trim() } : { city_id: Number(city) }),
-        shahada_date: shahada,
+        ...shahadaFields(shahada),
       });
       router.back();
     } catch (e) {
@@ -73,7 +73,7 @@ export default function ProfileEdit() {
           ) : null}
         </Card>
 
-        <ShahadaChooser initial={user?.muslim_since ?? null} onChange={setShahada} />
+        <ShahadaChooser initial={user?.muslim_since ?? null} bornMuslim={!!user?.born_muslim} onChange={setShahada} />
 
         {error ? <Text className="text-[15px] text-np-danger" accessibilityLiveRegion="assertive">{error}</Text> : null}
         <Button title={t('Save')} onPress={save} loading={busy} disabled={!ready} />

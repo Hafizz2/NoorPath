@@ -7,7 +7,7 @@ import { api, firstError, OfflineError } from '@/api/client';
 import { register } from '@/auth/session';
 import { Icon } from '@/components/Icon';
 import { PickerField } from '@/components/PickerSheet';
-import { ShahadaChooser } from '@/components/ShahadaChooser';
+import { shahadaFields, ShahadaChooser } from '@/components/ShahadaChooser';
 import { Button, Field, Hero, OfflineNote, Screen, Text } from '@/components/ui';
 import { LINKS } from '@/config';
 import { useT } from '@/i18n';
@@ -51,7 +51,7 @@ export default function Register() {
       await register({
         ...form,
         ...(city === 'other' ? { city_other: cityOther.trim() } : { city_id: Number(city) }),
-        shahada_date: shahada,
+        ...shahadaFields(shahada),
       });
       router.replace('/');
     } catch (e) {

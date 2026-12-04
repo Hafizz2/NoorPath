@@ -13,7 +13,7 @@
  *
  * Bump VERSION when the precached app shell changes.
  */
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = 'rihla-static-' + VERSION;
 const PAGES_CACHE = 'rihla-pages';   // also filled by noorDownloads (Download for offline)
 const API_CACHE = 'rihla-api';

@@ -11,6 +11,9 @@ import { createStore } from '@/lib/store';
  */
 export type EventType =
   | 'lesson.complete'
+  | 'lesson.read'
+  | 'checklist.delete'
+  | 'popup.ack'
   | 'quiz.submit'
   | 'checklist.set'
   | 'checklist.create'

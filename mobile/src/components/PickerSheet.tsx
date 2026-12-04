@@ -95,7 +95,7 @@ export function PickerSheet({
   }, [options, query]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <Themed style={{ flex: 1 }}>
         <Pressable className="flex-1 bg-black/45" onPress={onClose} accessibilityLabel={t('Close')} />
         <View className="max-h-[75%] gap-3 rounded-t-[24px] bg-np-surface px-5 pt-3" style={{ paddingBottom: insets.bottom + 12 }}>

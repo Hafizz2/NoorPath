@@ -1,4 +1,5 @@
-import { Alert, Pressable, Share, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, Easing, Pressable, Share, View } from 'react-native';
 
 import { SITE_URL } from '@/config';
 import type { Post } from '@/content/types';
@@ -67,6 +68,7 @@ export function postMeta(post: Post): string {
   const seconds = Math.floor((Date.now() - new Date(post.created_at).getTime()) / 1000);
   const ago =
     seconds < 60 ? t('now') : seconds < 3600 ? t(':countm', { count: Math.floor(seconds / 60) }) : seconds < 86400 ? t(':counth', { count: Math.floor(seconds / 3600) }) : t(':countd', { count: Math.floor(seconds / 86400) });
+  if (post.user?.born_muslim) return `${t('Muslim since birth')} · ${ago}`;
   return since ? `${t('Muslim since :year', { year: since })} · ${ago}` : ago;
 }
 
@@ -110,16 +112,7 @@ export function PostCard({ post, onPress, full }: { post: Post; onPress?: () => 
       <Text numberOfLines={full ? undefined : 6} className="text-[15px] leading-[22px]">{post.body}</Text>
       {post.image ? <Picture src={post.image} height={full ? 180 : 150} rounded={16} /> : null}
       <View className="flex-row items-center gap-2 border-t border-np-border pt-2.5">
-        <Pressable
-          onPress={() => likePost(post.id, !post.liked_by_me)}
-          accessibilityRole="button"
-          accessibilityState={{ selected: !!post.liked_by_me }}
-          accessibilityLabel={tr('Like')}
-          className="h-10 flex-row items-center gap-2 rounded-xl bg-np-surface-2 px-3.5"
-        >
-          <Icon name="heart" size={20} color={post.liked_by_me ? c.heart : c.text} />
-          <Text weight="bold" className="text-[14px]">{String(post.likes_count ?? 0)}</Text>
-        </Pressable>
+        <LikeButton post={post} />
         <View className="flex-1" />
         <Pressable onPress={share} accessibilityRole="button" accessibilityLabel={tr('Share')} className="h-10 w-10 items-center justify-center rounded-xl bg-np-surface-2">
           <Icon name="share" size={18} color={c.text} />
@@ -134,5 +127,58 @@ export function PostCard({ post, onPress, full }: { post: Post; onPress?: () => 
         </Pressable>
       </View>
     </NoorCard>
+  );
+}
+
+/**
+ * The heart: fills and counts at once on tap (saved in the background, offline
+ * too), with a small "pop". Follows the saved value when it changes.
+ */
+function LikeButton({ post }: { post: Post }) {
+  const tr = useT();
+  const { c } = useTheme();
+  const [liked, setLiked] = useState(!!post.liked_by_me);
+  const [count, setCount] = useState(post.likes_count ?? 0);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    setLiked(!!post.liked_by_me);
+    setCount(post.likes_count ?? 0);
+  }, [post.liked_by_me, post.likes_count]);
+
+  const toggle = () => {
+    const next = !liked;
+    setLiked(next);
+    setCount((n) => Math.max(0, n + (next ? 1 : -1)));
+    if (next) {
+      scale.setValue(0.6);
+      Animated.spring(scale, { toValue: 1, friction: 3, tension: 160, useNativeDriver: true }).start();
+    } else {
+      Animated.sequence([
+        Animated.timing(scale, { toValue: 0.85, duration: 80, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+        Animated.timing(scale, { toValue: 1, duration: 120, useNativeDriver: true }),
+      ]).start();
+    }
+    likePost(post.id, next).catch(() => {
+      setLiked(!next);
+      setCount((n) => Math.max(0, n + (next ? -1 : 1)));
+    });
+  };
+
+  return (
+    <Pressable
+      onPress={toggle}
+      accessibilityRole="button"
+      accessibilityState={{ selected: liked }}
+      accessibilityLabel={liked ? tr('Unlike') : tr('Like')}
+      hitSlop={4}
+      className="h-10 flex-row items-center gap-2 rounded-xl px-3.5"
+      style={({ pressed }) => ({ backgroundColor: liked ? c.dangerSoft : c.surface2, opacity: pressed ? 0.85 : 1 })}
+    >
+      <Animated.View style={{ transform: [{ scale }] }}>
+        <Icon name="heart" size={20} color={liked ? c.heart : c.text} fill={liked} />
+      </Animated.View>
+      <Text weight="bold" className="text-[14px]" style={liked ? { color: c.heart } : undefined}>{String(count)}</Text>
+    </Pressable>
   );
 }

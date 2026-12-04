@@ -11,6 +11,7 @@
     </div>
 
     @include('partials.noor-app-script')
+    @include('partials.noor-popups')
     @yield('scripts')
 </body>
 </html>

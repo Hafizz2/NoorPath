@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '419', 'icon' => 'clock', 'title' => __('This page expired'), 'text' => __('You were away for a while, so the page needs a refresh. Reload it and try again.'), 'retry' => true])

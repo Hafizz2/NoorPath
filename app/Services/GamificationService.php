@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Models\Badge;
 use App\Models\User;
+use App\Notifications\BadgeEarned;
+use App\Support\BadgeRules;
 use App\Support\LocalDay;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -103,13 +105,14 @@ class GamificationService
         $user->longest_streak_days = max($newStreak, $user->longest_streak_days);
         $user->last_activity_date = $today;
         $user->save();
+
+        // A longer streak can earn a badge even without points (reading a lesson).
+        $this->checkBadges($user);
     }
 
     /**
      * Evaluate every badge's criteria against the user's current stats and
-     * award any that newly qualify. Criteria shapes supported:
-     * {"type":"points_total","value":N}, {"type":"streak_days","value":N},
-     * {"type":"lessons_completed","value":N}, {"type":"checklist_days","value":N}.
+     * award any that newly qualify. The rule types: App\Support\BadgeRules.
      */
     public function checkBadges(User $user): void
     {
@@ -121,24 +124,13 @@ class GamificationService
             ->each(function (Badge $badge) use ($user) {
                 if ($this->meetsCriteria($user, $badge->criteria)) {
                     $user->badges()->attach($badge->id, ['earned_at' => now()]);
+                    $user->notify(new BadgeEarned($badge));
                 }
             });
     }
 
-    private function meetsCriteria(User $user, array $criteria): bool
+    private function meetsCriteria(User $user, ?array $criteria): bool
     {
-        $value = $criteria['value'] ?? null;
-
-        if ($value === null) {
-            return false;
-        }
-
-        return match ($criteria['type'] ?? null) {
-            'points_total' => $user->points_total >= $value,
-            'streak_days' => $user->current_streak_days >= $value,
-            'lessons_completed' => $user->progress()->whereNotNull('completed_at')->count() >= $value,
-            'checklist_days' => $user->checklistLogs()->distinct('log_date')->count('log_date') >= $value,
-            default => false,
-        };
+        return BadgeRules::met($user, $criteria);
     }
 }

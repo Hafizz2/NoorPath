@@ -9,9 +9,16 @@ import { Text } from './ui';
 /**
  * "When did you take your shahada?" — the same chooser as the web sign-up:
  * a quick answer (most reverts don't remember the exact day), or month and
- * year. Gives back a Y-m-d date (approximate is fine; it can be changed later).
+ * year, or "Muslim since birth". Gives back a Y-m-d date (approximate is fine;
+ * it can be changed later), or BORN_MUSLIM.
  */
-type Mode = 'recent' | 'months' | 'year' | 'years' | 'exact';
+type Mode = 'recent' | 'months' | 'year' | 'years' | 'exact' | 'birth';
+
+/** The chooser's answer for "Muslim since birth" (no shahada date). */
+export const BORN_MUSLIM = 'birth';
+
+/** What to send to the server for the chooser's answer. */
+export const shahadaFields = (answer: string) => (answer === BORN_MUSLIM ? { born_muslim: true } : { shahada_date: answer, born_muslim: false });
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const ago = (months: number, days = 0) => {
@@ -31,6 +38,8 @@ export function shahadaDate(mode: Mode | null, month: string, year: string): str
       return ago(9);
     case 'years':
       return ago(24);
+    case 'birth':
+      return BORN_MUSLIM;
     case 'exact': {
       if (!month || !year) return null;
       const d = new Date(Number(year), Number(month) - 1, 15);
@@ -45,10 +54,10 @@ export function shahadaDate(mode: Mode | null, month: string, year: string): str
  * `initial` (editing): the saved date shows as its month and year. Until they
  * change something, onChange isn't called, so the exact saved day is kept.
  */
-export function ShahadaChooser({ onChange, initial }: { onChange: (date: string | null) => void; initial?: string | null }) {
+export function ShahadaChooser({ onChange, initial, bornMuslim }: { onChange: (date: string | null) => void; initial?: string | null; bornMuslim?: boolean }) {
   const t = useT();
   const locale = localeStore.use();
-  const [mode, setMode] = useState<Mode | null>(initial ? 'exact' : null);
+  const [mode, setMode] = useState<Mode | null>(bornMuslim ? 'birth' : initial ? 'exact' : null);
   const [month, setMonth] = useState(initial ? String(Number(initial.slice(5, 7))) : '');
   const [year, setYear] = useState(initial ? initial.slice(0, 4) : '');
 
@@ -77,6 +86,7 @@ export function ShahadaChooser({ onChange, initial }: { onChange: (date: string 
     ['year', t('6–12 months ago')],
     ['years', t('1–3 years ago')],
     ['exact', t('I know the month and year')],
+    ['birth', t('Muslim since birth')],
   ];
 
   return (

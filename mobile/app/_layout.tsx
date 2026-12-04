@@ -12,7 +12,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadSession, sessionStore } from '@/auth/session';
 import { loadMediaIndex } from '@/content/media';
@@ -21,7 +22,8 @@ import { isSetupDone } from '@/content/installer';
 import { db, kvGet } from '@/db/database';
 import { isLocale, localeStore } from '@/i18n';
 import { reschedule } from '@/notifications/reminders';
-import { startSync } from '@/sync/engine';
+import { APP_MAX_WIDTH } from '@/lib/layout';
+import { startSync, syncNow } from '@/sync/engine';
 import { loadTheme, ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -32,8 +34,16 @@ function useNotificationTaps() {
     const sub = Notifications.addNotificationResponseReceivedListener((response) => {
       const url = response.notification.request.content.data?.url;
       if (typeof url === 'string') router.push(url as never);
+      syncNow();
     });
-    return () => sub.remove();
+    // A gift or message pushed while the app is open: bring it into the inbox now.
+    const received = Notifications.addNotificationReceivedListener((n) => {
+      if (n.request.trigger && (n.request.trigger as { type?: string }).type === 'push') syncNow();
+    });
+    return () => {
+      sub.remove();
+      received.remove();
+    };
   }, []);
 }
 
@@ -96,17 +106,31 @@ export default function RootLayout() {
   );
 }
 
+/**
+ * Screens start below the phone's status bar (clock, battery): it gets its own
+ * teal strip with light icons, and the screens see a top inset of 0, so
+ * nothing is ever drawn underneath it.
+ */
 function Themed() {
-  const { c, isDark } = useTheme();
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <>
-      <StatusBar style={isDark ? 'light' : 'dark'} />
+    <View style={{ flex: 1, backgroundColor: c.hero }}>
+      <StatusBar style="light" />
+      <View style={{ height: insets.top, backgroundColor: c.hero }} />
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+      {/* Tablets, foldables, landscape: the app stays a readable width, centred. */}
+      <View style={{ flex: 1, backgroundColor: c.bg, alignItems: 'center' }}>
+      <View style={{ flex: 1, width: '100%', maxWidth: APP_MAX_WIDTH }}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.bg }, animation: 'slide_from_right' }}>
         <Stack.Screen name="index" options={{ animation: 'none' }} />
         <Stack.Screen name="(tabs)" options={{ animation: 'none' }} />
         <Stack.Screen name="setup" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="chat" options={{ animation: 'slide_from_bottom', presentation: 'fullScreenModal' }} />
       </Stack>
-    </>
+      </View>
+      </View>
+      </SafeAreaInsetsContext.Provider>
+    </View>
   );
 }

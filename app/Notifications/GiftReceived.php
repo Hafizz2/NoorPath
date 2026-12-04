@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Channels\AppPushChannel;
 use App\Notifications\Channels\WebPushChannel;
 use Illuminate\Notifications\Notification;
 
@@ -12,7 +13,7 @@ class GiftReceived extends Notification
 
     public function via(object $notifiable): array
     {
-        return ['database', WebPushChannel::class];
+        return ['database', WebPushChannel::class, AppPushChannel::class];
     }
 
     private function title(object $notifiable): string

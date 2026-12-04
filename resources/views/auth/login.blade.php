@@ -9,7 +9,7 @@
             @include('partials.noor-language-switch')
         </header>
         {{-- The first screen of the app: the logo is the welcome. --}}
-        @include('partials.rihla-logo', ['size' => 150, 'onHero' => true, 'style' => 'align-self: center; margin-top: -8px;'])
+        @include('partials.rihla-logo', ['size' => 90, 'onHero' => true, 'style' => 'align-self: center; margin-top: -8px;'])
         <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px;">
             <span class="noor-eyebrow">{{ __('Assalamu alaikum') }}</span>
             <h1 class="noor-display" style="margin: 0; font-size: 34px; line-height: 1.1;">{{ __('Welcome back') }}</h1>

@@ -50,6 +50,7 @@ class EngagementTest extends TestCase
 
     public function test_mentors_have_a_telegram_link_however_the_username_was_pasted(): void
     {
+        \App\Models\Setting::put('mentors_enabled', true);
         $city = City::create(['name' => ['am' => 'አዳማ']]);
         $mentor = Mentor::create(['name' => 'Abdu', 'phone' => '0911', 'city_id' => $city->id, 'telegram' => 'https://t.me/@abdu_mentor']);
 

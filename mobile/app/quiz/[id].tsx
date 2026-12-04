@@ -4,26 +4,32 @@ import { Animated, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OptionButton } from '@/components/ArticleBlocks';
+import { StaticBottomNav } from '@/components/BottomNav';
 import { Icon } from '@/components/Icon';
 import { AudioPlayer, Picture } from '@/components/media';
-import { Display, Eyebrow, HERO_OVERLAP, HeroButton, HeroPanel, NoorCard, PrimaryButton, useCardShadow } from '@/components/noor';
+import { Display, Eyebrow, HERO_OVERLAP, HeroButton, HeroPanel, NAV_SPACE, NoorCard, PrimaryButton, useCardShadow } from '@/components/noor';
 import { Text } from '@/components/ui';
 import { getLesson } from '@/content/repo';
 import type { Lesson, Question } from '@/content/types';
 import { useT } from '@/i18n';
 import { submitQuiz } from '@/learner/actions';
-import { getProgress } from '@/learner/local';
+import { getProgress, type ProgressRow } from '@/learner/local';
 import { grade, isCorrect, shuffledPositions, type Answer } from '@/learner/quiz';
 import { useData } from '@/lib/useData';
 import { useTheme } from '@/theme/theme';
 
-/** The lesson quiz (web: pages/lesson-quiz), one question at a time, checked on the phone. */
+/**
+ * The lesson quiz (web: pages/lesson-quiz), one question at a time, checked on the phone.
+ * ?review=1: the quiz they already took, with the answers they picked — read only.
+ */
 export default function QuizScreen() {
   const t = useT();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const lesson = useData(() => getLesson(Number(id)), [id]);
+  const { id, review } = useLocalSearchParams<{ id: string; review?: string }>();
+  const [retake, setRetake] = useState(false);
+  const data = useData(async () => ({ lesson: await getLesson(Number(id)), progress: (await getProgress()).get(Number(id)) ?? null }), [id]);
+  const lesson = data?.lesson;
 
-  if (lesson === undefined) return <View className="flex-1 bg-np-bg" />;
+  if (data === undefined) return <View className="flex-1 bg-np-bg" />;
   const questions = lesson?.quiz?.questions ?? [];
   if (!lesson || !questions.length) {
     return (
@@ -33,7 +39,129 @@ export default function QuizScreen() {
       </View>
     );
   }
+  if (review && !retake && data.progress?.quiz_answers) {
+    return <QuizReview lesson={lesson} questions={questions} progress={data.progress} onRetake={() => setRetake(true)} />;
+  }
   return <Quiz lesson={lesson} questions={questions} />;
+}
+
+/** The quiz as they answered it: what they picked, what was right, and why. */
+function QuizReview({ lesson, questions, progress, onRetake }: { lesson: Lesson; questions: Question[]; progress: ProgressRow; onRetake: () => void }) {
+  const t = useT();
+  const { c } = useTheme();
+  const answers = JSON.parse(progress.quiz_answers ?? '{}') as Record<string, Answer>;
+  const right = questions.filter((q) => isCorrect(q, answers[q.id] ?? null)).length;
+
+  return (
+    <View className="flex-1 bg-np-bg">
+      <ScrollView contentContainerStyle={{ paddingBottom: NAV_SPACE + 20 }}>
+        <HeroPanel style={{ gap: 12 }}>
+          <View className="flex-row items-center gap-3">
+            <HeroButton icon="chevron-left" iconSize={20} label={t('Back')} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/lesson/${lesson.id}`))} />
+            <Eyebrow onHero>{t('Quiz review')}</Eyebrow>
+          </View>
+          <Display size={25} className="text-np-on-hero">{lesson.title}</Display>
+          <View className="flex-row items-center gap-2">
+            <Icon name={progress.quiz_passed ? 'check-circle' : 'target'} size={18} color={c.heroAccent} />
+            <Text weight="bold" className="text-[14px] text-np-hero-accent">
+              {t(':right of :total correct', { right, total: questions.length })}
+              {progress.quiz_score_percent !== null ? ` · ${progress.quiz_score_percent}%` : ''}
+            </Text>
+          </View>
+        </HeroPanel>
+
+        <View className="gap-4 px-5" style={{ marginTop: -HERO_OVERLAP + 2 }}>
+          {questions.map((q, qi) => {
+            const answer = answers[q.id] ?? null;
+            const ok = isCorrect(q, answer);
+            return (
+              <NoorCard key={q.id} style={{ padding: 16, gap: 12 }}>
+                <View className="flex-row items-start gap-3">
+                  <View className="h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: ok ? c.successSoft : c.dangerSoft }}>
+                    <Icon name={ok ? 'check' : 'x'} size={16} color={ok ? c.success : c.danger} />
+                  </View>
+                  <View className="min-w-0 flex-1 gap-1">
+                    <Text weight="bold" className="text-[12px] uppercase tracking-wider text-np-text-muted">{t(':current of :total', { current: qi + 1, total: questions.length })}</Text>
+                    <Text weight="extra" className="text-[16px] leading-[22px]">{q.question}</Text>
+                  </View>
+                </View>
+                {q.image_url ? <Picture src={q.image_url} height={160} fit="contain" /> : null}
+                <ReviewAnswer question={q} answer={answer} />
+                {answer === null || (Array.isArray(answer) && !answer.length) ? <Text className="text-[13px] text-np-text-muted">{t('Not answered')}</Text> : null}
+                {q.explanation ? (
+                  <View className="rounded-xl bg-np-surface-2 p-3">
+                    <Text className="text-[14px] leading-[21px] text-np-text-muted">{q.explanation}</Text>
+                  </View>
+                ) : null}
+              </NoorCard>
+            );
+          })}
+          <Pressable onPress={onRetake} accessibilityRole="button" className="h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-np-border bg-np-surface">
+            <Icon name="rotate-ccw" size={17} color={c.primaryText} />
+            <Text weight="bold" className="text-[14px] text-np-primary-text">{t('Take the quiz again')}</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+      <StaticBottomNav active="journey" />
+    </View>
+  );
+}
+
+/** One answer as they gave it, marked right or wrong (and the right one shown). */
+function ReviewAnswer({ question: q, answer }: { question: Question; answer: Answer }) {
+  const t = useT();
+  if (q.type === 'image_choice') {
+    return <PictureChoice question={q} selected={typeof answer === 'number' ? answer : null} checked onPick={() => undefined} />;
+  }
+  if (q.type === 'order') {
+    const given = Array.isArray(answer) ? answer : [];
+    return (
+      <View className="gap-2">
+        {given.map((oi, pos) => (
+          <OptionButton key={pos} letter={String(pos + 1)} label={String(q.options[oi])} state={oi === pos ? 'correct' : 'wrong'} disabled onPress={() => undefined} />
+        ))}
+        {!isCorrect(q, answer) ? (
+          <Text className="text-[14px] leading-[21px] text-np-text-muted">
+            <Text weight="bold" className="text-np-text">{t('Correct order:')}</Text> {q.options.join(' → ')}
+          </Text>
+        ) : null}
+      </View>
+    );
+  }
+  if (q.type === 'match') {
+    const given = Array.isArray(answer) ? answer : [];
+    const pairs = q.options as [string, string][];
+    return (
+      <View className="gap-2">
+        {pairs.map((pair, li) => (
+          <MatchButton
+            key={li}
+            number={li + 1}
+            label={`${pair[0]}  →  ${given[li] !== undefined && pairs[given[li]] ? pairs[given[li]][1] : '—'}`}
+            tone={given[li] === li ? 'correct' : 'wrong'}
+            disabled
+            onPress={() => undefined}
+          />
+        ))}
+        {!isCorrect(q, answer) ? <Text className="text-[14px] leading-[21px] text-np-text-muted">{pairs.map((p) => `${p[0]} = ${p[1]}`).join(' · ')}</Text> : null}
+      </View>
+    );
+  }
+  const options = q.options?.length ? q.options : [t('True'), t('False')];
+  return (
+    <View className="gap-2">
+      {options.map((option, oi) => (
+        <OptionButton
+          key={oi}
+          letter={'ABCDEFGH'[oi]}
+          label={String(option)}
+          state={oi === Number(q.correct_index) ? 'correct' : answer === oi ? 'wrong' : 'muted'}
+          disabled
+          onPress={() => undefined}
+        />
+      ))}
+    </View>
+  );
 }
 
 function Quiz({ lesson, questions }: { lesson: Lesson; questions: Question[] }) {

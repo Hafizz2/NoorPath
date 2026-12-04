@@ -1,0 +1,1 @@
+@include('errors.layout', ['code' => '403', 'icon' => 'lock', 'title' => __('This page is not open to you'), 'text' => __('You do not have permission to see this page. If you think this is a mistake, contact us.')])

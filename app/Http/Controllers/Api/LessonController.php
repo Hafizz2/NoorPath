@@ -15,7 +15,7 @@ class LessonController extends Controller
 
     public function show(Request $request, Lesson $lesson)
     {
-        $userId = $request->user()?->id;
+        $userId = ($request->user() ?? $request->user('sanctum'))?->id; // web session, or an app token
 
         $lesson->load([
             'level.path',
@@ -29,6 +29,14 @@ class LessonController extends Controller
     public function complete(Request $request, Lesson $lesson)
     {
         return response()->json($this->actions->completeLesson($request->user(), $lesson));
+    }
+
+    /** Read to the end: counts for today's streak (see LearnerActions::readLesson). */
+    public function read(Request $request, Lesson $lesson)
+    {
+        abort_unless($lesson->is_published, 404);
+
+        return response()->json($this->actions->readLesson($request->user(), $lesson));
     }
 
     /**

@@ -63,9 +63,9 @@
             @auth
             <template x-if="lesson.quiz && lesson.quiz.questions.length > 0">
                 <div class="noor-card" style="position: fixed; left: 16px; right: 16px; bottom: 18px; max-width: 448px; margin: 0 auto; height: 68px; box-sizing: border-box; padding: 7px; border-radius: 16px; display: flex; z-index: 30;">
-                    <a :href="noorUrl('/lessons/' + lesson.id + '/quiz')" class="noor-btn-primary" style="">
+                    <a :href="noorUrl('/lessons/' + lesson.id + '/quiz' + (lesson.progress.quiz_answers ? '?review=1' : ''))" @click="markRead()" class="noor-btn-primary" style="">
                         <x-app-icon name="check" :size="18" />
-                        <span x-text="lesson.progress.quiz_passed ? t('Review the quiz') : t('I\'m ready — take the quiz')"></span>
+                        <span x-text="lesson.progress.quiz_answers ? t('Review the quiz') : t('I\'m ready — take the quiz')"></span>
                     </a>
                 </div>
             </template>
@@ -101,6 +101,15 @@
             onScroll() {
                 const max = document.body.scrollHeight - window.innerHeight;
                 this.readPct = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;
+                if (max > 0 && window.scrollY >= max - 160) this.markRead();
+            },
+            /** Read to the end: counts for today's streak (once a day per lesson). */
+            markRead() {
+                @auth
+                const key = 'rihla-read-' + new Date().toISOString().slice(0, 10) + '-' + lessonId;
+                try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+                apiFetch('/api/v1/lessons/' + lessonId + '/read', { method: 'POST', offline: {} }).catch(() => {});
+                @endauth
             },
             async markComplete() {
                 this.marking = true;

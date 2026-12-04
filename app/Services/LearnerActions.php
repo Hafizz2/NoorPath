@@ -45,9 +45,23 @@ class LearnerActions
 
         if (! $alreadyCompleted) {
             $this->gamification->awardPoints($user, $lesson->points, 'lesson', $lesson->id, "Completed lesson: {$lesson->slug}", $day);
+        } else {
+            // Reading a lesson again still counts as learning today.
+            $this->gamification->recordActivity($user, $day);
         }
 
         return ['message' => __('Lesson marked complete.'), 'points_awarded' => $alreadyCompleted ? 0 : $lesson->points];
+    }
+
+    /**
+     * The learner read a lesson to the end (its quiz may come later): that
+     * counts for today's streak, without points.
+     */
+    public function readLesson(User $user, Lesson $lesson, ?CarbonInterface $day = null): array
+    {
+        $this->gamification->recordActivity($user, $day);
+
+        return ['streak_days' => $user->refresh()->currentStreak()];
     }
 
     /**
@@ -94,12 +108,20 @@ class LearnerActions
         $alreadyPassed = $progress->exists && $progress->quiz_passed;
 
         $progress->quiz_score_percent = $scorePercent;
+        // What they picked, for "Review" (question id => answer).
+        $progress->quiz_answers = collect($answers)
+            ->filter(fn ($a) => $questions->has($a['question_id'] ?? null))
+            ->mapWithKeys(fn ($a) => [(string) $a['question_id'] => $a['answer'] ?? $a['selected_index'] ?? null])
+            ->all();
         $progress->quiz_passed = $passed || $progress->quiz_passed;
         $progress->completed_at = $progress->completed_at ?? ($passed ? $this->moment($day) : null);
         $progress->save();
 
         if ($passed && ! $alreadyPassed) {
             $this->gamification->awardPoints($user, $earnedPoints, 'quiz', $lesson->quiz->id, "Passed quiz for lesson: {$lesson->slug}", $day);
+        } else {
+            // Any quiz attempt counts as learning today.
+            $this->gamification->recordActivity($user, $day);
         }
 
         $user->refresh();
@@ -178,6 +200,21 @@ class LearnerActions
             'is_custom' => true,
             'user_id' => $user->id,
         ]);
+    }
+
+    /**
+     * Removes one of the learner's own habits. It is switched off rather than
+     * deleted, so the points and days it already earned stay as they were.
+     */
+    public function deleteHabit(User $user, ChecklistItem $item): array
+    {
+        if ($item->user_id !== $user->id) {
+            throw new ActionRejected(__('Not found.'), 404);
+        }
+
+        $item->forceFill(['is_active' => false])->save();
+
+        return ['deleted' => true, 'item_id' => $item->id];
     }
 
     /** New posts wait for a moderator before anyone else sees them. */

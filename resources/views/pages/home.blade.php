@@ -9,7 +9,7 @@
 
     <section class="noor-hero-panel">
         <header style="display: flex; align-items: center; gap: 12px;">
-            <a href="{{ route('profile') }}" aria-label="{{ __('Profile') }}" style="width: 44px; height: 44px; border-radius: 50%; background: var(--np-hero-accent); color: #0B1220; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0;">
+            <a href="{{ route('profile') }}" aria-label="{{ __('Profile') }}" style="width: 44px; height: 44px; border-radius: 50%; background: var(--np-hero-accent); color: #061B1C; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0;">
                 {{ auth()->check() ? mb_substr(auth()->user()->name, 0, 1) : '' }}@guest<x-app-icon name="user" :size="20" />@endguest
             </a>
             <div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0;">
@@ -17,7 +17,17 @@
                 <span class="noor-display" style="font-size: 20px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ auth()->check() ? auth()->user()->name : __('Guest') }}</span>
             </div>
             <span class="noor-hero-chip"><x-app-icon name="flame" :size="16" /><span>{{ auth()->check() ? auth()->user()->currentStreak() : 0 }}</span></span>
-            <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
+            @auth
+                @php $unread = auth()->user()->unreadNotifications()->count(); @endphp
+                <a href="{{ route('notifications') }}" class="noor-hero-btn" style="position: relative;" aria-label="{{ $unread ? __(':count new notifications', ['count' => $unread]) : __('Notifications') }}">
+                    <x-app-icon name="bell" :size="20" />
+                    @if ($unread)
+                        <span aria-hidden="true" style="position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 999px; border: 2px solid var(--np-hero); background: var(--np-danger); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center;">{{ $unread > 9 ? '9+' : $unread }}</span>
+                    @endif
+                </a>
+            @else
+                <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
+            @endauth
         </header>
         <h1 class="noor-display" style="margin: 0; font-size: 30px; line-height: 1.15;">{{ __('Your journey,') }}<br><span style="color: var(--np-hero-accent);">{{ __('one step at a time.') }}</span></h1>
     </section>
@@ -141,7 +151,10 @@
             ['href' => route('courses.index'), 'label' => __('Courses'), 'icon' => 'graduation-cap'],
             ['href' => route('checklist'), 'label' => __('Daily'), 'icon' => 'square-check'],
             ['href' => route('guides.index'), 'label' => __('Guides'), 'icon' => 'book-open'],
-            ['href' => route('mentors'), 'label' => __('Mentors'), 'icon' => 'message-circle'],
+            // Mentors only while switched on in the admin; otherwise Search keeps the row of four.
+            \App\Models\Setting::mentorsEnabled()
+                ? ['href' => route('mentors'), 'label' => __('Mentors'), 'icon' => 'message-circle']
+                : ['href' => route('search'), 'label' => __('Search'), 'icon' => 'search'],
         ] as $action)
             <a href="{{ $action['href'] }}" style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;">
                 <span class="noor-icon-tile noor-card" style="width: 56px; height: 56px; border-radius: 16px; background: var(--np-surface); color: var(--np-accent);"><x-app-icon :name="$action['icon']" :size="24" /></span>

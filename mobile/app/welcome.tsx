@@ -1,9 +1,10 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAppSize } from '@/lib/layout';
+import { Logo } from '@/components/Logo';
 import { Icon } from '@/components/Icon';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Button, Text } from '@/components/ui';
@@ -18,7 +19,7 @@ export default function Welcome() {
   const t = useT();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useAppSize();
   const scroller = useRef<ScrollViewInstance>(null);
   const [at, setAt] = useState(0);
 
@@ -37,8 +38,7 @@ export default function Welcome() {
     <View className="flex-1 bg-np-hero" style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
       <View className="flex-row items-center justify-between px-5">
         <View className="flex-row items-center gap-2.5">
-          <Image source={require('../assets/logo.png')} style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />
-          <Text weight="extra" className="text-xl text-white">Rihla</Text>
+          <Logo height={40} onHero />
         </View>
         <LanguageSwitch onHero />
       </View>

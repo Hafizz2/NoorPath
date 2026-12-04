@@ -127,7 +127,7 @@ export type Badge = { id: number; slug: string; name: string; description: strin
 export type SearchDoc = { k: 'lesson' | 'guide' | 'task'; id: number; title: string; sub?: string; url: string; s: [number | null, string][] };
 export type SearchIndex = { version: number; synonyms: string[][]; docs: SearchDoc[] };
 
-export type UserSummary = { id: number; name: string; muslim_since: string | null };
+export type UserSummary = { id: number; name: string; muslim_since: string | null; born_muslim?: boolean };
 
 export type Post = {
   id: number;
@@ -156,6 +156,7 @@ export type ServerUser = {
   /** In the language of the last sync; for a city typed under "Other" that the app's list doesn't have yet. */
   city_name?: string | null;
   muslim_since: string | null;
+  born_muslim?: boolean;
   locale: string;
   role: string;
   profile_complete: boolean;
@@ -169,10 +170,19 @@ export type Stats = {
   last_activity_date: string | null;
 };
 
+/** A gift or a message from the team (the inbox). */
+export type Notice = { id: string; kind: 'gift' | 'message' | 'badge'; icon?: string | null; title: string; body: string; gems?: number; points?: number; url?: string | null; read: boolean; created_at: string };
+
+/** A pop-up message shown once, until the learner taps OK. */
+export type Popup = { id: number; title: string; body: string; button_label: string | null; image_url: string | null; link_url: string | null };
+
 export type LearnerState = {
   user: ServerUser;
+  features?: { mentors?: boolean };
+  notices?: Notice[];
+  popups?: Popup[];
   stats: Stats;
-  progress: { lesson_id: number; completed_at: string | null; quiz_score_percent: number | null; quiz_passed: boolean }[];
+  progress: { lesson_id: number; completed_at: string | null; quiz_score_percent: number | null; quiz_passed: boolean; quiz_answers?: Record<string, unknown> | null }[];
   checklist_logs: { item_id: number; date: string }[];
   habits: ChecklistItem[];
   badges: { earned: { id: number; earned_at: string }[]; total: number };

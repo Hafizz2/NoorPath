@@ -11,6 +11,7 @@ import { Text } from '@/components/ui';
 import { getSearchIndex } from '@/content/repo';
 import { search, type SearchResult } from '@/content/search';
 import { localeStore, t, useT } from '@/i18n';
+import { featuresStore } from '@/learner/local';
 import { createStore } from '@/lib/store';
 import { isOnline } from '@/net/network';
 import { fonts } from '@/theme/tokens';
@@ -78,7 +79,7 @@ export default function Chat() {
     <KeyboardAvoidingView className="flex-1 bg-np-bg" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View className="flex-row items-center gap-2.5 bg-np-hero px-4 pb-4" style={{ paddingTop: insets.top + 14, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 }}>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-np-hero-accent">
-          <Icon name="sparkles" size={20} color="#0B1220" />
+          <Icon name="sparkles" size={20} color="#061B1C" />
         </View>
         <View className="min-w-0 flex-1">
           <Display size={20} className="text-np-on-hero">{tr('Ask Rihla')}</Display>
@@ -119,7 +120,7 @@ export default function Chat() {
                 {m.total && m.results && m.total > m.results.length ? (
                   <PillLink label={tr('See all :count results', { count: m.total })} onPress={() => router.push({ pathname: '/search', params: { q: m.query } })} />
                 ) : null}
-                {m.mentor ? <PillLink icon="users" label={tr('Find a mentor')} onPress={() => router.push('/mentors')} /> : null}
+                {m.mentor && featuresStore.get().mentors ? <PillLink icon="users" label={tr('Find a mentor')} onPress={() => router.push('/mentors')} /> : null}
               </View>
             </View>
           ),

@@ -35,7 +35,7 @@
     </x-filament::button>
 
     <div x-show="open" x-cloak x-transition.opacity
-        style="position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 300px; height: min(640px, calc(100vh - 100px)); display: flex; flex-direction: column; border-radius: 34px; padding: 10px; background: #0b1220; box-shadow: 0 20px 50px rgba(0,0,0,.35);">
+        style="position: fixed; right: 20px; bottom: 20px; z-index: 30; width: 300px; height: min(640px, calc(100vh - 100px)); display: flex; flex-direction: column; border-radius: 34px; padding: 10px; background: #061b1c; box-shadow: 0 20px 50px rgba(0,0,0,.35);">
         <div style="display: flex; align-items: center; gap: 6px; padding: 2px 8px 8px; color: #cbd5e1; font-size: 12px; font-weight: 600;">
             <span style="flex-grow: 1;">Phone preview · updates as you type</span>
             <button type="button" x-on:click="refresh()" title="Refresh" style="display: flex; padding: 4px; color: inherit;"><x-filament::icon icon="heroicon-m-arrow-path" class="h-4 w-4" /></button>

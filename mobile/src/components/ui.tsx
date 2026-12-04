@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   Text as RNText,
   TextInput,
   View,
@@ -15,6 +16,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { localeStore, useT } from '@/i18n';
+import { useKeyboardAware } from '@/lib/keyboard';
 import { useNetwork } from '@/net/network';
 import { fonts } from '@/theme/tokens';
 import { useTheme } from '@/theme/theme';
@@ -75,14 +77,19 @@ export function Screen({
   ...props
 }: { children: ReactNode; scroll?: boolean; padded?: boolean; className?: string } & ScrollViewProps) {
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const keyboard = useKeyboardAware(scrollRef);
   if (!scroll) {
     return <View className={`flex-1 bg-np-bg ${padded ? 'px-5' : ''} ${className ?? ''}`} style={{ paddingTop: insets.top }}>{children}</View>;
   }
   return (
     <ScrollView
+      ref={scrollRef}
       className="flex-1 bg-np-bg"
-      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 }}
+      contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 32 + keyboard.bottomInset }}
       keyboardShouldPersistTaps="handled"
+      onScroll={keyboard.onScroll}
+      scrollEventThrottle={16}
       {...props}
     >
       <View className={`${padded ? 'px-5' : ''} gap-4 ${className ?? ''}`}>{children}</View>
@@ -117,9 +124,9 @@ export function Button({
     secondary: { box: 'bg-np-surface border border-np-border-strong', text: 'text-np-text', color: c.text },
     danger: { box: 'bg-np-danger-soft', text: 'text-np-danger', color: c.danger },
     ghost: { box: 'bg-transparent', text: 'text-np-primary-text', color: c.primaryText },
-    // On the navy panels (welcome, setup, results): white, outlined.
-    // Gold, for the main action on the navy panels.
-    accent: { box: 'bg-np-hero-accent', text: 'text-[#0B1220]', color: '#0B1220' },
+    // On the teal panels (welcome, setup, results): white, outlined.
+    // Gold, for the main action on the teal panels.
+    accent: { box: 'bg-np-hero-accent', text: 'text-[#061B1C]', color: '#061B1C' },
     onHero: { box: 'bg-transparent border border-white/30', text: 'text-white', color: '#FFFFFF' },
   }[variant];
   const off = disabled || loading;
@@ -201,8 +208,11 @@ export function IconTile({ name, size = 44, tone = 'primary' }: { name: string; 
   );
 }
 
-export function Field({ label, error, style, ...props }: { label: string; error?: string | null } & TextInputProps) {
+/** A labelled text box. With secureTextEntry it gets an eye button to show or hide the password. */
+export function Field({ label, error, style, secureTextEntry, ...props }: { label: string; error?: string | null } & TextInputProps) {
   const { c } = useTheme();
+  const t = useT();
+  const [visible, setVisible] = useState(false);
   return (
     <View className="gap-1.5">
       {label ? (
@@ -210,13 +220,27 @@ export function Field({ label, error, style, ...props }: { label: string; error?
           {label}
         </Text>
       ) : null}
-      <TextInput
-        placeholderTextColor={c.textFaint}
-        className={`min-h-[52px] rounded-2xl border bg-np-surface px-4 text-base text-np-text ${error ? 'border-np-danger' : 'border-np-border'}`}
-        accessibilityLabel={label || undefined}
-        {...props}
-        style={[{ fontFamily: localeStore.get() === 'am' ? fonts.ethiopic : fonts.body }, style]}
-      />
+      <View className="justify-center">
+        <TextInput
+          placeholderTextColor={c.textFaint}
+          className={`min-h-[52px] rounded-2xl border bg-np-surface px-4 text-base text-np-text ${error ? 'border-np-danger' : 'border-np-border'} ${secureTextEntry ? 'pr-14' : ''}`}
+          accessibilityLabel={label || undefined}
+          secureTextEntry={secureTextEntry && !visible}
+          {...props}
+          style={[{ fontFamily: localeStore.get() === 'am' ? fonts.ethiopic : fonts.body }, style]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            onPress={() => setVisible((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={t('Show or hide password')}
+            hitSlop={8}
+            className="absolute right-1.5 h-11 w-11 items-center justify-center rounded-xl"
+          >
+            <Icon name={visible ? 'eye-off' : 'eye'} size={20} color={c.textMuted} />
+          </Pressable>
+        ) : null}
+      </View>
       {error ? <Text className="text-sm text-np-danger">{error}</Text> : null}
     </View>
   );

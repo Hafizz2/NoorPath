@@ -47,6 +47,8 @@ class LessonDetailResource extends JsonResource
                 'completed_at' => $progress?->completed_at,
                 'quiz_score_percent' => $progress?->quiz_score_percent,
                 'quiz_passed' => $progress?->quiz_passed ?? false,
+                // Their last answers (question id => answer), for "Review the quiz".
+                'quiz_answers' => $progress?->quiz_answers ? (object) $progress->quiz_answers : null, // an object: resources would renumber a list
             ],
         ];
     }

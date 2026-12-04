@@ -15,6 +15,7 @@ class UserLessonProgress extends Model
         'completed_at',
         'quiz_score_percent',
         'quiz_passed',
+        'quiz_answers',
     ];
 
     protected function casts(): array
@@ -22,6 +23,7 @@ class UserLessonProgress extends Model
         return [
             'completed_at' => 'datetime',
             'quiz_passed' => 'boolean',
+            'quiz_answers' => 'array',
         ];
     }
 

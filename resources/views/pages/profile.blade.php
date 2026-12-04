@@ -29,13 +29,15 @@
 @section('content')
 <div x-data="profilePage()" x-init="load()" style="display: flex; flex-direction: column; gap: 18px;">
 
-    <section class="noor-hero-panel" style="align-items: center; text-align: center; gap: 12px;">
+    <section class="noor-hero-panel" style="align-items: center; text-align: center; gap: 12px; position: relative; overflow: hidden; isolation: isolate;">
+        {{-- The Rihla "R" as a large, faint watermark behind the header. --}}
+        <img src="{{ asset('images/brand/rihla-r.webp') }}" alt="" aria-hidden="true" width="210" height="266" style="position: absolute; right: -46px; bottom: 26px; width: 210px; height: auto; opacity: 0.07; transform: rotate(-8deg); z-index: -1; pointer-events: none;">
         <header style="align-self: stretch; display: flex; align-items: center; justify-content: space-between;">
-            <span class="noor-eyebrow">{{ __('Profile') }}</span>
+            <h1 style="margin: 0;"><span class="noor-sr-only">{{ __('Profile') }}</span>@include('partials.rihla-logo', ['wordmark' => true, 'onHero' => true, 'size' => 37])</h1>
             <a href="{{ route('about') }}" class="noor-hero-btn" aria-label="{{ __('About us') }}"><x-app-icon name="info" :size="20" /></a>
         </header>
         <div style="width: 92px; height: 92px; border-radius: 50%; padding: 3px; box-sizing: border-box; border: 2px solid var(--np-hero-accent);">
-            <div class="noor-display" style="width: 100%; height: 100%; border-radius: 50%; background: var(--np-hero-accent); color: #0B1220; display: flex; align-items: center; justify-content: center; font-size: 38px;">
+            <div class="noor-display" style="width: 100%; height: 100%; border-radius: 50%; background: var(--np-hero-accent); color: #061B1C; display: flex; align-items: center; justify-content: center; font-size: 38px;">
                 {{ mb_substr($user->name, 0, 1) }}
             </div>
         </div>
@@ -52,6 +54,10 @@
                 <span style="width: 24px; height: 24px; border-radius: 50%; background: var(--np-hero-fill); display: flex; align-items: center; justify-content: center;"><x-app-icon name="pencil" :size="12" /></span>
             </a>
             <span style="font-size: 13px; color: var(--np-on-hero-muted);">{{ __(':time in Islam', ['time' => \App\Support\ProfileFields::timeInIslam($user->muslim_since)]) }}</span>
+        @elseif ($user->born_muslim)
+            <a href="{{ route('profile.edit') }}" style="min-height: 34px; padding: 4px 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid var(--np-hero-accent); color: var(--np-hero-accent); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px;" aria-label="{{ __('Edit my details') }}">
+                <x-app-icon name="moon" :size="14" /><span>{{ __('Muslim since birth') }}</span>
+            </a>
         @endif
     </section>
 
@@ -59,7 +65,8 @@
         <div class="noor-card" role="status" style="position: relative; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; color: var(--np-success); display: flex; align-items: center; gap: 8px;"><x-app-icon name="check-circle" :size="18" />{{ session('status') }}</div>
     @endif
 
-    <section class="noor-card" style="border-radius: 16px; padding: 14px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));">
+    {{-- position + z-index: drawn above the header it tucks into (the header is positioned for its watermark). --}}
+    <section class="noor-card" style="position: relative; z-index: 1; border-radius: 16px; padding: 14px 4px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));">
         @foreach ([
             ['value' => $user->currentStreak(), 'label' => __('Current streak'), 'js' => null],
             ['value' => null, 'label' => __('Completed'), 'js' => "loading ? '…' : lessonsCompleted"],
@@ -127,11 +134,13 @@
             <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Edit my details') }}</span>
             <x-app-icon name="chevron-right" :size="18" style="color: var(--np-text-muted)" />
         </a>
+        @if (\App\Models\Setting::mentorsEnabled())
         <a href="{{ route('mentors') }}" style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 16px;">
             <span style="width: 36px; height: 36px; border-radius: 12px; background: var(--np-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="users" :size="18" /></span>
             <span style="flex-grow: 1; font-size: 15px; font-weight: 700;">{{ __('Find a mentor') }}</span>
             <x-app-icon name="chevron-right" :size="18" style="color: var(--np-text-muted)" />
         </a>
+        @endif
         <form method="POST" action="{{ route('locale.update') }}" style="margin: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 12px; border-radius: 16px;">
             @csrf
             <span style="width: 36px; height: 36px; border-radius: 12px; background: var(--np-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;"><x-app-icon name="globe" :size="18" /></span>
@@ -194,6 +203,12 @@
             <button type="submit" style="width: 100%; height: 48px; border-radius: 16px; border: none; background: var(--np-heart-soft); color: var(--np-heart); font-weight: 700; font-size: 14px; cursor: pointer;">{{ __('Log out') }}</button>
         </form>
     </section>
+
+    {{-- Signature: the app icon and name. --}}
+    <footer style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 4px;">
+        @include('partials.rihla-logo', ['size' => 40])
+        <span style="font-size: 12px; color: var(--np-text-faint);">Rihla · رحلة · ሪሕላ</span>
+    </footer>
 
     <template x-if="supportOpen">
         <div x-cloak style="position: fixed; inset: 0; z-index: 50;">

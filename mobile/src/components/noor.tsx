@@ -24,7 +24,7 @@ export const HERO_OVERLAP = 56;
 /** Card shadow (--np-shadow); none in dark mode, like the web. */
 export function useCardShadow(): ViewStyle {
   const { isDark } = useTheme();
-  return isDark ? {} : { shadowColor: '#0F1B2D', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
+  return isDark ? {} : { shadowColor: '#0B2526', shadowOpacity: 0.07, shadowRadius: 9, shadowOffset: { width: 0, height: 6 }, elevation: 2 };
 }
 
 /**
@@ -65,7 +65,7 @@ export function HeroPanel({
   );
 }
 
-/** Round-cornered icon button on the navy panel (back, search, close). */
+/** Round-cornered icon button on the teal panel (back, search, close). */
 export function HeroButton({ icon, onPress, label, size = 44, iconSize = 22, color }: { icon: string; onPress?: () => void; label: string; size?: number; iconSize?: number; color?: string }) {
   const { c } = useTheme();
   return (
@@ -81,7 +81,7 @@ export function HeroButton({ icon, onPress, label, size = 44, iconSize = 22, col
   );
 }
 
-/** Pill on the navy panel (the streak flame). */
+/** Pill on the teal panel (the streak flame). */
 export function HeroChip({ icon, children }: { icon: string; children: ReactNode }) {
   const { c } = useTheme();
   return (
@@ -92,7 +92,7 @@ export function HeroChip({ icon, children }: { icon: string; children: ReactNode
   );
 }
 
-/** Small uppercase label above a title (gold on the navy panel). */
+/** Small uppercase label above a title (gold on the teal panel). */
 export function Eyebrow({ children, onHero, size = 13, className }: { children: ReactNode; onHero?: boolean; size?: number; className?: string }) {
   return (
     <Text weight="extra" numberOfLines={1} className={`uppercase tracking-[1px] ${onHero ? 'text-np-hero-accent' : 'text-np-primary-text'} ${className ?? ''}`} style={{ fontSize: size }}>

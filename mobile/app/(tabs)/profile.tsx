@@ -1,6 +1,8 @@
+import * as Application from 'expo-application';
 import { router } from 'expo-router';
-import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { Image, Linking, Pressable, RefreshControl, ScrollView, View } from 'react-native';
 
+import { Logo } from '@/components/Logo';
 import { confirmSignOut } from '@/auth/confirmSignOut';
 import { Icon } from '@/components/Icon';
 import { Picture } from '@/components/media';
@@ -8,10 +10,11 @@ import { Display, HERO_OVERLAP, HeroButton, HeroPanel, NAV_SPACE, NoorCard, Trac
 import { Card, Row, SectionTitle, Text } from '@/components/ui';
 import { getBadges, getCities, getSupport } from '@/content/repo';
 import { localeStore, useT } from '@/i18n';
-import { currentStreak, getEarnedBadges, getProgress, statsStore, userStore } from '@/learner/local';
+import { currentStreak, featuresStore, getEarnedBadges, getProgress, statsStore, userStore } from '@/learner/local';
 import { nextLesson, pathsWithProgress } from '@/learner/selectors';
 import { longDate, timeInIslam } from '@/learner/shahada';
 import { useData } from '@/lib/useData';
+import { useSyncRefresh } from '@/sync/engine';
 import { pendingCount } from '@/sync/queue';
 import { useTheme } from '@/theme/theme';
 
@@ -22,6 +25,8 @@ export default function Profile() {
   const locale = localeStore.use();
   const user = userStore.use();
   const stats = statsStore.use();
+  const features = featuresStore.use();
+  const refresh = useSyncRefresh();
   const pending = pendingCount.use();
 
   const data = useData(async () => {
@@ -45,16 +50,29 @@ export default function Profile() {
   const editDetails = () => router.push('/profile-edit');
 
   return (
-    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }}>
-      <HeroPanel>
+    <ScrollView className="flex-1 bg-np-bg" contentContainerStyle={{ paddingBottom: NAV_SPACE }} refreshControl={<RefreshControl {...refresh} colors={[c.primary]} />}>
+      <HeroPanel style={{ overflow: 'hidden' }}>
+        {/* The Rihla "R" as a large, faint watermark behind the header. */}
+        <Image
+          source={require('../../assets/mark.png')}
+          style={{ position: 'absolute', right: -46, bottom: 26, width: 210, height: 266, opacity: 0.07, transform: [{ rotate: '-8deg' }] }}
+          accessibilityIgnoresInvertColors
+          accessible={false}
+        />
         <View className="flex-row items-center justify-between">
-          <Text weight="extra" className="text-[13px] uppercase tracking-wider text-np-hero-accent">{t('Profile')}</Text>
+          <Image
+            source={require('../../assets/wordmark-light.png')}
+            style={{ width: 84, height: 37 }}
+            resizeMode="contain"
+            accessibilityLabel="Rihla"
+            accessibilityIgnoresInvertColors
+          />
           <HeroButton icon="info" label={t('About us')} onPress={() => router.push('/page/about')} />
         </View>
         <View className="items-center gap-3">
           <View className="h-[92px] w-[92px] items-center justify-center rounded-full border-2 border-np-hero-accent p-[3px]">
             <View className="h-full w-full items-center justify-center rounded-full bg-np-hero-accent">
-              <Display size={38} className="text-[#0B1220]">{initial(user?.name)}</Display>
+              <Display size={38} className="text-[#061B1C]">{initial(user?.name)}</Display>
             </View>
           </View>
           <View className="items-center gap-0.5">
@@ -82,11 +100,17 @@ export default function Profile() {
               </Pressable>
               <Text className="text-[13px] text-white/70">{t(':time in Islam', { time: timeInIslam(user.muslim_since) })}</Text>
             </>
+          ) : user?.born_muslim ? (
+            <Pressable onPress={editDetails} accessibilityRole="button" className="min-h-[34px] flex-row items-center gap-1.5 rounded-full border border-np-hero-accent px-3 py-1">
+              <Icon name="moon" size={14} color={c.heroAccent} />
+              <Text weight="bold" className="text-[13px] text-np-hero-accent">{t('Muslim since birth')}</Text>
+            </Pressable>
           ) : null}
         </View>
       </HeroPanel>
 
-      <View className="gap-4 px-5" style={{ marginTop: -HERO_OVERLAP }}>
+      {/* Above the header it tucks into (the header clips its "R" watermark). */}
+      <View className="gap-4 px-5" style={{ marginTop: -HERO_OVERLAP, zIndex: 2, elevation: 2 }}>
         <NoorCard style={{ paddingVertical: 14, paddingHorizontal: 4, flexDirection: 'row' }}>
           {[
             { value: currentStreak(stats), label: t('Current streak') },
@@ -139,7 +163,8 @@ export default function Profile() {
 
         <Card className="gap-0 py-1">
           <Row icon="pencil" title={t('Edit my details')} onPress={editDetails} />
-          <Row icon="users" title={t('Find a mentor')} onPress={() => router.push('/mentors')} />
+          <Row icon="bell" title={t('Notifications')} subtitle={t('Gifts and messages from the Rihla team.')} onPress={() => router.push('/inbox')} />
+          {features.mentors ? <Row icon="users" title={t('Find a mentor')} onPress={() => router.push('/mentors')} /> : null}
           <Row icon="book-open" title={t('Guides')} onPress={() => router.push('/guides')} />
           <Row icon="search" title={t('Search')} onPress={() => router.push('/search')} />
           <Row icon="settings" title={t('Settings')} subtitle={t('Language, downloads, reminders, account')} onPress={() => router.push('/settings')} />
@@ -161,6 +186,12 @@ export default function Profile() {
         <Pressable onPress={() => confirmSignOut(pending)} accessibilityRole="button" className="h-12 items-center justify-center rounded-2xl bg-np-danger-soft">
           <Text weight="bold" className="text-[14px] text-np-danger">{t('Log out')}</Text>
         </Pressable>
+
+        {/* Signature: the app icon, name and version. */}
+        <View className="items-center gap-2 pt-2">
+          <Logo height={40} />
+          <Text className="text-[12px] text-np-text-faint">{Application.nativeApplicationVersion ? 'v' + Application.nativeApplicationVersion : ''}</Text>
+        </View>
       </View>
     </ScrollView>
   );

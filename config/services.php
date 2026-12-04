@@ -2,6 +2,9 @@
 
 return [
 
+    // Push to the phone app through Expo (Firebase on Android). Only needed with "enhanced push security" on at expo.dev.
+    'expo' => ['access_token' => env('EXPO_ACCESS_TOKEN')],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

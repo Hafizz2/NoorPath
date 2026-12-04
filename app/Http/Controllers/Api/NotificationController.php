@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\DeviceToken;
+use App\Models\Popup;
 use App\Models\PushSubscription;
+use App\Support\LearnerState;
 use Illuminate\Http\Request;
 
 /**
@@ -34,6 +37,31 @@ class NotificationController extends Controller
         );
 
         return response()->json(['subscribed' => true]);
+    }
+
+    /** The phone app's push address (an Expo push token). One row per phone, moved to whoever signed in last. */
+    public function registerDevice(Request $request)
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string', 'max:255', 'regex:/^(ExponentPushToken|ExpoPushToken)\[[^\]]+\]$/'],
+            'platform' => ['nullable', 'in:android,ios'],
+            'device_name' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        DeviceToken::updateOrCreate(
+            ['token' => $data['token']],
+            ['user_id' => $request->user()->id, 'platform' => $data['platform'] ?? 'android', 'device_name' => $data['device_name'] ?? null, 'last_seen_at' => now()],
+        );
+
+        return response()->json(['registered' => true]);
+    }
+
+    public function forgetDevice(Request $request)
+    {
+        $data = $request->validate(['token' => ['required', 'string', 'max:255']]);
+        DeviceToken::where('user_id', $request->user()->id)->where('token', $data['token'])->delete();
+
+        return response()->json(['registered' => false]);
     }
 
     public function unsubscribe(Request $request)
@@ -76,6 +104,35 @@ class NotificationController extends Controller
                 ->map(fn ($n) => ['id' => $n->id, ...$n->data, 'created_at' => $n->created_at])
                 ->values(),
         ]);
+    }
+
+    /** The inbox: gifts and messages from the team, read or not, with the unread count. */
+    public function inbox(Request $request)
+    {
+        $notices = LearnerState::notices($request->user());
+
+        return response()->json(['data' => $notices, 'unread' => collect($notices)->where('read', false)->count()]);
+    }
+
+    public function readAllNotices(Request $request)
+    {
+        $request->user()->unreadNotifications()->update(['read_at' => now()]);
+
+        return response()->noContent();
+    }
+
+    /** Pop-ups this learner hasn't tapped OK on yet. */
+    public function popups(Request $request)
+    {
+        return response()->json(['data' => Popup::pendingFor($request->user())]);
+    }
+
+    public function acknowledgePopup(Request $request, Popup $popup)
+    {
+        $data = $request->validate(['platform' => ['nullable', 'in:web,app']]);
+        $popup->acknowledge($request->user(), $data['platform'] ?? 'web');
+
+        return response()->noContent();
     }
 
     public function readNotice(Request $request, string $id)

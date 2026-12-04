@@ -29,7 +29,7 @@ export function LanguageSwitch({ onHero }: { onHero?: boolean }) {
             accessibilityState={{ selected: active }}
             className={`h-8 justify-center rounded-full px-3 ${active ? (onHero ? 'bg-white' : 'bg-np-surface') : ''}`}
           >
-            <Text weight="bold" className={`text-[13px] ${active ? (onHero ? 'text-[#13294B]' : 'text-np-text') : onHero ? 'text-white/80' : 'text-np-text-muted'}`}>
+            <Text weight="bold" className={`text-[13px] ${active ? (onHero ? 'text-[#093D3F]' : 'text-np-text') : onHero ? 'text-white/80' : 'text-np-text-muted'}`}>
               {LOCALES[code]}
             </Text>
           </Pressable>

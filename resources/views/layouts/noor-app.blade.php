@@ -15,6 +15,7 @@
     </div>
 
     @include('partials.noor-app-script')
+    @include('partials.noor-popups')
     @include('partials.noor-search-engine')
     @include('partials.noor-chat', ['chatFabRaised' => $chatFabRaised ?? false])
     @yield('scripts')

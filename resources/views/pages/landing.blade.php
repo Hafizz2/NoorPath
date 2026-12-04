@@ -70,7 +70,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>{{ __('Rihla — learn Islam step by step, in Amharic') }}</title>
     <meta name="description" content="{{ __('For new reverts: learn Islam step by step from your first day, in short Amharic lessons with quizzes, daily tasks and guides. Free, works offline.') }}">
-    <meta name="theme-color" content="#13294B">
+    <meta name="theme-color" content="#093D3F">
     <link rel="canonical" href="{{ route('landing') }}">
     <meta property="og:title" content="{{ __('Rihla — learn Islam step by step, in Amharic') }}">
     <meta property="og:description" content="{{ __('For new reverts: learn Islam step by step from your first day, in short Amharic lessons with quizzes, daily tasks and guides. Free, works offline.') }}">
@@ -116,23 +116,23 @@
         .lp-top-right { display: flex; align-items: center; gap: 10px; }
         .lp-top .noor-lang-switch { background: rgba(255,255,255,0.1); }
         .lp-top .noor-lang-switch button { background: transparent; color: rgba(255,255,255,0.78); }
-        .lp-top .noor-lang-switch button.active { background: #fff; color: #13294B; }
+        .lp-top .noor-lang-switch button.active { background: #fff; color: #093D3F; }
         .lp-open { display: none; height: 40px; padding: 0 16px; border-radius: 999px; align-items: center; font-weight: 700; font-size: 14px; text-decoration: none; color: #fff !important; border: 1px solid rgba(255,255,255,0.35); }
         @media (min-width: 720px) { .lp-open { display: inline-flex; } }
 
         /* Hero */
-        .lp-hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #1E3A66 0%, #13294B 55%, #0D1E38 100%); color: #fff; padding: calc(96px + env(safe-area-inset-top)) 0 0; }
+        .lp-hero { position: relative; overflow: hidden; background: radial-gradient(120% 90% at 85% 0%, #135051 0%, #093D3F 55%, #062E30 100%); color: #fff; padding: calc(96px + env(safe-area-inset-top)) 0 0; }
         .lp-hero::after { content: ""; position: absolute; inset: auto 0 0; height: 90px; background: linear-gradient(to bottom, transparent, var(--np-bg)); pointer-events: none; }
         .lp-hero-grid { display: grid; gap: 40px; align-items: center; }
         @media (min-width: 960px) { .lp-hero-grid { grid-template-columns: 1.05fr 1fr; gap: 24px; } }
         .lp-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #E9C979; font-size: 13px; font-weight: 700; }
         .lp-h1 { font-family: var(--np-font-display); font-weight: 600; font-size: clamp(34px, 6vw, 56px); line-height: 1.08; letter-spacing: -0.5px; margin: 18px 0 16px; }
-        .lp-h1 em { font-style: normal; color: #D4A646; }
+        .lp-h1 em { font-style: normal; color: #D4A85E; }
         .lp-lead { font-size: clamp(16px, 2.2vw, 19px); line-height: 1.6; color: rgba(255,255,255,0.78); margin: 0 0 28px; max-width: 34em; }
         .lp-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
         .lp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 22px; border-radius: 16px; font-weight: 800; font-size: 16px; text-decoration: none; border: 1.5px solid rgba(255,255,255,0.35); color: #fff !important; background: transparent; transition: transform .15s ease, background .15s ease; }
         .lp-btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.06); }
-        .lp-btn.is-primary { background: #D4A646; border-color: #D4A646; color: #0B1220 !important; box-shadow: 0 10px 30px -10px rgba(212,166,70,0.7); }
+        .lp-btn.is-primary { background: #D4A85E; border-color: #D4A85E; color: #061B1C !important; box-shadow: 0 10px 30px -10px rgba(212,168,94,0.7); }
         .lp-btn.is-primary:hover { background: #E0B556; }
         .lp-btn small { display: block; font-size: 11.5px; font-weight: 700; opacity: 0.75; }
         .lp-btn-text { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
@@ -143,7 +143,7 @@
         [data-platform="android"] .lp-cta-web { order: 2; }
         .lp-notes { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 22px 0 0; padding: 0; list-style: none; font-size: 14px; color: rgba(255,255,255,0.72); }
         .lp-notes li { display: inline-flex; align-items: center; gap: 6px; }
-        .lp-notes svg { color: #D4A646; }
+        .lp-notes svg { color: #D4A85E; }
 
         /* iPhone: Add to Home Screen */
         .lp-ios { display: none; margin-top: 22px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); max-width: 460px; }
@@ -151,7 +151,7 @@
         .lp-ios h2 { margin: 0 0 10px; font-size: 15px; font-weight: 800; }
         .lp-ios ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
         .lp-ios li { display: flex; gap: 10px; align-items: center; font-size: 14.5px; line-height: 1.4; color: rgba(255,255,255,0.86); counter-increment: s; }
-        .lp-ios li::before { content: counter(s); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #D4A646; color: #0B1220; font-weight: 800; font-size: 13px; }
+        .lp-ios li::before { content: counter(s); flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #D4A85E; color: #061B1C; font-weight: 800; font-size: 13px; }
         .lp-ios .lp-ios-key { display: inline-flex; vertical-align: -4px; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.14); }
         .lp-ios-other { display: none; margin: 10px 0 0; font-size: 13.5px; color: #E9C979; }
         [data-ios-browser="other"] .lp-ios-other { display: block; }
@@ -166,9 +166,9 @@
         .lp-device::after { content: ""; position: absolute; right: calc(var(--w) * -0.012); top: 26%; width: calc(var(--w) * 0.014); height: 13%; border-radius: 0 3px 3px 0; background: #2b2f38; }
         .lp-device--android { border-radius: calc(var(--w) * 0.12); padding: calc(var(--w) * 0.028); background: linear-gradient(145deg, #2a2d33, #0f1013 45%, #24272d); }
         .lp-device--android::after { top: 20%; height: 9%; }
-        .lp-screen { position: relative; height: 100%; border-radius: calc(var(--w) * 0.135); overflow: hidden; background: #13294B; container-type: inline-size; display: flex; flex-direction: column; }
+        .lp-screen { position: relative; height: 100%; border-radius: calc(var(--w) * 0.135); overflow: hidden; background: #093D3F; container-type: inline-size; display: flex; flex-direction: column; }
         .lp-device--android .lp-screen { border-radius: calc(var(--w) * 0.095); }
-        .lp-status { flex-shrink: 0; height: 12cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 7cqw 0 9cqw; color: #fff; font: 700 4cqw/1 -apple-system, 'Segoe UI', Roboto, sans-serif; background: #13294B; position: relative; }
+        .lp-status { flex-shrink: 0; height: 12cqw; display: flex; align-items: center; justify-content: space-between; padding: 0 7cqw 0 9cqw; color: #fff; font: 700 4cqw/1 -apple-system, 'Segoe UI', Roboto, sans-serif; background: #093D3F; position: relative; }
         .lp-device--android .lp-status { height: 9cqw; padding: 0 5cqw; font: 500 3.6cqw/1 Roboto, 'Segoe UI', sans-serif; }
         .lp-status-icons { display: inline-flex; align-items: center; gap: 1.4cqw; }
         .lp-status-icons svg { width: 4.4cqw; height: 4.4cqw; }
@@ -176,9 +176,9 @@
         .lp-device--ios .lp-status::before { content: ""; position: absolute; left: 50%; top: 2.6cqw; transform: translateX(-50%); width: 31cqw; height: 9cqw; border-radius: 6cqw; background: #000; }
         .lp-device--android .lp-status::before { content: ""; position: absolute; left: 50%; top: 2.2cqw; transform: translateX(-50%); width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: #000; box-shadow: 0 0 0 0.6cqw #111; }
         .lp-screen img { display: block; width: 100%; flex: 1; min-height: 0; object-fit: cover; object-position: top; background: var(--np-placeholder); }
-        .lp-screen-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqw; padding: 8cqw; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #1E3A66, #13294B 60%, #0D1E38); color: #fff; font-weight: 800; font-size: 5.6cqw; line-height: 1.3; }
-        .lp-device--ios .lp-screen::after { content: ""; position: absolute; left: 50%; bottom: 2.2cqw; transform: translateX(-50%); width: 36cqw; height: 1.4cqw; border-radius: 1cqw; background: rgba(15,27,45,0.55); }
-        .lp-device--android .lp-screen::after { content: ""; position: absolute; left: 50%; bottom: 2cqw; transform: translateX(-50%); width: 28cqw; height: 1.2cqw; border-radius: 1cqw; background: rgba(15,27,45,0.45); }
+        .lp-screen-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqw; padding: 8cqw; text-align: center; background: radial-gradient(120% 70% at 50% 0%, #135051, #093D3F 60%, #062E30); color: #fff; font-weight: 800; font-size: 5.6cqw; line-height: 1.3; }
+        .lp-device--ios .lp-screen::after { content: ""; position: absolute; left: 50%; bottom: 2.2cqw; transform: translateX(-50%); width: 36cqw; height: 1.4cqw; border-radius: 1cqw; background: rgba(9,40,42,0.55); }
+        .lp-device--android .lp-screen::after { content: ""; position: absolute; left: 50%; bottom: 2cqw; transform: translateX(-50%); width: 28cqw; height: 1.2cqw; border-radius: 1cqw; background: rgba(9,40,42,0.45); }
 
         /* Sections */
         .lp-section { padding: 72px 0; }
@@ -199,7 +199,7 @@
         @media (min-width: 1040px) { .lp-steps { grid-template-columns: repeat(3, 1fr); } }
         .lp-steps li { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--np-surface); border: 1px solid var(--np-border); }
         .lp-step-num { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--np-primary-soft); color: var(--np-primary-text); font-weight: 800; font-size: 15px; }
-        .lp-steps li:first-child .lp-step-num { background: #D4A646; color: #0B1220; }
+        .lp-steps li:first-child .lp-step-num { background: #D4A85E; color: #061B1C; }
         .lp-step-title { flex: 1; min-width: 0; font-weight: 800; font-size: 16px; }
         .lp-step-meta { flex-shrink: 0; font-size: 13px; color: var(--np-text-muted); font-weight: 700; }
         .lp-gallery { display: flex; gap: 28px; overflow-x: auto; padding: 8px 20px 36px; margin: 0 -20px; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -213,7 +213,7 @@
         @media (min-width: 860px) { .lp-band { grid-template-columns: auto 1fr auto; padding: 40px 44px; gap: 32px; } }
         .lp-band h2 { margin: 0 0 6px; font-family: var(--np-font-display); font-weight: 600; font-size: clamp(24px, 3.4vw, 32px); }
         .lp-band p { margin: 0; color: rgba(255,255,255,0.75); line-height: 1.6; font-size: 16px; }
-        .lp-band-icon { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: rgba(212,166,70,0.16); color: #D4A646; }
+        .lp-band-icon { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: rgba(212,168,94,0.16); color: #D4A85E; }
 
         .lp-faq { display: grid; gap: 12px; max-width: 820px; }
         .lp-faq details { border-radius: 18px; background: var(--np-surface); border: 1px solid var(--np-border); padding: 0 20px; }
@@ -227,7 +227,7 @@
         .lp-final .lp-ctas { justify-content: center; }
         .lp-final .lp-btn { border-color: var(--np-border-strong); color: var(--np-text) !important; }
         .lp-final .lp-btn:hover { background: var(--np-surface-2); }
-        .lp-final .lp-btn.is-primary { color: #0B1220 !important; border-color: #D4A646; }
+        .lp-final .lp-btn.is-primary { color: #061B1C !important; border-color: #D4A85E; }
 
         .lp-foot { border-top: 1px solid var(--np-border); padding: 28px 0 calc(28px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--np-text-muted); }
         .lp-foot .lp-wrap { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
@@ -236,7 +236,7 @@
         .lp-foot a:hover { color: var(--np-text); }
 
         @media (prefers-reduced-motion: reduce) { .lp-btn, .lp-faq summary svg { transition: none; } }
-        :focus-visible { outline: 3px solid #D4A646; outline-offset: 3px; }
+        :focus-visible { outline: 3px solid #D4A85E; outline-offset: 3px; }
     </style>
 </head>
 <body class="lp">
@@ -250,8 +250,7 @@
 <header class="lp-top">
     <div class="lp-wrap">
         <a class="lp-brand" href="{{ route('landing') }}">
-            @include('partials.rihla-logo', ['size' => 40])
-            <span>Rihla</span>
+            @include('partials.rihla-logo', ['size' => 38, 'onHero' => true])
         </a>
         <div class="lp-top-right">
             @include('partials.noor-language-switch')
@@ -392,7 +391,7 @@
 
     <section class="lp-final">
         <div class="lp-wrap">
-            @include('partials.rihla-logo', ['size' => 72, 'style' => 'margin: 0 auto 18px;'])
+            @include('partials.rihla-logo', ['size' => 80, 'style' => 'margin: 0 auto 18px;'])
             <h2 class="lp-h2" style="margin-top: 0;">{{ __('Start your journey today') }}</h2>
             <p class="lp-sub" style="margin: 0 auto 28px; max-width: 520px;">{{ __('It takes a minute to sign up. Your first lesson is waiting.') }}</p>
             <div class="lp-ctas">

@@ -12,7 +12,51 @@
         </div>
     </template>
 
-    <template x-if="!loading && !finished && question">
+    {{-- "Review the quiz": what they answered last time, marked right or wrong — read only. --}}
+    <template x-if="!loading && review">
+        <div x-cloak style="display: flex; flex-direction: column; gap: 16px; padding-bottom: 110px;">
+            <section class="noor-hero-panel" style="gap: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <a :href="noorUrl('/lessons/' + lesson.id)" aria-label="{{ __('Back') }}" class="noor-hero-btn"><x-app-icon name="chevron-left" :size="20" /></a>
+                    <span class="noor-eyebrow">{{ __('Quiz review') }}</span>
+                </div>
+                <h1 class="noor-display" style="margin: 0; font-size: 26px; line-height: 1.2;" x-text="lesson.title"></h1>
+                <span style="font-size: 14px; font-weight: 700; color: var(--np-hero-accent);"
+                      x-text="t(':right of :total correct', { right: questions.filter(q => reviewCorrect(q)).length, total: questions.length }) + (lesson.progress.quiz_score_percent !== null ? ' · ' + lesson.progress.quiz_score_percent + '%' : '')"></span>
+            </section>
+            <template x-for="(q, qi) in questions" :key="q.id">
+                <article class="noor-card" style="border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+                    <div style="display: flex; gap: 12px; align-items: flex-start;">
+                        <span :style="'width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; ' + (reviewCorrect(q) ? 'background: var(--np-success-soft); color: var(--np-success);' : 'background: var(--np-danger-soft); color: var(--np-danger);')"
+                              x-html="noorIcon(reviewCorrect(q) ? 'check' : 'x', 16)"></span>
+                        <span style="display: flex; flex-direction: column; gap: 4px; min-width: 0;">
+                            <span style="font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--np-text-muted);" x-text="t(':current of :total', { current: qi + 1, total: questions.length })"></span>
+                            <strong style="font-size: 16px; line-height: 1.4;" x-text="q.question"></strong>
+                        </span>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <template x-for="row in reviewRows(q)" :key="row.key">
+                            <div :style="'display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; box-sizing: border-box; border-radius: 12px; font-size: 15px; font-weight: 700; ' + ({ correct: 'border: 2px solid var(--np-success); background: var(--np-success-soft);', wrong: 'border: 2px solid var(--np-danger); background: var(--np-danger-soft);', muted: 'border: 1px solid var(--np-border); opacity: .6;' })[row.state]">
+                                <span style="width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; font-size: 13px; background: var(--np-surface-2);" x-text="row.letter"></span>
+                                <span style="flex: 1; min-width: 0; overflow-wrap: anywhere;" x-text="row.label"></span>
+                                <span x-show="row.state !== 'muted'" x-html="noorIcon(row.state === 'correct' ? 'check' : 'x', 16)" :style="'color: ' + (row.state === 'correct' ? 'var(--np-success)' : 'var(--np-danger)')"></span>
+                            </div>
+                        </template>
+                        <span x-show="reviewAnswer(q) === null" style="font-size: 13px; color: var(--np-text-muted);">{{ __('Not answered') }}</span>
+                        <span x-show="!reviewCorrect(q) && (q.type === 'order' || q.type === 'match')" style="font-size: 14px; line-height: 1.5; color: var(--np-text-muted);"
+                              x-text="q.type === 'order' ? t('Correct order:') + ' ' + q.options.join(' → ') : q.options.map(p => p[0] + ' = ' + p[1]).join(' · ')"></span>
+                    </div>
+                    <template x-if="q.explanation">
+                        <p style="margin: 0; padding: 12px; border-radius: 12px; background: var(--np-surface-2); font-size: 14px; line-height: 1.5; color: var(--np-text-muted);" x-text="q.explanation"></p>
+                    </template>
+                </article>
+            </template>
+            <button type="button" class="noor-btn-secondary" @click="review = false; setUpQuestion()"><x-app-icon name="rotate-ccw" :size="17" /><span>{{ __('Take the quiz again') }}</span></button>
+            @include('partials.noor-bottom-nav', ['navActive' => 'journey'])
+        </div>
+    </template>
+
+    <template x-if="!loading && !review && !finished && question">
         <div x-cloak style="display: flex; flex-direction: column; gap: 16px; flex-grow: 1;">
             <section class="noor-hero-panel" style="gap: 14px;">
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -206,6 +250,25 @@
             submitting: false,
             error: '',
             recordedAnswers: [],
+            review: false,
+            reviewAnswers: {},
+            reviewAnswer(q) {
+                const a = this.reviewAnswers[q.id];
+                return a === undefined || (Array.isArray(a) && !a.length) ? null : a;
+            },
+            reviewCorrect(q) {
+                const a = this.reviewAnswer(q);
+                if (q.type === 'order' || q.type === 'match') return Array.isArray(a) && a.length === q.options.length && a.every((v, i) => Number(v) === i);
+                return a !== null && Number(a) === Number(q.correct_index);
+            },
+            /** The rows to show for one question: options (choice), their order, or their pairs. */
+            reviewRows(q) {
+                const a = this.reviewAnswer(q);
+                if (q.type === 'order') return (a || []).map((oi, pos) => ({ key: pos, letter: pos + 1, label: q.options[oi], state: Number(oi) === pos ? 'correct' : 'wrong' }));
+                if (q.type === 'match') return q.options.map((pair, li) => ({ key: li, letter: li + 1, label: pair[0] + '  →  ' + (a && q.options[a[li]] ? q.options[a[li]][1] : '—'), state: a && Number(a[li]) === li ? 'correct' : 'wrong' }));
+                const options = q.options && q.options.length ? q.options : [t('True'), t('False')];
+                return options.map((option, oi) => ({ key: oi, letter: 'ABCDEFGH'[oi], label: String(option), state: oi === Number(q.correct_index) ? 'correct' : (a !== null && Number(a) === oi ? 'wrong' : 'muted') }));
+            },
             startedAt: Date.now(),
 
             get question() { return this.questions[this.index] || null; },
@@ -230,6 +293,11 @@
                     this.lesson = res.data;
                     this.questions = this.lesson.quiz ? this.lesson.quiz.questions : [];
                     this.pathId = this.lesson.level.path.id;
+                    // ?review=1 with saved answers: show them instead of starting again.
+                    if (new URLSearchParams(location.search).get('review') && this.lesson.progress.quiz_answers) {
+                        this.reviewAnswers = this.lesson.progress.quiz_answers;
+                        this.review = true;
+                    }
                     this.eyebrow = t('Level :number', { number: this.lesson.position_in_path ?? '' }) + ' · ' + this.lesson.title + ' · ' + t(':current of :total', { current: 1, total: this.questions.length });
                     this.setUpQuestion();
                 } finally {

@@ -15,8 +15,8 @@
     <template x-if="!loading">
         <div x-cloak style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; min-height: calc(100vh - 44px);">
             <section class="noor-hero-panel" style="align-self: stretch; align-items: center; text-align: center; gap: 12px; padding-top: calc(36px + env(safe-area-inset-top));">
-                <div style="width: 104px; height: 104px; border-radius: 50%; border: 1.5px solid rgba(212,166,70,0.45); display: flex; align-items: center; justify-content: center;">
-                    <div :style="'width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #0B1220; background: ' + (passed ? 'var(--np-hero-accent)' : 'rgba(255,255,255,0.85)')">
+                <div style="width: 104px; height: 104px; border-radius: 50%; border: 1.5px solid rgba(212,168,94,0.45); display: flex; align-items: center; justify-content: center;">
+                    <div :style="'width: 76px; height: 76px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #061B1C; background: ' + (passed ? 'var(--np-hero-accent)' : 'rgba(255,255,255,0.85)')">
                         <span x-show="passed" style="display: flex;"><x-app-icon name="check" :size="34" /></span>
                         <span x-show="!passed" style="display: flex;"><x-app-icon name="refresh" :size="30" /></span>
                     </div>

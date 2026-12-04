@@ -9,6 +9,10 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * RIHLA_API_URL: the site; the API is at {url}/api/v1.
  */
 const distribution = process.env.RIHLA_DISTRIBUTION === 'direct' ? 'direct' : 'play';
+// Firebase (push notifications from the team): google-services.json from the Firebase console,
+// next to this file locally, or as the EAS file secret GOOGLE_SERVICES_JSON (see mobile/README.md).
+const googleServicesFile = process.env.GOOGLE_SERVICES_JSON ?? (require('fs').existsSync('./google-services.json') ? './google-services.json' : undefined);
+
 const siteUrl = (process.env.RIHLA_SITE_URL ?? 'https://rihla.yebirhandana.com').replace(/\/$/, '');
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -18,18 +22,21 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: 'rihla',
   scheme: 'rihla',
   version: '1.0.0',
-  orientation: 'portrait',
+  // Any orientation and window size (Android 16 ignores locks on tablets and foldables);
+  // on wide screens the layout stays phone-width, centred (app/_layout.tsx).
+  orientation: 'default',
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
-  backgroundColor: '#F6F5F1',
-  primaryColor: '#13294B',
+  backgroundColor: '#FAF8F5',
+  primaryColor: '#093D3F',
   platforms: ['android', 'ios'],
   android: {
     package: 'com.yebirhandana.rihla',
+    ...(googleServicesFile ? { googleServicesFile } : {}),
     // versionCode is managed by EAS (eas.json: appVersionSource "remote", autoIncrement).
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#FFFFFF',
+      backgroundColor: '#093D3F',
     },
     // Android's automatic backup could restore an old database next to a lost login; the
     // learner's progress lives on the server, so nothing is lost by turning it off.
@@ -83,11 +90,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ['expo-video', { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
     [
       'expo-notifications',
-      { icon: './assets/notification-icon.png', color: '#13294B', defaultChannel: 'reminders' },
+      { icon: './assets/notification-icon.png', color: '#093D3F', defaultChannel: 'reminders' },
     ],
     [
       'expo-splash-screen',
-      { image: './assets/splash-icon.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#FFFFFF', dark: { image: './assets/splash-icon.png', backgroundColor: '#0B1220' } },
+      { image: './assets/splash-icon.png', imageWidth: 180, resizeMode: 'contain', backgroundColor: '#FAF8F5', dark: { image: './assets/splash-icon.png', backgroundColor: '#061B1C' } },
     ],
     [
       'expo-build-properties',
