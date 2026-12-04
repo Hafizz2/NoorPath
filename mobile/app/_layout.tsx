@@ -98,7 +98,9 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <KeyboardProvider>
+      {/* The app draws under the status and navigation bars itself (edge to edge, see Themed):
+          without these the keyboard library pads the whole app by their height. */}
+      <KeyboardProvider statusBarTranslucent navigationBarTranslucent preserveEdgeToEdge>
       <SafeAreaProvider>
         <ThemeProvider>
           <Themed />
