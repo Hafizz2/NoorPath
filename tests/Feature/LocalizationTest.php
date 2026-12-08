@@ -14,7 +14,7 @@ class LocalizationTest extends TestCase
 
     public function test_the_app_speaks_amharic_by_default(): void
     {
-        $this->get('/app/login')->assertOk()->assertSee('እንኳን ደህና መጡ')->assertSee('lang="am"', false);
+        $this->get('/app/login')->assertOk()->assertSee(__('Welcome back', [], 'am'))->assertSee('lang="am"', false);
     }
 
     public function test_a_guest_can_switch_language(): void

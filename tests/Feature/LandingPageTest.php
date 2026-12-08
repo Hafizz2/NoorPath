@@ -10,19 +10,24 @@ class LandingPageTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_landing_page_speaks_amharic_first(): void
+    public function test_the_landing_page_is_english_whatever_the_visitors_language(): void
     {
-        $this->get('/')->assertOk()
-            ->assertSee('lang="am"', false)
-            ->assertSee(__('Download for Android', [], 'am'))
-            ->assertSee(__('Use the web app', [], 'am'))
+        $this->withSession(['locale' => 'am'])->get('/')->assertOk()
+            ->assertSee('lang="en"', false)
+            ->assertSee('Download for Android')
+            ->assertSee('Use the web app')
+            ->assertDontSee(__('Download for Android', [], 'am'))
+            ->assertDontSee('noor-lang-switch"', false)
             ->assertSee(route('download.android'), false)
             ->assertSee(route('home'), false)
             ->assertSee('lp-device--ios', false)
             ->assertSee('lp-device--android', false)
-            ->assertSee('images/landing/am/home.webp', false)
+            ->assertSee('images/landing/en/home.webp', false)
             // The journeys, in order, from the real content.
             ->assertSee('lp-steps', false);
+
+        // The app itself keeps the visitor's language.
+        $this->withSession(['locale' => 'am'])->get('/app/login')->assertSee('lang="am"', false);
     }
 
     public function test_the_landing_page_in_english(): void

@@ -23,7 +23,12 @@ use Illuminate\Support\Facades\Route;
 | addresses that must never move (signed email links, Google's sign-in
 | callback, Android app links). The learner app itself lives under /app.
 */
-Route::view('/', 'pages.landing')->name('landing');
+// The landing page is English only (the app itself stays Amharic-first).
+Route::get('/', function () {
+    app()->setLocale('en');
+
+    return view('pages.landing');
+})->name('landing');
 
 // "Download for Android": the APK now, Google Play later — set in .env, no deploy needed.
 Route::get('/download/android', fn () => redirect()->away(

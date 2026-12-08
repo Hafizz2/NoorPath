@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
+import { featuresStore } from '@/learner/local';
 import { useTheme } from '@/theme/theme';
 
 import { Icon } from './Icon';
@@ -119,17 +120,19 @@ function NavBar({ items, activeTappable }: { items: { key: string; name: string;
 /**
  * "Ask Rihla" (.noor-chat-fab): round navy button with a gold sparkle dot,
  * above the nav bar — higher on screens that have their own bottom bar
- * (journey "continue", community "+").
+ * (journey "continue", community "+"). With the chat switched off in the
+ * admin (the default) it is a plain search button.
  */
 export function ChatFab({ raised }: { raised?: boolean }) {
   const t = useT();
   const { c, isDark } = useTheme();
   const insets = useSafeAreaInsets();
+  const chat = !!featuresStore.use().chat;
   return (
     <Press
-      onPress={() => router.push('/chat')}
+      onPress={() => router.push(chat ? '/chat' : '/search')}
       accessibilityRole="button"
-      accessibilityLabel={t('Ask Rihla')}
+      accessibilityLabel={chat ? t('Ask Rihla') : t('Search')}
       style={{
         position: 'absolute',
         right: 16,
@@ -148,10 +151,12 @@ export function ChatFab({ raised }: { raised?: boolean }) {
       }}
       pressedStyle={{ transform: [{ scale: 0.95 }] }}
     >
-      <Icon name="message-circle" size={24} color={c.onPrimary} />
-      <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="sparkles" size={10} color="#061B1C" />
-      </View>
+      <Icon name={chat ? 'message-circle' : 'search'} size={24} color={c.onPrimary} />
+      {chat ? (
+        <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="sparkles" size={10} color="#061B1C" />
+        </View>
+      ) : null}
     </Press>
   );
 }

@@ -171,6 +171,19 @@ class DecemberUpdatesTest extends TestCase
         $this->sync($user, [])->assertJsonPath('state.features.mentors', true);
     }
 
+    public function test_the_chat_is_off_until_switched_on_and_search_takes_its_place(): void
+    {
+        $user = $this->user();
+        $this->sync($user, [])->assertJsonPath('state.features.chat', false);
+        $this->actingAs($user)->get('/app')->assertOk()
+            ->assertDontSee('noorChat()', false)
+            ->assertSee('href="'.route('search').'" class="noor-chat-fab', false);
+
+        Setting::put('chat_enabled', true);
+        $this->sync($user, [])->assertJsonPath('state.features.chat', true);
+        $this->actingAs($user)->get('/app')->assertOk()->assertSee('noorChat()', false);
+    }
+
     public function test_moving_a_journey_makes_phones_take_its_new_place(): void
     {
         $first = $this->lesson()->level->path;

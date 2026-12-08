@@ -28,14 +28,14 @@ export const noticesStore = createStore<Notice[]>([]);
 /** Pop-ups still to show (until the learner taps OK). */
 export const popupsStore = createStore<Popup[]>([]);
 /** Parts of the app the team switched on or off in the admin. */
-export const featuresStore = createStore<{ mentors?: boolean }>({});
+export const featuresStore = createStore<{ mentors?: boolean; chat?: boolean }>({});
 
 export async function loadLearner() {
   statsStore.set(await kvGet<Stats>('stats', EMPTY_STATS));
   userStore.set(await kvGet<ServerUser | null>('user', null));
   noticesStore.set(await kvGet<Notice[]>('notices', []));
   popupsStore.set(await kvGet<Popup[]>('popups', []));
-  featuresStore.set(await kvGet<{ mentors?: boolean }>('features_live', {}));
+  featuresStore.set(await kvGet<{ mentors?: boolean; chat?: boolean }>('features_live', {}));
   setLearnerTimezone(await kvGet<string | undefined>('timezone', undefined));
 }
 

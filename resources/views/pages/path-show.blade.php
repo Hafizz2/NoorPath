@@ -37,7 +37,7 @@
                 <span x-show="!downloading && !downloaded" style="display: flex;"><x-app-icon name="download" :size="20" /></span>
                 <span x-show="!downloading && downloaded" x-cloak style="display: flex;"><x-app-icon name="check-circle" :size="20" /></span>
             </button>
-            <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
+            <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ \App\Models\Setting::chatEnabled() ? __('Ask Rihla') : __('Search') }}"><x-app-icon name="search" :size="20" /></button>
         </header>
 
         <div style="display: flex; align-items: center; gap: 16px;">

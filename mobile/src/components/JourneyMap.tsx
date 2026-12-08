@@ -7,7 +7,7 @@ import Svg, { Path } from 'react-native-svg';
 import { useAppSize } from '@/lib/layout';
 import type { PathData } from '@/content/types';
 import { localeStore, useT } from '@/i18n';
-import type { ProgressRow } from '@/learner/local';
+import { featuresStore, type ProgressRow } from '@/learner/local';
 import { useTheme } from '@/theme/theme';
 
 import { Icon } from './Icon';
@@ -81,6 +81,7 @@ export function JourneyMap({
 }) {
   const t = useT();
   const locale = localeStore.use();
+  const chat = !!featuresStore.use().chat;
   const { c } = useTheme();
   const shadow = useCardShadow();
   const insets = useSafeAreaInsets();
@@ -185,7 +186,7 @@ export function JourneyMap({
               <View className="flex-1">
                 <Eyebrow onHero>{t('Your journey')}</Eyebrow>
               </View>
-              <HeroButton icon="search" iconSize={20} label={t('Ask Rihla')} onPress={() => router.push('/chat')} />
+              <HeroButton icon="search" iconSize={20} label={chat ? t('Ask Rihla') : t('Search')} onPress={() => router.push(chat ? '/chat' : '/search')} />
             </View>
             <View className="flex-row items-center gap-4">
               <View className="min-w-0 flex-1 gap-1">

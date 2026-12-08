@@ -67,6 +67,9 @@ class SearchTest extends TestCase
     public function test_the_search_screen_opens_for_everyone(): void
     {
         $this->get('/app/search')->assertOk()->assertSee(__('Popular topics'));
-        $this->get('/app')->assertSee('rihla:open-chat', false)->assertSee(__('Ask Rihla'));
+        // The chat is switched off by default: its buttons open search instead.
+        $this->get('/app')->assertSee('rihla:open-chat', false)->assertSee(__('Search'))->assertDontSee(__('Ask Rihla'));
+        \App\Models\Setting::put('chat_enabled', true);
+        $this->get('/app')->assertSee(__('Ask Rihla'));
     }
 }

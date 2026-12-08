@@ -26,7 +26,7 @@
                     @endif
                 </a>
             @else
-                <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ __('Ask Rihla') }}"><x-app-icon name="search" :size="20" /></button>
+                <button type="button" @click="$dispatch('rihla:open-chat')" class="noor-hero-btn" aria-label="{{ \App\Models\Setting::chatEnabled() ? __('Ask Rihla') : __('Search') }}"><x-app-icon name="search" :size="20" /></button>
             @endauth
         </header>
         <h1 class="noor-display" style="margin: 0; font-size: 30px; line-height: 1.15;">{{ __('Your journey,') }}<br><span style="color: var(--np-hero-accent);">{{ __('one step at a time.') }}</span></h1>

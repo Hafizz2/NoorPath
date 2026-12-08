@@ -48,10 +48,16 @@ class Setting extends Model
         return (bool) static::get('mentors_enabled', false);
     }
 
+    /** The "Ask Rihla" chat. Off by default: the chat button then opens plain search instead. */
+    public static function chatEnabled(): bool
+    {
+        return (bool) static::get('chat_enabled', false);
+    }
+
     /** Parts of the apps the team can switch on and off. */
     public static function features(): array
     {
-        return ['mentors' => static::mentorsEnabled()];
+        return ['mentors' => static::mentorsEnabled(), 'chat' => static::chatEnabled()];
     }
 
     /** Help & support contacts, as the apps show them. Telegram without "@"; phone as typed. */

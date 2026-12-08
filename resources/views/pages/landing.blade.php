@@ -7,13 +7,15 @@
     which button leads: Android → download; iPhone and computers → the web
     app, with an "Add to Home Screen" guide on iPhone.
 
-    Screenshots: public/images/landing/{locale}/{home,journey,lesson,quiz,
+    English only: the route sets the locale (the app stays Amharic-first).
+
+    Screenshots: public/images/landing/en/{home,journey,lesson,quiz,
     checklist,guide}.webp — the app's screen only (no status bar), portrait,
-    390×798 or 780×1596. A missing file falls back to the English one, then
-    to a logo placeholder, so the page never shows a broken image.
+    390×798 or 780×1596. A missing file falls back to a logo placeholder,
+    so the page never shows a broken image.
 --}}
 @php
-    $locale = app()->getLocale();
+    $locale = 'en';
     $shot = function (string $name) use ($locale) {
         foreach (array_unique([$locale, 'en']) as $lang) {
             if (is_file(public_path("images/landing/{$lang}/{$name}.webp"))) {
@@ -253,7 +255,6 @@
             @include('partials.rihla-logo', ['size' => 38, 'onHero' => true])
         </a>
         <div class="lp-top-right">
-            @include('partials.noor-language-switch')
             <a class="lp-open" href="{{ $appUrl }}">{{ __('Open the web app') }}</a>
         </div>
     </div>

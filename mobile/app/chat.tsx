@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, TextInput, View, type ScrollViewInstance } from 'react-native';
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
@@ -34,6 +34,12 @@ const KINDS: Record<string, { icon: string; label: string }> = {
 };
 
 export default function Chat() {
+  // Switched off in the admin (the default): plain search instead of a conversation.
+  if (!featuresStore.use().chat) return <Redirect href="/search" />;
+  return <ChatScreen />;
+}
+
+function ChatScreen() {
   const tr = useT();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();

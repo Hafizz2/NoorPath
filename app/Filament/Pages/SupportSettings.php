@@ -45,6 +45,7 @@ class SupportSettings extends Page implements HasForms
             'support_telegram' => Setting::get('support_telegram', config('cms.support_telegram')),
             'support_phone' => Setting::get('support_phone'),
             'mentors_enabled' => Setting::mentorsEnabled(),
+            'chat_enabled' => Setting::chatEnabled(),
         ]);
     }
 
@@ -72,6 +73,9 @@ class SupportSettings extends Page implements HasForms
                         Toggle::make('mentors_enabled')
                             ->label('Show "Find a mentor"')
                             ->helperText('Off: the mentors page and every link to it are hidden in the web app and the phone app. Mentors you added stay saved.'),
+                        Toggle::make('chat_enabled')
+                            ->label('Show the "Ask Rihla" chat')
+                            ->helperText('Off: the chat button opens a plain search of lessons, guides and daily tasks instead of a conversation, in the web app and the phone app.'),
                     ]),
             ]);
     }
@@ -82,6 +86,7 @@ class SupportSettings extends Page implements HasForms
         Setting::put('support_telegram', ltrim(trim((string) ($data['support_telegram'] ?? '')), '@'));
         Setting::put('support_phone', trim((string) ($data['support_phone'] ?? '')));
         Setting::put('mentors_enabled', (bool) ($data['mentors_enabled'] ?? false));
+        Setting::put('chat_enabled', (bool) ($data['chat_enabled'] ?? false));
 
         Notification::make()->title('Saved. The web app shows the change now; the phone app at its next sync.')->success()->send();
     }

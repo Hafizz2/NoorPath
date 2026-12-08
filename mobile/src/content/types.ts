@@ -178,7 +178,7 @@ export type Popup = { id: number; title: string; body: string; button_label: str
 
 export type LearnerState = {
   user: ServerUser;
-  features?: { mentors?: boolean };
+  features?: { mentors?: boolean; chat?: boolean };
   notices?: Notice[];
   popups?: Popup[];
   stats: Stats;
