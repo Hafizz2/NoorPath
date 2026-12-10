@@ -147,7 +147,8 @@ class OfflineAppTest extends TestCase
         $this->getJson('/.well-known/assetlinks.json')
             ->assertOk()
             ->assertJsonPath('0.target.package_name', 'app.rihla.twa')
-            ->assertJsonPath('0.target.sha256_cert_fingerprints', ['AB:CD']);
+            ->assertJsonPath('0.target.sha256_cert_fingerprints', ['AB:CD'])
+            ->assertJsonPath('0.relation.1', 'delegate_permission/common.get_login_creds');
     }
 
     public function test_the_shahada_date_is_saved_and_shown_on_the_profile(): void

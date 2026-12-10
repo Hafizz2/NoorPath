@@ -40,9 +40,10 @@ Route::get('/download/android', fn () => redirect()->away(
 Route::get('/privacy', [LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/legal/terms', [LegalController::class, 'terms'])->name('legal.terms');
 
-// Digital Asset Links: lets the Android app open rihla links (see mobile/README.md).
+// Digital Asset Links: lets the Android app open rihla links (see mobile/README.md),
+// and share saved passwords with the website (Play Console → credential sharing).
 Route::get('/.well-known/assetlinks.json', fn () => response()->json(config('services.android.package') ? [[
-    'relation' => ['delegate_permission/common.handle_all_urls'],
+    'relation' => ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
     'target' => [
         'namespace' => 'android_app',
         'package_name' => config('services.android.package'),
