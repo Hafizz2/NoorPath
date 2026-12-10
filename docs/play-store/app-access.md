@@ -23,13 +23,12 @@ Store the password in your password manager. **Do not commit it to git.**
 | Name | `Rihla test account` |
 | Username / email | `<test account email>` |
 | Password | `<test account password>` |
-| Any other information required to access your app | (paste the text below) |
+| Any other information required to access your app | (paste the text below — the field allows 500 characters; this is 439) |
 
 ```
-1. Open Rihla. On the first screen tap "Log in" (ግባ). You can switch the language to English at the top right of the first screen.
-2. Sign in with the email and password above. An internet connection is needed for the first sign-in.
-3. The app then downloads its lessons ("Setting up Rihla…", about 30 seconds on Wi-Fi). After that every screen works offline.
-4. Main areas (bottom tabs): Home, Journey (lessons and quizzes), Daily (daily tasks), Community (moderated user stories — tap ⋯ on a story to report it or block its author), Profile (Settings: language, downloads, reminders, Delete my account).
-5. Account deletion: Profile → Settings → Delete my account, or https://rihla.yebirhandana.com/account/delete
-No payment, location or other permission is needed. Notifications are optional (Settings → Reminders).
+1. Open Rihla, tap "Log in" (ግባ). English is at the top right of the first screen.
+2. Sign in with the account above (internet needed the first time).
+3. Wait for "Setting up Rihla…" (about 30 s); then the app works offline.
+4. Tabs: Home, Journey, Daily, Stories (⋯ on a story: report or block), Profile → Settings (language, reminders, Delete my account).
+5. Notifications are optional ("Not now" is fine). No payment or location needed.
 ```
