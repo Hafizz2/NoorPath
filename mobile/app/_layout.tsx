@@ -13,7 +13,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
-import { View } from 'react-native';
+import { LogBox, View } from 'react-native';
 import { SafeAreaInsetsContext, SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { loadSession, sessionStore } from '@/auth/session';
@@ -28,6 +28,11 @@ import { startSync, syncNow } from '@/sync/engine';
 import { loadTheme, ThemeProvider, useTheme } from '@/theme/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+// NativeWind (react-native-css-interop) registers React Native's ImageBackground when it
+// starts, which prints this deprecation warning in development. Rihla never uses
+// ImageBackground; remove this line once NativeWind stops touching it.
+LogBox.ignoreLogs(['ImageBackground is deprecated']);
 
 /** Opens the screen a reminder points to when the learner taps it. */
 function useNotificationTaps() {

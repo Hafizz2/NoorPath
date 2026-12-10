@@ -10,7 +10,7 @@ add permissions on their own; `mobile/app.config.ts` removes everything not list
 |---|---|---|
 | `INTERNET` | Sign in, download lessons, sync progress | — |
 | `ACCESS_NETWORK_STATE` | Know when the phone is back online (sync, Wi-Fi-only downloads) | — |
-| `POST_NOTIFICATIONS` (Android 13+) | Daily reminders the learner turns on | Asked only when turning reminders on |
+| `POST_NOTIFICATIONS` (Android 13+) | Daily reminders, and gifts, messages, badges and announcements from the team (push) | Rihla's own "Turn on notifications" window first; Android's question only after "Turn on" |
 | `RECEIVE_BOOT_COMPLETED` | Keep the scheduled daily reminders after the phone restarts | — |
 | `VIBRATE` | Reminder notification vibration | — |
 | `WAKE_LOCK` (if a library adds it) | Notification delivery | — |

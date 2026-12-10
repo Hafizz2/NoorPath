@@ -10,6 +10,7 @@ use App\Models\Guide;
 use App\Models\Lesson;
 use App\Models\Page;
 use App\Models\Path;
+use App\Models\Setting;
 use App\Models\UserLessonProgress;
 use App\Support\DailyReminders;
 use App\Support\LocalDay;
@@ -136,9 +137,9 @@ Route::prefix('app')->group(function () {
 
     Route::middleware('guest')->group(function () {
         Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
-        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+        Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:auth');
         Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
         Route::get('/forgot-password', [EmailController::class, 'forgotForm'])->name('password.request');
         Route::post('/forgot-password', [EmailController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
         Route::get('/reset-password/{token}', [EmailController::class, 'resetForm'])->name('password.reset');
@@ -159,7 +160,7 @@ Route::prefix('app')->group(function () {
         Route::post('/profile/edit', [AuthController::class, 'updateProfile'])->name('profile.update');
         Route::get('/checklist', fn () => view('pages.checklist'))->name('checklist');
         Route::view('/notifications', 'pages.notifications')->name('notifications');
-        Route::get('/mentors', fn () => \App\Models\Setting::mentorsEnabled() ? view('pages.mentors') : abort(404))->name('mentors');
+        Route::get('/mentors', fn () => Setting::mentorsEnabled() ? view('pages.mentors') : abort(404))->name('mentors');
     });
 });
 

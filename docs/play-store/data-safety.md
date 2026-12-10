@@ -1,14 +1,17 @@
 # Data safety form — answers
 
-*Policy → App content → Data safety*. These answers describe the app as built (November
-2026). If the app changes what it collects or where it sends it, update this file and the
+*Policy → App content → Data safety*. These answers describe the app as built (December
+2026, version 1.1.0 — push notifications added). If the app changes what it collects or where it sends it, update this file and the
 form **before** releasing that version — a mismatch is a common reason for removal.
 
 How the app handles data, for reference: the account (name, email, phone, city, the date the
 person became Muslim) is stored on Rihla's own server; progress, daily ticks, quiz answers
 and community posts are sent to that server to sync. No analytics, crash reporting, ads or
 other third-party SDKs that collect data are included. All traffic is HTTPS. Reminders are
-scheduled on the phone (no push service).
+scheduled on the phone. Gifts, messages, badges and announcements from the team arrive as push
+notifications: the app sends our server an Expo push token for the phone, and the server sends
+through Expo's push service and Firebase Cloud Messaging. Both act as service providers for
+Rihla (Play does not count that as sharing).
 
 **YouTube videos in lessons.** Some lessons embed YouTube videos, played inside the app in
 YouTube's privacy-enhanced player (`youtube-nocookie.com`) only when the learner taps play.
@@ -43,12 +46,13 @@ server; Play does not count your own backend or hosting provider as "sharing"),
 | App activity → **App interactions** (lessons finished, quiz results, daily tasks ticked, streaks, points) | Required | App functionality |
 | App activity → **Other user-generated content** (community stories, replies, reports) | Optional | App functionality |
 | App activity → **Other actions** (people blocked in the community) | Optional | App functionality |
+| Device or other IDs → **Device or other IDs** (the push notification token for the phone; no advertising ID) | Required | App functionality (delivering notifications) |
 | App activity → **In-app search history** (when Search / "Ask Rihla" finds nothing, the words are sent to `/search/misses` without the user's name, so the team can add content) | Optional | Analytics |
 
 Do **not** tick: Location (precise/approximate — the app has no location permission),
 Financial info, Health and fitness, Messages, Photos and videos, Audio, Files and docs,
-Calendar, Contacts, Web browsing, App info and performance (no crash/diagnostic SDK),
-Device or other IDs (no advertising ID; `AD_ID` permission is removed).
+Calendar, Contacts, Web browsing, App info and performance (no crash/diagnostic SDK).
+The advertising ID is not used (`AD_ID` permission is removed); the only ID is the push token above.
 
 > Note on "Religious or political beliefs": it is a sensitive category, and declaring it is
 > the honest answer for an app whose users are by definition new Muslims and which stores

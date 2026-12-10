@@ -177,7 +177,7 @@ class DecemberUpdatesTest extends TestCase
         $this->sync($user, [])->assertJsonPath('state.features.chat', false);
         $this->actingAs($user)->get('/app')->assertOk()
             ->assertDontSee('noorChat()', false)
-            ->assertSee('href="'.route('search').'" class="noor-chat-fab', false);
+            ->assertDontSee('class="noor-chat-fab', false); // no floating button: Search is on the page itself
 
         Setting::put('chat_enabled', true);
         $this->sync($user, [])->assertJsonPath('state.features.chat', true);

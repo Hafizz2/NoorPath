@@ -128,6 +128,9 @@
                             },
                             {
                                 "text": "**ድረ ገጽ፦** ድረ ገጹ ፊደሎቹን ከGoogle Fonts ያመጣል፤ ማስታወሻዎችን በድረ ገጹ ካበሩ የብራውዘርዎ የማሳወቂያ አገልግሎት (ለምሳሌ Google ወይም Apple) ያደርሳቸዋል። በአንድሮይድ መተግበሪያው ማስታወሻዎች በስልኩ ራሱ ላይ ይዘጋጃሉ።"
+                            },
+                            {
+                                "text": "**በአንድሮይድ መተግበሪያው ውስጥ ያሉ ማሳወቂያዎች፦** ከሪሕላ ቡድን የሚላኩ ስጦታዎች፣ መልእክቶች፣ ባጆችና ማስታወቂያዎች በExpo የማሳወቂያ አገልግሎትና በGoogle Firebase Cloud Messaging በኩል ስልክዎ ይደርሳሉ። ለዚህም መተግበሪያው የስልክዎን የማሳወቂያ መለያ (ስምዎ ወይም ስልክ ቁጥርዎ ሳይሆን የዘፈቀደ አድራሻ) ለአገልጋያችን ይሰጣል፤ የማሳወቂያው ርዕስና ጽሑፍ ወደ እርስዎ ሲደርስ በእነዚህ አገልግሎቶች ያልፋል። ከመለያዎ ሲወጡ ወይም መለያዎን ሲሰርዙ ይህ መለያ ይጠፋል።"
                             }
                         ]
                     },
@@ -313,6 +316,9 @@
                             },
                             {
                                 "text": "**Website:** the website loads its fonts from Google Fonts. If you turn on reminders on the website, your browser's notification service (for example Google or Apple) delivers them. In the Android app, reminders are scheduled on the phone itself."
+                            },
+                            {
+                                "text": "**Notifications in the Android app:** gifts, messages, badges and announcements from the Rihla team reach your phone through Expo's push service and Google Firebase Cloud Messaging. For this, the app gives our server a notification token for your phone (a random address, not your name or phone number); the notification's title and text pass through these services on their way to you. Signing out or deleting your account removes the token."
                             }
                         ]
                     },

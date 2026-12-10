@@ -71,11 +71,18 @@ class BadgeRules
 
     public static function met(User $user, ?array $criteria): bool
     {
+        // This one is worked out per learner in PHP: only look at this learner's progress.
+        if (($criteria['type'] ?? null) === 'paths_completed') {
+            $value = (int) ($criteria['value'] ?? 0);
+
+            return $value > 0 && ! in_array($user->role, User::STAFF_ROLES, true) && in_array($user->id, self::usersWithFinishedPaths($value, $user->id));
+        }
+
         return self::qualifying($criteria)->whereKey($user->id)->exists();
     }
 
     /** Ids of learners who finished every published lesson of at least $count published journeys. */
-    private static function usersWithFinishedPaths(int $count): array
+    private static function usersWithFinishedPaths(int $count, ?int $userId = null): array
     {
         $lessonsByPath = Lesson::query()
             ->join('levels', 'levels.id', '=', 'lessons.level_id')
@@ -89,6 +96,7 @@ class BadgeRules
         foreach ($lessonsByPath as $lessonIds) {
             DB::table('user_lesson_progress')
                 ->whereIn('lesson_id', $lessonIds)->whereNotNull('completed_at')
+                ->when($userId, fn ($q) => $q->where('user_id', $userId))
                 ->groupBy('user_id')->havingRaw('count(distinct lesson_id) >= ?', [count($lessonIds)])
                 ->pluck('user_id')
                 ->each(function ($id) use (&$finished) {

@@ -120,19 +120,21 @@ function NavBar({ items, activeTappable }: { items: { key: string; name: string;
 /**
  * "Ask Rihla" (.noor-chat-fab): round navy button with a gold sparkle dot,
  * above the nav bar — higher on screens that have their own bottom bar
- * (journey "continue", community "+"). With the chat switched off in the
- * admin (the default) it is a plain search button.
+ * (journey "continue", community "+"). Only while the chat is switched on in
+ * the admin: otherwise Search is on the home screen, the journey header and
+ * the profile, so no floating button.
  */
 export function ChatFab({ raised }: { raised?: boolean }) {
   const t = useT();
   const { c, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const chat = !!featuresStore.use().chat;
+  if (!chat) return null;
   return (
     <Press
-      onPress={() => router.push(chat ? '/chat' : '/search')}
+      onPress={() => router.push('/chat')}
       accessibilityRole="button"
-      accessibilityLabel={chat ? t('Ask Rihla') : t('Search')}
+      accessibilityLabel={t('Ask Rihla')}
       style={{
         position: 'absolute',
         right: 16,
@@ -151,12 +153,12 @@ export function ChatFab({ raised }: { raised?: boolean }) {
       }}
       pressedStyle={{ transform: [{ scale: 0.95 }] }}
     >
-      <Icon name={chat ? 'message-circle' : 'search'} size={24} color={c.onPrimary} />
-      {chat ? (
+      <Icon name="message-circle" size={24} color={c.onPrimary} />
+      {(
         <View style={{ position: 'absolute', top: 2, right: 2, width: 18, height: 18, borderRadius: 9, backgroundColor: c.accent, borderWidth: 2, borderColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="sparkles" size={10} color="#061B1C" />
         </View>
-      ) : null}
+      )}
     </Press>
   );
 }

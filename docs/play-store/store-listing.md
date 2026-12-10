@@ -74,8 +74,8 @@ Rihla is free, with no ads. Available in Amharic and English.
 | Asset | Spec | File |
 |---|---|---|
 | App icon | 512 × 512 PNG, 32-bit, ≤ 1 MB, no transparency needed | `public/images/icons/icon-512.png` |
-| Feature graphic | 1024 × 500 PNG/JPG, no transparency | `public/images/brand/play-feature-graphic.png` (check it has no small text near the edges) |
-| Phone screenshots | 2–8 images, PNG/JPG, 9:16 portrait, each side 320–3840 px (use 1080 × 1920 or a real phone's full screenshot) | Take on a real phone from the release build, in Amharic for the am listing and English for en-US: Home, Journey map, a Lesson, a Quiz question, Daily tasks, Guides. No personal data of real users in them (use the test account). |
+| Feature graphic | 1024 × 500 PNG/JPG, no transparency | `docs/play-store/graphics/{am,en}/feature-graphic-1024x500.png` — one per listing language |
+| Phone screenshots | 2–8 images, PNG/JPG, 9:16 portrait, each side 320–3840 px | `docs/play-store/graphics/{am,en}/screenshot-1…6-*.png` (Amharic headlines for the am listing, English for en-US). Made by `php artisan rihla:play-graphics` from the landing page screenshots (`public/images/landing/en/`) — replace those and run it again to update. |
 | 7" / 10" tablet screenshots | optional | skip |
 
 Screenshots must show the real app — no device frames with fake UI, no text claiming

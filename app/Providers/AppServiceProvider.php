@@ -8,7 +8,10 @@ use App\Models\CommunityPost;
 use App\Support\ContentPackages;
 use App\Support\JsonGroupTranslationLoader;
 use App\Support\SearchIndex;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Translatable\Facades\Translatable;
 
@@ -30,6 +33,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // Short names for what can be reported (content_reports.reportable_type).
         Relation::morphMap(['post' => CommunityPost::class, 'comment' => Comment::class]);
+
+        // Sign-up and log-in: 10 tries a minute per account (email), and a generous
+        // 100 a minute per internet address — many phones in Ethiopia share one
+        // (mobile carrier NAT, or a whole learning circle on one Wi-Fi).
+        RateLimiter::for('auth', fn (Request $request) => [
+            Limit::perMinute(10)->by('auth:'.mb_strtolower(trim((string) $request->input('email'))).'|'.$request->ip()),
+            Limit::perMinute(100)->by('auth-ip:'.$request->ip()),
+        ]);
 
         // Uploads link from wherever the site is served (a domain root, or XAMPP's
         // htdocs/<project>/public), not a fixed "/storage" that only works at the root.

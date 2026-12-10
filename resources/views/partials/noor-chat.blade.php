@@ -3,16 +3,12 @@
     lessons, guides and daily tasks (noorSearchEngine). Works offline. Built so
     an AI answer can later be added above the results without changing the UI.
     Any element can open it: $dispatch('rihla:open-chat').
-    Switched off in the admin (Settings → Features, the default): the button
-    is a search button and rihla:open-chat opens the search page instead.
+    Switched off in the admin (Settings → Features, the default): no floating
+    button (Search is on the home page, the journey header and the profile),
+    and rihla:open-chat opens the search page instead.
 --}}
 @if (! \App\Models\Setting::chatEnabled())
 <div x-data @rihla:open-chat.window="location.href = '{{ route('search') }}' + ($event.detail && $event.detail.q ? '?q=' + encodeURIComponent($event.detail.q) : '')">
-    @unless (request()->routeIs('search'))
-    <a href="{{ route('search') }}" class="noor-chat-fab {{ ($chatFabRaised ?? false) ? 'raised' : '' }}" aria-label="{{ __('Search') }}">
-        <x-app-icon name="search" :size="24" />
-    </a>
-    @endunless
 </div>
 @else
 <div x-data="noorChat()" @rihla:open-chat.window="show($event.detail && $event.detail.q)" @keydown.escape.window="open && hide()">
