@@ -183,9 +183,56 @@ const daily = {
   ],
 };
 
+// ---------- 6-8. Ghusl, tayammum, adhan (book's wording, from the lesson files) ----------
+const anyLesson = (file, id) =>
+  JSON.parse(fs.readFileSync(path.join(root, "database/data/book", file), "utf8"))
+    .paths[0].levels.flatMap((l) => l.lessons).find((l) => l.id === id);
+const from = (blocks, headingText) => {
+  const i = blocks.findIndex((b) => b.type === "heading" && b.text === headingText);
+  if (i < 0) throw new Error(`heading "${headingText}" not found`);
+  return blocks.slice(i);
+};
+
+const ghusl = {
+  id: "guide-ghusl",
+  category: "purification",
+  order: 6,
+  is_featured: false,
+  title_am: "የትጥበት (ጉስል) መመሪያ",
+  title_en: "How to Make Ghusl",
+  summary_am: "ትጥበትን ግድ የሚያደርጉ ነገሮችና ከጀናባ የሚጠራበት መንገድ፡፡",
+  content_am: anyLesson("02-purity.json", "purity-04").content_am,
+};
+
+const tayammum = {
+  id: "guide-tayammum",
+  category: "purification",
+  order: 7,
+  is_featured: false,
+  title_am: "የተየሙም አደራረግ መመሪያ",
+  title_en: "How to Make Tayammum",
+  summary_am: "ውሃን መጠቀም ያልቻለ ሰው በአፈር ተየሙም የሚያደርግበት መንገድ፡፡",
+  content_am: from(anyLesson("02-purity.json", "purity-05").content_am, "ውሃን መጠቀም ያቃተው ወይም ያልቻለ ሰው"),
+};
+
+const adhan = {
+  id: "guide-adhan",
+  category: "prayer",
+  order: 8,
+  is_featured: false,
+  title_am: "የአዛን መመሪያ",
+  title_en: "The Adhan and Iqamah",
+  summary_am: "አዛን፣ ኢቃምና ሙኣዚኑን ተከትሎ የሚባለው፡፡",
+  content_am: from(anyLesson("03-prayer.json", "prayer-06").content_am, "አዛን"),
+};
+
+for (const g of [ghusl, tayammum, adhan]) {
+  if (!g.content_am?.length || !g.content_am[0]) throw new Error(`${g.id}: no content found in the book files`);
+}
+
 const out = {
   _notes: "Daily guides for the Guides tab. Import: php artisan noor:import-content database/data/guides/daily-guides.json --keep . Salat and wudu steps use the book's wording; the azkar Amharic pronunciation and meanings are new and should be reviewed. Built by docs/book-transcript/build-guides.mjs — edit there and rebuild.",
-  guides: [salat, wudu, morning, evening, daily],
+  guides: [salat, wudu, morning, evening, daily, ghusl, tayammum, adhan],
 };
 const target = path.join(root, "database/data/guides/daily-guides.json");
 fs.mkdirSync(path.dirname(target), { recursive: true });
